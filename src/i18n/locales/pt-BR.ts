@@ -36,6 +36,14 @@ export const ptBR: TranslationDictionary = {
     presetsCount: '{count} times prontos',
     openPlanner: 'Abrir planejador',
   },
+  seo: {
+    homeTitle: 'PokéRoute Planner — Planejador de Times para Campanha Pokémon',
+    homeDescription:
+      'Monte seu time ideal de Pokémon para a campanha, versão por versão — com rotas exatas, Level Caps, cobertura de 18 tipos, HMs e times prontos.',
+    plannerTitle: 'Pokémon {version} — PokéRoute Planner',
+    plannerDescription:
+      'Planeje seu time de campanha em Pokémon {version} ({generation}) com rotas curadas, Level Caps, cobertura de 18 tipos, HMs e times prontos.',
+  },
   filters: {
     title: 'Catálogo & Filtros',
     searchPlaceholder: 'Buscar por nome ou #Pokédex...',

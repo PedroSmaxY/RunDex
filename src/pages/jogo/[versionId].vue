@@ -24,13 +24,20 @@ const versionId = computed(() => {
 
 const versionInfo = computed(() => getVersionById(versionId.value));
 
+const seoTitle = computed(() =>
+  t.value.seo.plannerTitle.replace('{version}', versionInfo.value.name),
+);
+const seoDescription = computed(() =>
+  t.value.seo.plannerDescription
+    .replace('{version}', versionInfo.value.name)
+    .replace('{generation}', versionInfo.value.generationLabel),
+);
+
 useSeoMeta({
-  title: () => `Pokémon ${versionInfo.value.name} — PokéRoute Planner`,
-  ogTitle: () => `Pokémon ${versionInfo.value.name} — PokéRoute Planner`,
-  description: () =>
-    `Planeje seu time de campanha em Pokémon ${versionInfo.value.name} (${versionInfo.value.generationLabel}) com rotas curadas, Level Caps, cobertura de 18 tipos, HMs e times prontos.`,
-  ogDescription: () =>
-    `Planeje seu time de campanha em Pokémon ${versionInfo.value.name} (${versionInfo.value.generationLabel}) com rotas curadas, Level Caps, cobertura de 18 tipos, HMs e times prontos.`,
+  title: seoTitle,
+  ogTitle: seoTitle,
+  description: seoDescription,
+  ogDescription: seoDescription,
 });
 
 const {

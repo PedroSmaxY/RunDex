@@ -22,20 +22,12 @@ export default defineNuxtConfig({
     head: {
       title: 'PokéRoute Planner',
       htmlAttrs: {
-        lang: 'pt-BR',
         class: 'dark',
       },
       bodyAttrs: {
         class: 'bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 antialiased',
       },
-      meta: [
-        { name: 'theme-color', content: '#0b0f19' },
-        {
-          name: 'description',
-          content:
-            'Planeje seu time ideal de Pokémon para a campanha, versão por versão — com rotas exatas, Level Caps, cobertura de tipos, HMs e times prontos.',
-        },
-      ],
+      meta: [{ name: 'theme-color', content: '#0b0f19' }],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },

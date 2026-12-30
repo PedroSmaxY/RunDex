@@ -11,12 +11,10 @@ const { t } = useI18n();
 const { theme, toggleTheme } = useTheme();
 
 useSeoMeta({
-  title: 'PokéRoute Planner — Planejador de Times para Campanha Pokémon',
-  ogTitle: 'PokéRoute Planner — Planejador de Times para Campanha Pokémon',
-  description:
-    'Monte seu time ideal de Pokémon para a campanha, versão por versão — com rotas exatas, Level Caps, cobertura de 18 tipos, HMs e times prontos.',
-  ogDescription:
-    'Monte seu time ideal de Pokémon para a campanha, versão por versão — com rotas exatas, Level Caps, cobertura de 18 tipos, HMs e times prontos.',
+  title: () => t.value.seo.homeTitle,
+  ogTitle: () => t.value.seo.homeTitle,
+  description: () => t.value.seo.homeDescription,
+  ogDescription: () => t.value.seo.homeDescription,
 });
 
 const groupedVersions = getVersionsGroupedByGeneration(true);

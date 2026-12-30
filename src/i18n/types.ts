@@ -36,6 +36,12 @@ export interface TranslationDictionary {
     presetsCount: string;
     openPlanner: string;
   };
+  seo: {
+    homeTitle: string;
+    homeDescription: string;
+    plannerTitle: string;
+    plannerDescription: string;
+  };
   filters: {
     title: string;
     searchPlaceholder: string;
