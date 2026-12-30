@@ -36,14 +36,14 @@ const JOHTO_HGSS_SHARED_PROGRESSION: Array<{
   // Before Gym 4 (Morty - Ghost)
   {
     pattern:
-      /johto-route-35|national-park|pokeathlon-dome|johto-route-36|johto-route-37|ecruteak-city|burned-tower/i,
+      /johto-route-35|national-park|pokeathlon-dome|johto-route-36|johto-route-37|ecruteak-city|burned-tower|roaming-johto/i,
     stage: 'before-gym-4',
   },
 
   // Before Gym 5 (Chuck - Fighting)
   {
     pattern:
-      /johto-route-38|johto-route-39|olivine-city|johto-lighthouse|johto-sea-route-40|johto-sea-route-41|cianwood-city|roaming-johto/i,
+      /johto-route-38|johto-route-39|olivine-city|johto-lighthouse|johto-sea-route-40|johto-sea-route-41|cianwood-city/i,
     stage: 'before-gym-5',
   },
 
@@ -63,14 +63,14 @@ const JOHTO_HGSS_SHARED_PROGRESSION: Array<{
   // Before Gym 8 (Clair - Dragon)
   {
     pattern:
-      /radio-tower|johto-route-44|ice-path|blackthorn-city|dragons-den|johto-route-45|whirl-islands/i,
+      /radio-tower|johto-route-44|ice-path|blackthorn-city|johto-route-45|whirl-islands/i,
     stage: 'before-gym-8',
   },
 
   // Before Pokémon League (Elite 4 & Champion Lance)
   {
     pattern:
-      /tohjo-falls|kanto-route-27|kanto-route-26|kanto-victory-road|indigo-plateau|bellchime-trail/i,
+      /dragons-den|tohjo-falls|kanto-route-27|kanto-route-26|kanto-victory-road|indigo-plateau|bellchime-trail/i,
     stage: 'before-league',
   },
 ];
@@ -104,12 +104,14 @@ export const JOHTO_HGSS_STARTERS = new Set([152, 155, 158]);
 export const HEARTGOLD_EXCLUSIVES_EXCLUDED = new Set([
   37, 38, // Vulpix -> Ninetales
   52, 53, // Meowth -> Persian
+  140, 141, // Kabuto -> Kabutops (Dome Fossil)
   165, 166, // Ledyba -> Ledian
   216, 217, // Teddiursa -> Ursaring
   225, // Delibird
   227, // Skarmory
   303, // Mawile
   316, 317, // Gulpin -> Swalot
+  345, 346, // Lileep -> Cradily (Root Fossil)
   381, // Latios (roams Kanto in SoulSilver)
   383, // Groudon (Embedded Tower in SoulSilver)
 ]);
@@ -118,12 +120,14 @@ export const HEARTGOLD_EXCLUSIVES_EXCLUDED = new Set([
 export const SOULSILVER_EXCLUSIVES_EXCLUDED = new Set([
   56, 57, // Mankey -> Primeape
   58, 59, // Growlithe -> Arcanine
+  138, 139, // Omanyte -> Omastar (Helix Fossil)
   167, 168, // Spinarak -> Ariados
   207, 472, // Gligar -> Gliscor
   226, 458, // Mantine / Mantyke
   231, 232, // Phanpy -> Donphan
   302, // Sableye
   343, 344, // Baltoy -> Claydol
+  347, 348, // Anorith -> Armaldo (Claw Fossil)
   380, // Latias (roams Kanto in HeartGold)
   382, // Kyogre (Embedded Tower in HeartGold)
 ]);

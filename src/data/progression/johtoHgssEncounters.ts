@@ -224,7 +224,7 @@ const JOHTO_HGSS_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     method: 'roaming-grass',
     minLevel: 40,
     maxLevel: 40,
-    stageId: 'before-gym-5',
+    stageId: 'before-gym-4',
     note: 'Roams Johto after awakening the Legendary Beasts in Burned Tower',
   },
   {
@@ -234,7 +234,7 @@ const JOHTO_HGSS_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     method: 'roaming-grass',
     minLevel: 40,
     maxLevel: 40,
-    stageId: 'before-gym-5',
+    stageId: 'before-gym-4',
     note: 'Roams Johto after awakening the Legendary Beasts in Burned Tower',
   },
 
@@ -260,7 +260,7 @@ const JOHTO_HGSS_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     note: 'Static encounters powering the generator in Team Rocket HQ',
   },
 
-  // Mt. Mortar & Dragon's Den (Before Gym 8)
+  // Mt. Mortar & Dragon's Den (Before Pokémon League — require Rising Badge / Clair)
   {
     pokemonId: 236,
     locationAreaSlug: 'mt-mortar-b1f',
@@ -268,8 +268,8 @@ const JOHTO_HGSS_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     method: 'gift',
     minLevel: 10,
     maxLevel: 10,
-    stageId: 'before-gym-8',
-    note: 'Gift from Karate King Kiyo after defeating him (requires Surf & Waterfall)',
+    stageId: 'before-league',
+    note: 'Gift from Karate King Kiyo after defeating him (requires Surf & Waterfall / Rising Badge)',
   },
   {
     pokemonId: 147,
@@ -278,8 +278,8 @@ const JOHTO_HGSS_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     method: 'gift',
     minLevel: 15,
     maxLevel: 15,
-    stageId: 'before-gym-8',
-    note: 'Gift from the Dragon Clan Elder (knows ExtremeSpeed if you pass the quiz)',
+    stageId: 'before-league',
+    note: 'Gift from the Dragon Clan Elder after defeating Clair (knows ExtremeSpeed if you pass the quiz)',
   },
 
   // Box Legendaries (Version-Dependent Stage: Pre-League vs Post-Game)

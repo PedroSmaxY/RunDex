@@ -34,7 +34,7 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
       { pokemonId: 195, moves: ['surf', 'waterfall', 'earthquake', 'yawn'] },
       { pokemonId: 214, moves: ['close-combat', 'brick-break', 'night-slash', 'aerial-ace'] },
       { pokemonId: 169, moves: ['fly', 'cross-poison', 'bite', 'confuse-ray'] },
-      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'morning-sun', 'swift'] },
+      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'light-screen', 'swift'] },
     ],
   },
   {
@@ -82,7 +82,7 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
       { pokemonId: 131, moves: ['surf', 'waterfall', 'ice-beam', 'thunderbolt'] },
       { pokemonId: 217, moves: ['slash', 'hammer-arm', 'feint-attack', 'earthquake'] },
       { pokemonId: 169, moves: ['fly', 'cross-poison', 'bite', 'confuse-ray'] },
-      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'morning-sun', 'swift'] },
+      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'light-screen', 'swift'] },
     ],
   },
 
@@ -119,7 +119,7 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
       { pokemonId: 195, moves: ['surf', 'waterfall', 'earthquake', 'yawn'] },
       { pokemonId: 214, moves: ['close-combat', 'brick-break', 'night-slash', 'aerial-ace'] },
       { pokemonId: 169, moves: ['fly', 'cross-poison', 'bite', 'confuse-ray'] },
-      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'morning-sun', 'swift'] },
+      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'light-screen', 'swift'] },
     ],
   },
   {
@@ -132,7 +132,7 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
     members: [
       { pokemonId: 157, moves: ['flamethrower', 'lava-plume', 'focus-blast', 'swift'] },
       { pokemonId: 130, moves: ['waterfall', 'ice-fang', 'dragon-dance', 'bite'] },
-      { pokemonId: 135, moves: ['thunderbolt', 'discharge', 'shadow-ball', 'thunder-wave'] },
+      { pokemonId: 135, moves: ['thunderbolt', 'shadow-ball', 'double-kick', 'quick-attack'] },
       { pokemonId: 232, moves: ['earthquake', 'assurance', 'rollout', 'fire-fang'] },
       { pokemonId: 121, moves: ['surf', 'ice-beam', 'power-gem', 'recover'] },
       { pokemonId: 149, moves: ['fly', 'dragon-rush', 'aqua-tail', 'dragon-dance'] },
@@ -151,7 +151,7 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
       { pokemonId: 131, moves: ['surf', 'waterfall', 'ice-beam', 'body-slam'] },
       { pokemonId: 217, moves: ['slash', 'hammer-arm', 'feint-attack', 'earthquake'] },
       { pokemonId: 227, moves: ['fly', 'steel-wing', 'air-slash', 'night-slash'] },
-      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'morning-sun', 'swift'] },
+      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'light-screen', 'swift'] },
     ],
   },
   {
@@ -203,8 +203,8 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
       { pokemonId: 181, moves: ['discharge', 'signal-beam', 'power-gem', 'thunder-wave'] },
       { pokemonId: 214, moves: ['close-combat', 'brick-break', 'night-slash', 'aerial-ace'] },
       { pokemonId: 169, moves: ['fly', 'cross-poison', 'bite', 'confuse-ray'] },
-      { pokemonId: 34, moves: ['earth-power', 'poison-jab', 'shadow-claw', 'ice-beam'] },
-      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'morning-sun', 'swift'] },
+      { pokemonId: 34, moves: ['earth-power', 'sludge-bomb', 'shadow-claw', 'ice-beam'] },
+      { pokemonId: 196, moves: ['psybeam', 'shadow-ball', 'light-screen', 'swift'] },
     ],
   },
   {
@@ -217,9 +217,9 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
     members: [
       { pokemonId: 160, moves: ['waterfall', 'surf', 'ice-fang', 'crunch'] },
       { pokemonId: 59, moves: ['flamethrower', 'extreme-speed', 'crunch', 'flare-blitz'] },
-      { pokemonId: 135, moves: ['thunderbolt', 'discharge', 'shadow-ball', 'thunder-wave'] },
+      { pokemonId: 135, moves: ['thunderbolt', 'shadow-ball', 'double-kick', 'quick-attack'] },
       { pokemonId: 232, moves: ['earthquake', 'assurance', 'rollout', 'fire-fang'] },
-      { pokemonId: 196, moves: ['psybeam', 'morning-sun', 'swift', 'future-sight'] },
+      { pokemonId: 196, moves: ['psybeam', 'light-screen', 'swift', 'future-sight'] },
       { pokemonId: 149, moves: ['fly', 'dragon-rush', 'aqua-tail', 'dragon-dance'] },
     ],
   },
@@ -249,7 +249,7 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
     members: [
       { pokemonId: 160, moves: ['waterfall', 'surf', 'ice-fang', 'crunch'] },
       { pokemonId: 38, moves: ['flamethrower', 'extrasensory', 'will-o-wisp', 'confuse-ray'] },
-      { pokemonId: 135, moves: ['thunderbolt', 'discharge', 'shadow-ball', 'thunder-wave'] },
+      { pokemonId: 135, moves: ['thunderbolt', 'shadow-ball', 'double-kick', 'quick-attack'] },
       { pokemonId: 217, moves: ['slash', 'hammer-arm', 'feint-attack', 'earthquake'] },
       { pokemonId: 169, moves: ['fly', 'cross-poison', 'bite', 'confuse-ray'] },
       { pokemonId: 149, moves: ['dragon-rush', 'aqua-tail', 'wing-attack', 'dragon-dance'] },
@@ -284,8 +284,8 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
     hasLegendary: true,
     members: [
       { pokemonId: 250, moves: ['sacred-fire', 'fly', 'extrasensory', 'recover'] },
-      { pokemonId: 243, moves: ['thunderbolt', 'discharge', 'extrasensory', 'calm-mind'] },
-      { pokemonId: 244, moves: ['flamethrower', 'extrasensory', 'lava-plume', 'fire-fang'] },
+      { pokemonId: 243, moves: ['thunderbolt', 'crunch', 'shadow-ball', 'quick-attack'] },
+      { pokemonId: 244, moves: ['flamethrower', 'fire-fang', 'bite', 'return'] },
       { pokemonId: 130, moves: ['waterfall', 'ice-fang', 'dragon-dance', 'bite'] },
       { pokemonId: 131, moves: ['surf', 'ice-beam', 'body-slam', 'confuse-ray'] },
       { pokemonId: 214, moves: ['close-combat', 'brick-break', 'night-slash', 'aerial-ace'] },
@@ -300,8 +300,8 @@ export const JOHTO_HGSS_PRESETS: PresetTeam[] = [
     hasLegendary: true,
     members: [
       { pokemonId: 249, moves: ['aeroblast', 'extrasensory', 'hydro-pump', 'fly'] },
-      { pokemonId: 243, moves: ['thunderbolt', 'discharge', 'extrasensory', 'calm-mind'] },
-      { pokemonId: 244, moves: ['flamethrower', 'extrasensory', 'lava-plume', 'fire-fang'] },
+      { pokemonId: 243, moves: ['thunderbolt', 'crunch', 'shadow-ball', 'quick-attack'] },
+      { pokemonId: 244, moves: ['flamethrower', 'fire-fang', 'bite', 'return'] },
       { pokemonId: 130, moves: ['waterfall', 'ice-fang', 'dragon-dance', 'bite'] },
       { pokemonId: 131, moves: ['surf', 'ice-beam', 'body-slam', 'confuse-ray'] },
       { pokemonId: 248, moves: ['crunch', 'stone-edge', 'earthquake', 'rock-slide'] },

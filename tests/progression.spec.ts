@@ -156,9 +156,11 @@ describe('progression — HeartGold / SoulSilver Johto curation', () => {
     expect(resolveLocationStage('heartgold', 'union-cave-b2f', 'static').stageId).toBe('before-gym-5');
     expect(resolveLocationStage('heartgold', 'ilex-forest-area', 'walk').stageId).toBe('before-gym-3');
     expect(resolveLocationStage('heartgold', 'burned-tower-1f', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('heartgold', 'roaming-johto-area', 'roaming-grass').stageId).toBe('before-gym-4');
     expect(resolveLocationStage('heartgold', 'johto-safari-zone-savannah', 'walk').stageId).toBe('before-gym-6');
     expect(resolveLocationStage('heartgold', 'lake-of-rage-area', 'walk').stageId).toBe('before-gym-7');
     expect(resolveLocationStage('heartgold', 'ice-path-1f', 'walk').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('heartgold', 'dragons-den-area', 'surf').stageId).toBe('before-league');
     expect(resolveLocationStage('heartgold', 'kanto-route-26-area', 'walk').stageId).toBe('before-league');
     expect(resolveLocationStage('heartgold', 'kanto-victory-road-2-1f', 'walk').stageId).toBe('before-league');
 
@@ -175,16 +177,26 @@ describe('progression — HeartGold / SoulSilver Johto curation', () => {
     expect(isStarterInVersion('soulsilver', 158)).toBe(true);
     expect(isStarterInVersion('heartgold', 153)).toBe(false);
 
-    // Growlithe (#58) & Phanpy (#231) are HeartGold-exclusive; Vulpix (#37) & Skarmory (#227) are SoulSilver-exclusive
+    // Growlithe (#58), Phanpy (#231) & Omanyte (#138) are HeartGold-exclusive; Vulpix (#37), Skarmory (#227) & Kabuto (#140) are SoulSilver-exclusive
     expect(isVersionExclusiveExcluded('heartgold', 37)).toBe(true);
     expect(getVersionExclusivityOwner('heartgold', 37)).toBe('SoulSilver');
     expect(isVersionExclusiveExcluded('heartgold', 227)).toBe(true);
+    expect(isVersionExclusiveExcluded('heartgold', 140)).toBe(true);
+    expect(isVersionExclusiveExcluded('heartgold', 345)).toBe(true);
     expect(isVersionExclusiveExcluded('heartgold', 58)).toBe(false);
+    expect(isVersionExclusiveExcluded('heartgold', 138)).toBe(false);
 
     expect(isVersionExclusiveExcluded('soulsilver', 58)).toBe(true);
     expect(getVersionExclusivityOwner('soulsilver', 58)).toBe('HeartGold');
     expect(isVersionExclusiveExcluded('soulsilver', 231)).toBe(true);
+    expect(isVersionExclusiveExcluded('soulsilver', 138)).toBe(true);
+    expect(isVersionExclusiveExcluded('soulsilver', 347)).toBe(true);
     expect(isVersionExclusiveExcluded('soulsilver', 227)).toBe(false);
+    expect(isVersionExclusiveExcluded('soulsilver', 140)).toBe(false);
+
+    // Mt. Mortar Tyrogue & Dragon's Den Dratini are before-league; Raikou/Entei roam before-gym-4
+    expect(getSupplementalEncounters(236, 'heartgold')[0]?.stageId).toBe('before-league');
+    expect(getSupplementalEncounters(243, 'heartgold')[0]?.stageId).toBe('before-gym-4');
 
     // Box legendaries stage differences & Game Corner version splits
     expect(getSupplementalEncounters(250, 'heartgold')[0]?.stageId).toBe('before-league');
