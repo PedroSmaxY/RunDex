@@ -2,6 +2,11 @@
 node_modules/
 
 # Build output
+.nuxt/
+.output/
+.nitro/
+.cache/
+.data/
 dist/
 dist-ssr/
 *.local
