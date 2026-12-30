@@ -113,4 +113,15 @@ describe('presetsIntegrity — automated audit of all curated preset teams', () 
       }
     }
   });
+
+  it('ensures every Gen 1–6 preset team covers both Surf and Fly', () => {
+    for (const preset of ALL_PRESETS) {
+      const isHmGen = preset.versionIds.some((vid) => getVersionById(vid).generation <= 6);
+      if (!isHmGen) continue;
+
+      const allMoves = new Set(preset.members.flatMap((m) => m.moves ?? []));
+      expect(allMoves.has('surf'), `${preset.id} is missing Surf coverage`).toBe(true);
+      expect(allMoves.has('fly'), `${preset.id} is missing Fly coverage`).toBe(true);
+    }
+  });
 });

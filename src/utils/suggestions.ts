@@ -19,6 +19,7 @@ import {
 interface SuggestionOptions {
   generation?: number;
   mode?: PlannerMode;
+  considerHms?: boolean;
   currentStageOrder?: number;
   levelCap?: number;
   stageByPokemonId?: Record<number, { stageId: CampaignStageId; stageOrder: number }>;
@@ -76,8 +77,11 @@ export function suggestNextMembers(
   const avgAtk = totalAtk / team.length;
   const avgSpA = totalSpA / team.length;
   const avgBulk = totalBulk / team.length;
-  const needsWaterHm = gen <= 6 && !teamTypeCounts.has('water');
-  const needsFlyingHm = gen <= 6 && !teamTypeCounts.has('flying');
+  const considerHms = options?.considerHms ?? true;
+  const hasEquippedSurf = team.some((s) => s.selectedMoves.some((m) => m.slug === 'surf'));
+  const hasEquippedFly = team.some((s) => s.selectedMoves.some((m) => m.slug === 'fly'));
+  const needsWaterHm = considerHms && gen <= 6 && !hasEquippedSurf && !teamTypeCounts.has('water');
+  const needsFlyingHm = considerHms && gen <= 6 && !hasEquippedFly && !teamTypeCounts.has('flying');
 
   const activeTypes = getActiveTypesForGeneration(gen);
   const candidateById = new Map(candidates.map((c) => [c.id, c]));
@@ -243,9 +247,9 @@ export function suggestNextMembers(
       score += 1.1;
     }
 
-    // 6. Campaign HM utility (Surf / Fly in Gen 1-6)
-    if (needsWaterHm && mon.types.includes('water')) score += 1.0;
-    if (needsFlyingHm && mon.types.includes('flying')) score += 0.8;
+    // 6. Campaign HM utility (Surf / Fly in Gen 1-6 when enabled)
+    if (needsWaterHm && mon.types.includes('water')) score += 1.6;
+    if (needsFlyingHm && mon.types.includes('flying')) score += 1.4;
 
     let availabilityDelta: number | undefined;
     let earliestStage: CampaignStageId | undefined;

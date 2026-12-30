@@ -64,6 +64,12 @@ function rankBadgeClass(rank: TeamRank): string {
 const campaignCount = computed(() => props.presets.filter((p) => !p.hasLegendary).length);
 const legendaryCount = computed(() => props.presets.filter((p) => p.hasLegendary).length);
 
+function hasCoreHms(preset: PresetTeam): boolean {
+  if (props.version.generation >= 7) return false;
+  const moves = new Set(preset.members.flatMap((m) => m.moves ?? []));
+  return moves.has('surf') && moves.has('fly');
+}
+
 const filteredPresets = computed(() => {
   let list = props.presets;
   if (activeFilter.value === 'campaign') list = list.filter((p) => !p.hasLegendary);
@@ -267,6 +273,12 @@ const filteredPresets = computed(() => {
                   class="rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300"
                 >
                   {{ t.presets.legendaryBadge }}
+                </span>
+                <span
+                  v-if="hasCoreHms(preset)"
+                  class="rounded-full bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:text-teal-300"
+                >
+                  {{ t.presets.hmReadyBadge }}
                 </span>
               </div>
               <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">

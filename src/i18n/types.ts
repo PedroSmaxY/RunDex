@@ -88,6 +88,15 @@ export interface TranslationDictionary {
     pillarOffense: string;
     pillarBosses: string;
     pillarBalance: string;
+    hmToggleLabel: string;
+    hmToggleOffHint: string;
+    hmStatusEquipped: string;
+    hmStatusLearnable: string;
+    hmStatusMissing: string;
+    hmHelperBtn: string;
+    hmHelperTitle: string;
+    hmHelperSubtitle: string;
+    hmHelperTips: Record<string, string>;
   };
   coverage: {
     title: string;
@@ -181,6 +190,7 @@ export interface TranslationDictionary {
     withTradeBadge: string;
     legendaryBadge: string;
     earlyPaceBadge: string;
+    hmReadyBadge: string;
     applyBtn: string;
     loadingBtn: string;
     emptyVersionNote: string;

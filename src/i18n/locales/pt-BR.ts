@@ -88,6 +88,21 @@ export const ptBR: TranslationDictionary = {
     pillarOffense: 'Ataque',
     pillarBosses: 'Chefes',
     pillarBalance: 'Equilíbrio',
+    hmToggleLabel: 'HMs da Campanha',
+    hmToggleOffHint: 'Modo só batalha (HMs desativados)',
+    hmStatusEquipped: 'Equipado',
+    hmStatusLearnable: 'aprende',
+    hmStatusMissing: 'Falta no time',
+    hmHelperBtn: 'HM Helper',
+    hmHelperTitle: 'Dica para golpes de campo (Cut, Flash, Strength, Rock Smash)',
+    hmHelperSubtitle:
+      'Para não estragar os golpes do seu time principal, deixe um HM Helper no PC e use só quando precisar passar de um obstáculo:',
+    hmHelperTips: {
+      'frlg-paras': 'Encontrado cedo em Mt. Moon — resolve Cut, Flash e Rock Smash sem ocupar golpes do time titular.',
+      'frlg-krabby': 'Pescado com Good Rod — ótimo reserva para Cut, Strength e Rock Smash no mid/late-game.',
+      'b2w2-watchog': 'Patrat na Rota 19/20 (antes do 1º ginásio) — cobre Cut, Strength e Flash quando precisar.',
+      'b2w2-azumarill': 'Azurill em Floccesy Ranch — além de forte na campanha, cobre Strength, Surf e Waterfall.',
+    },
   },
   coverage: {
     title: 'Painel de Cobertura',
@@ -262,6 +277,7 @@ export const ptBR: TranslationDictionary = {
     withTradeBadge: 'Com trocas',
     legendaryBadge: 'Lendários / OP',
     earlyPaceBadge: 'Ritmo Rápido (Early-Game)',
+    hmReadyBadge: 'Surf + Fly ✓',
     applyBtn: 'Carregar time',
     loadingBtn: 'Carregando...',
     emptyVersionNote: 'Ainda não há times prontos curados para esta versão.',
@@ -326,7 +342,7 @@ export const ptBR: TranslationDictionary = {
       'fr-blastoise':
         'Combina os exclusivos Arcanine, Vileplume e Electabuzz com Nidoking e Aerodactyl para máximo poder ofensivo.',
       'fr-blastoise-early':
-        'Butterfree e Clefable carregam o começo, Dugtrio (Diglett Cave) amassa Lt. Surge, e Arcanine + Jolteon fecham a campanha com alta velocidade.',
+        'Fearow (Rota 22) e Clefable carregam o começo, Dugtrio (Diglett Cave) amassa Lt. Surge, e Arcanine + Jolteon fecham a campanha com alta velocidade.',
       'fr-blastoise-alt':
         'Snorlax, Raichu, Exeggutor, Dodrio e Flareon entregam enorme resistência e resposta segura contra qualquer chefe.',
       'lg-charizard':
@@ -344,7 +360,7 @@ export const ptBR: TranslationDictionary = {
       'lg-blastoise':
         'Combina os exclusivos Magmar, Slowbro e Victreebel com Jolteon e Dragonite em um time super sólido.',
       'lg-blastoise-early':
-        'Butterfree e Dugtrio brilham nos primeiros ginásios, enquanto a exclusiva Ninetales, Jolteon e Snorlax garantem consistência até o Campeão.',
+        'Fearow (Rota 22) e Dugtrio brilham nos primeiros ginásios, enquanto a exclusiva Ninetales, Jolteon e Snorlax garantem consistência até o Campeão.',
       'lg-blastoise-alt':
         'Snorlax, Jolteon, Exeggutor, Dodrio e a exclusiva Ninetales garantem controle total das batalhas longas.',
       'frlg-dream-team':
@@ -356,11 +372,11 @@ export const ptBR: TranslationDictionary = {
       'lg-legendary-mewtwo':
         'O time mais roubado de LeafGreen: Mewtwo, Zapdos, Articuno, Dragonite, Snorlax e Starmie.',
       'b2-serperior':
-        'Lucario, Darmanitan, Jellicent, Magnezone e a exclusiva Gothitelle — time completo sem trocas para dominar Unova.',
+        'Lucario, Darmanitan, Jellicent, Magnezone e a exclusiva Mandibuzz (Rota 4) — time completo com Surf + Fly sem trocas para dominar Unova.',
       'b2-serperior-early':
         'Quase todo o time já montado antes do 4º ginásio: Azumarill (Floccesy), Arcanine (Virbank), Crobat e Espeon (Castelia) + Krookodile (Desert Resort).',
       'b2-serperior-alt':
-        'Volcarona (Quiver Dance), Excadrill (Swords Dance), Haxorus (Dragon Dance), Vaporeon e Galvantula varrem a Liga inteira.',
+        'Volcarona (Quiver Dance), Excadrill (Swords Dance), Haxorus (Dragon Dance), Vaporeon e Crobat varrem a Liga inteira com Surf + Fly.',
       'b2-emboar':
         'Krookodile, Magnezone, Vaporeon, Sigilyph e Haxorus trazem poder explosivo contra toda a Elite 4 e a Campeã Iris.',
       'b2-emboar-early':
@@ -372,13 +388,13 @@ export const ptBR: TranslationDictionary = {
       'b2-samurott-early':
         'Ampharos (Floccesy), Arcanine (Virbank), Crobat (Castelia) + Scrafty e Krookodile (Rota 4 / Desert Resort) — time 100% fechado antes da Elesa.',
       'b2-samurott-alt':
-        'Darmanitan, Magnezone, Haxorus, Chandelure e Krookodile — alguns dos maiores atacantes da história de Unova.',
+        'Sigilyph, Magnezone, Haxorus, Chandelure e Krookodile — alguns dos maiores atacantes da história de Unova com Surf + Fly.',
       'w2-serperior':
         'Combina os exclusivos Reuniclus e Braviary (Rota 4) com Lucario, Darmanitan e Starmie sem precisar de trocas.',
       'w2-serperior-early':
         'Montagem super cedo: Azumarill (Floccesy), Arcanine (Virbank), Crobat e Espeon (Castelia) + Krookodile (Desert Resort) brilham a campanha toda.',
       'w2-serperior-alt':
-        'Volcarona, Excadrill, Lapras, o exclusivo Electabuzz e Haxorus formam um esquadrão imparável na reta final.',
+        'Volcarona, Excadrill, Lapras e os exclusivos Electabuzz e Braviary formam um esquadrão imparável com Surf + Fly.',
       'w2-emboar':
         'Usa os exclusivos Electabuzz e Reuniclus junto com Excadrill, Lapras e Flygon para máxima consistência na Liga.',
       'w2-emboar-early':
@@ -392,7 +408,7 @@ export const ptBR: TranslationDictionary = {
       'w2-samurott-alt':
         'Darmanitan, os exclusivos Electabuzz e Reuniclus, Excadrill e Flygon cobrem todos os tipos da Liga com folga.',
       'b2w2-swords-of-justice':
-        'Cobalion, Terrakion e Virizion capturáveis antes da Liga + Volcarona, Lapras e Krookodile.',
+        'Cobalion, Terrakion e Virizion capturáveis antes da Liga + Volcarona, Lapras e Flygon.',
       'b2-legendary-kyurem':
         'O time mais forte de Black 2: Kyurem, Zekrom, Latios, Volcarona, Garchomp (Shiny do Benga) e Lucario.',
       'w2-legendary-kyurem':

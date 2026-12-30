@@ -15,7 +15,7 @@ export const UNOVA_B2W2_PRESETS: PresetTeam[] = [
       { pokemonId: 555, moves: ['flare-blitz', 'superpower', 'rock-slide', 'u-turn'] },
       { pokemonId: 593, moves: ['surf', 'shadow-ball', 'ice-beam', 'recover'] },
       { pokemonId: 462, moves: ['thunderbolt', 'flash-cannon', 'thunder-wave', 'tri-attack'] },
-      { pokemonId: 576, moves: ['psychic', 'shadow-ball', 'energy-ball', 'calm-mind'] },
+      { pokemonId: 630, moves: ['dark-pulse', 'fly', 'roost', 'toxic'] },
     ],
   },
   {
@@ -47,7 +47,7 @@ export const UNOVA_B2W2_PRESETS: PresetTeam[] = [
       { pokemonId: 637, moves: ['quiver-dance', 'flamethrower', 'bug-buzz', 'psychic'] },
       { pokemonId: 530, moves: ['earthquake', 'iron-head', 'rock-slide', 'swords-dance'] },
       { pokemonId: 134, moves: ['surf', 'ice-beam', 'shadow-ball', 'acid-armor'] },
-      { pokemonId: 596, moves: ['thunder', 'bug-buzz', 'energy-ball', 'volt-switch'] },
+      { pokemonId: 169, moves: ['acrobatics', 'cross-poison', 'fly', 'u-turn'] },
       { pokemonId: 612, moves: ['dragon-claw', 'x-scissor', 'brick-break', 'dragon-dance'] },
     ],
   },
@@ -142,7 +142,7 @@ export const UNOVA_B2W2_PRESETS: PresetTeam[] = [
     noTrade: true,
     members: [
       { pokemonId: 503, moves: ['surf', 'ice-beam', 'megahorn', 'aqua-jet'] },
-      { pokemonId: 555, moves: ['flare-blitz', 'superpower', 'rock-slide', 'u-turn'] },
+      { pokemonId: 561, moves: ['psychic', 'air-slash', 'ice-beam', 'fly'] },
       { pokemonId: 462, moves: ['thunderbolt', 'flash-cannon', 'thunder-wave', 'tri-attack'] },
       { pokemonId: 612, moves: ['dragon-claw', 'x-scissor', 'brick-break', 'dragon-dance'] },
       { pokemonId: 609, moves: ['flamethrower', 'shadow-ball', 'energy-ball', 'psychic'] },
@@ -180,7 +180,7 @@ export const UNOVA_B2W2_PRESETS: PresetTeam[] = [
       { pokemonId: 530, moves: ['earthquake', 'iron-head', 'rock-slide', 'swords-dance'] },
       { pokemonId: 131, moves: ['surf', 'ice-beam', 'thunderbolt', 'psychic'] },
       { pokemonId: 125, moves: ['thunderbolt', 'psychic', 'brick-break', 'ice-punch'] },
-      { pokemonId: 612, moves: ['dragon-claw', 'x-scissor', 'brick-break', 'dragon-dance'] },
+      { pokemonId: 628, moves: ['brave-bird', 'superpower', 'fly', 'rock-slide'] },
     ],
   },
   {
@@ -296,7 +296,7 @@ export const UNOVA_B2W2_PRESETS: PresetTeam[] = [
       { pokemonId: 640, moves: ['leaf-blade', 'sacred-sword', 'swords-dance', 'zen-headbutt'] },
       { pokemonId: 637, moves: ['quiver-dance', 'flamethrower', 'bug-buzz', 'psychic'] },
       { pokemonId: 131, moves: ['surf', 'ice-beam', 'thunderbolt', 'psychic'] },
-      { pokemonId: 553, moves: ['earthquake', 'crunch', 'rock-slide', 'brick-break'] },
+      { pokemonId: 330, moves: ['earth-power', 'dragon-claw', 'crunch', 'fly'] },
     ],
   },
   {

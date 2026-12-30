@@ -125,8 +125,8 @@ export const KANTO_FRLG_PRESETS: PresetTeam[] = [
     noTrade: true,
     members: [
       { pokemonId: 9, moves: ['surf', 'ice-beam', 'bite', 'brick-break'] },
-      { pokemonId: 12, moves: ['psychic', 'sleep-powder', 'silver-wind', 'giga-drain'] },
-      { pokemonId: 36, moves: ['return', 'ice-beam', 'thunderbolt', 'calm-mind'] },
+      { pokemonId: 22, moves: ['drill-peck', 'fly', 'steel-wing', 'return'] },
+      { pokemonId: 36, moves: ['psychic', 'ice-beam', 'thunderbolt', 'calm-mind'] },
       { pokemonId: 51, moves: ['earthquake', 'rock-slide', 'aerial-ace', 'slash'] },
       { pokemonId: 59, moves: ['flamethrower', 'extreme-speed', 'bite', 'dig'] },
       { pokemonId: 135, moves: ['thunderbolt', 'bite', 'double-kick', 'thunder-wave'] },
@@ -224,7 +224,7 @@ export const KANTO_FRLG_PRESETS: PresetTeam[] = [
     members: [
       { pokemonId: 3, moves: ['razor-leaf', 'sleep-powder', 'leech-seed', 'giga-drain'] },
       { pokemonId: 22, moves: ['drill-peck', 'fly', 'steel-wing', 'return'] },
-      { pokemonId: 28, moves: ['earthquake', 'rock-slide', 'slash', 'swords-dance'] },
+      { pokemonId: 28, moves: ['earthquake', 'rock-slide', 'slash', 'brick-break'] },
       { pokemonId: 97, moves: ['psychic', 'shadow-ball', 'hypnosis', 'calm-mind'] },
       { pokemonId: 131, moves: ['surf', 'ice-beam', 'thunderbolt', 'body-slam'] },
       { pokemonId: 135, moves: ['thunderbolt', 'bite', 'double-kick', 'thunder-wave'] },
@@ -272,7 +272,7 @@ export const KANTO_FRLG_PRESETS: PresetTeam[] = [
     noTrade: true,
     members: [
       { pokemonId: 9, moves: ['surf', 'ice-beam', 'bite', 'brick-break'] },
-      { pokemonId: 12, moves: ['psychic', 'sleep-powder', 'silver-wind', 'giga-drain'] },
+      { pokemonId: 22, moves: ['drill-peck', 'fly', 'steel-wing', 'return'] },
       { pokemonId: 51, moves: ['earthquake', 'rock-slide', 'aerial-ace', 'slash'] },
       { pokemonId: 38, moves: ['flamethrower', 'will-o-wisp', 'quick-attack', 'iron-tail'] },
       { pokemonId: 135, moves: ['thunderbolt', 'bite', 'double-kick', 'thunder-wave'] },

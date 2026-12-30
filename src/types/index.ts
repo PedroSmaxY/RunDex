@@ -222,10 +222,33 @@ export interface PresetTeam {
   members: PresetTeamMember[];
 }
 
+export type CampaignHmSlug = 'surf' | 'fly' | 'waterfall';
+
+export interface HmHelperTip {
+  pokemonId: number;
+  pokemonName: string;
+  hmMoves: string[];
+  tipKey: string;
+}
+
+export interface VersionHmProfile {
+  hasHms: boolean;
+  coreHms: CampaignHmSlug[];
+  helpers: HmHelperTip[];
+}
+
+export interface HmCoverageItem {
+  slug: CampaignHmSlug;
+  status: 'equipped' | 'learnable' | 'missing';
+  ownerId?: number;
+  ownerName?: string;
+}
+
 export interface SavedStateV1 {
   versionId: string;
   mode?: PlannerMode;
   currentStage?: CampaignStageId;
+  considerHms?: boolean;
   team: Array<{
     pokemonId: number;
     moveSlugs: string[];

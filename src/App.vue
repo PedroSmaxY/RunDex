@@ -17,6 +17,7 @@ import {
   TRADE_EVOLUTION_IDS,
 } from './data/progression';
 import { getKeyBattlesForVersion } from './data/progression/bosses';
+import { evaluateTeamHmCoverage, getVersionHmProfile } from './data/progression/hms';
 import { getMilestoneInfo, getMilestonesForVersion } from './data/progression/milestones';
 import { DEFAULT_VERSION_ID, getVersionById } from './data/versions';
 import { useI18n } from './i18n';
@@ -63,7 +64,9 @@ const localState = loadSavedState();
 const versionId = ref(hashState?.versionId ?? localState?.versionId ?? DEFAULT_VERSION_ID);
 const mode = ref<PlannerMode>(localState?.mode ?? 'free');
 const currentStage = ref<CampaignStageId>(localState?.currentStage ?? 'before-gym-1');
+const considerHms = ref<boolean>(localState?.considerHms ?? true);
 const theme = ref<'dark' | 'light'>(localState?.theme ?? 'dark');
+const teamLearnableHmsByPokemonId = ref<Record<number, Set<string>>>({});
 const catalog = ref<PokemonSummary[]>([]);
 const loadingCatalog = ref(true);
 const team = ref<TeamSlot[]>([]);
@@ -104,6 +107,42 @@ const excludedIds = computed(() => {
 const catalogById = computed(() => new Map(catalog.value.map((c) => [c.id, c])));
 
 const versionPresets = computed(() => getPresetsForVersion(selectedVersion.value.id));
+
+const hmProfile = computed(() => getVersionHmProfile(selectedVersion.value.id));
+const hmCoverage = computed(() =>
+  evaluateTeamHmCoverage(
+    team.value,
+    selectedVersion.value.id,
+    teamLearnableHmsByPokemonId.value,
+  ),
+);
+
+watch(
+  [team, selectedVersion, considerHms],
+  async ([currentTeam, ver, enabled]) => {
+    if (!enabled || ver.generation >= 7 || currentTeam.length === 0) return;
+    const coreSet = new Set<string>(getVersionHmProfile(ver.id).coreHms);
+    if (coreSet.size === 0) return;
+    const settled = await Promise.allSettled(
+      currentTeam.map(async (slot) => {
+        const detail = await fetchPokemonDetailForVersion(slot.pokemon.id, ver);
+        const learnable = new Set<string>();
+        for (const mv of detail.moves) {
+          if (coreSet.has(mv.slug)) learnable.add(mv.slug);
+        }
+        return { id: slot.pokemon.id, learnable };
+      }),
+    );
+    const nextMap: Record<number, Set<string>> = {};
+    for (const res of settled) {
+      if (res.status === 'fulfilled') {
+        nextMap[res.value.id] = res.value.learnable;
+      }
+    }
+    teamLearnableHmsByPokemonId.value = nextMap;
+  },
+  { immediate: true },
+);
 
 watch(
   [showPresetsModal, versionPresets],
@@ -274,6 +313,7 @@ const suggestions = computed(() => {
     {
       generation: selectedVersion.value.generation,
       mode: mode.value,
+      considerHms: considerHms.value,
       currentStageOrder: mode.value === 'journey' ? currentStageOrder.value : undefined,
       levelCap: mode.value === 'journey' ? activeLevelCap.value : undefined,
       stageByPokemonId: mode.value === 'journey' ? stageByPokemonId.value : undefined,
@@ -540,12 +580,13 @@ watch(
 );
 
 watch(
-  [versionId, mode, currentStage, team, theme, locale],
+  [versionId, mode, currentStage, considerHms, team, theme, locale],
   () => {
     const state: SavedStateV1 = {
       versionId: versionId.value,
       mode: mode.value,
       currentStage: currentStage.value,
+      considerHms: considerHms.value,
       team: team.value.map((s) => ({
         pokemonId: s.pokemon.id,
         moveSlugs: s.selectedMoves.map((m) => m.slug),
@@ -598,7 +639,22 @@ async function handleAutoMoves(slot: TeamSlot) {
   loadingAutoMovesId.value = slot.pokemon.id;
   try {
     const levelCap = mode.value === 'journey' ? activeLevelCap.value : undefined;
-    const suggested = await autoSuggestBestMoves(slot.pokemon, selectedVersion.value, levelCap);
+    const preferredHms =
+      considerHms.value && hmProfile.value.hasHms
+        ? hmProfile.value.coreHms.filter((hm) =>
+            !team.value.some(
+              (other) =>
+                other.pokemon.id !== slot.pokemon.id &&
+                other.selectedMoves.some((m) => m.slug === hm),
+            ),
+          )
+        : [];
+    const suggested = await autoSuggestBestMoves(
+      slot.pokemon,
+      selectedVersion.value,
+      levelCap,
+      preferredHms,
+    );
     team.value = team.value.map((s) =>
       s.pokemon.id === slot.pokemon.id ? { ...s, selectedMoves: suggested } : s,
     );
@@ -791,12 +847,17 @@ async function handleShare() {
             :evolve-target-by-pokemon-id="evolveTargetByPokemonId"
             :has-presets="versionPresets.length > 0"
             :rating="teamRating"
+            :has-hms="hmProfile.hasHms"
+            :consider-hms="considerHms"
+            :hm-coverage="hmCoverage"
+            :hm-helpers="hmProfile.helpers"
             @remove="handleRemovePokemon"
             @open-moves="editingMovesSlot = $event"
             @auto-moves="handleAutoMoves"
             @inspect-pokemon="inspectingPokemon = $event"
             @evolve-slot="handleEvolveSlot"
             @open-presets="showPresetsModal = true"
+            @toggle-consider-hms="considerHms = !considerHms"
           />
 
           <SuggestionsPanel

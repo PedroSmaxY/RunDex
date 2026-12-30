@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { ArrowUpCircle, Award, Layers, Loader2, Plus, Sparkles, Swords, X } from 'lucide-vue-next';
+import { ArrowUpCircle, Award, Check, Compass, HelpCircle, Layers, Loader2, Plus, Sparkles, Swords, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from '../i18n';
-import type { PokemonSummary, TeamRank, TeamRatingResult, TeamSlot } from '../types';
+import type {
+  HmCoverageItem,
+  HmHelperTip,
+  PokemonSummary,
+  TeamRank,
+  TeamRatingResult,
+  TeamSlot,
+} from '../types';
+import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
 import { TYPE_COLORS } from '../utils/typeChart';
 import TypeBadge from './TypeBadge.vue';
 
@@ -12,6 +20,10 @@ const props = defineProps<{
   evolveTargetByPokemonId: Record<number, PokemonSummary>;
   hasPresets: boolean;
   rating: TeamRatingResult | null;
+  hasHms: boolean;
+  considerHms: boolean;
+  hmCoverage: HmCoverageItem[];
+  hmHelpers: HmHelperTip[];
 }>();
 
 const emit = defineEmits<{
@@ -21,10 +33,12 @@ const emit = defineEmits<{
   inspectPokemon: [pokemon: TeamSlot['pokemon']];
   evolveSlot: [fromId: number, target: PokemonSummary];
   openPresets: [];
+  toggleConsiderHms: [];
 }>();
 
 const { t } = useI18n();
 const showBreakdown = ref(false);
+const showHmHelpers = ref(false);
 const slots = computed(() => Array.from({ length: 6 }, (_, i) => props.team[i] ?? null));
 
 function rankBadgeClass(rank: TeamRank): string {
@@ -101,6 +115,110 @@ const pillarRows = computed(() => {
             :class="`h-full rounded-full ${p.color}`"
             :style="{ width: `${Math.min(100, Math.round((p.value / 2.5) * 100))}%` }"
           />
+        </div>
+      </div>
+    </div>
+
+    <!-- Campaign HM Coverage Bar (Gen 1–6 only) -->
+    <div
+      v-if="hasHms"
+      class="mb-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 px-3 py-2"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            @click="emit('toggleConsiderHms')"
+            :class="[
+              'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ring-1',
+              considerHms
+                ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-indigo-500/35'
+                : 'bg-slate-200/70 dark:bg-slate-800 text-slate-500 dark:text-slate-400 ring-slate-300/60 dark:ring-slate-700',
+            ]"
+          >
+            <Compass class="h-3.5 w-3.5" />
+            <span>{{ t.team.hmToggleLabel }}: {{ considerHms ? 'ON' : 'OFF' }}</span>
+          </button>
+
+          <template v-if="considerHms">
+            <span
+              v-for="hm in hmCoverage"
+              :key="hm.slug"
+              :class="[
+                'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1',
+                hm.status === 'equipped'
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-emerald-500/35'
+                  : hm.status === 'learnable'
+                    ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-sky-500/35'
+                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 ring-amber-500/35',
+              ]"
+            >
+              <Check v-if="hm.status === 'equipped'" class="h-3 w-3" />
+              <span>{{ formatSlugTitle(hm.slug) }}</span>
+              <span class="opacity-65">·</span>
+              <span v-if="hm.status === 'equipped'">{{ hm.ownerName }}</span>
+              <span v-else-if="hm.status === 'learnable'">
+                {{ hm.ownerName }} ({{ t.team.hmStatusLearnable }})
+              </span>
+              <span v-else>{{ t.team.hmStatusMissing }}</span>
+            </span>
+          </template>
+          <span v-else class="text-[11px] text-slate-500 dark:text-slate-400">
+            {{ t.team.hmToggleOffHint }}
+          </span>
+        </div>
+
+        <button
+          v-if="considerHms && hmHelpers.length > 0"
+          type="button"
+          @click="showHmHelpers = !showHmHelpers"
+          class="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 ring-1 ring-slate-200 dark:ring-slate-700 transition hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer"
+        >
+          <HelpCircle class="h-3.5 w-3.5" />
+          {{ t.team.hmHelperBtn }}
+        </button>
+      </div>
+
+      <div
+        v-if="considerHms && showHmHelpers && hmHelpers.length > 0"
+        class="mt-2.5 border-t border-slate-200 dark:border-slate-800 pt-2.5"
+      >
+        <p class="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+          {{ t.team.hmHelperTitle }}
+        </p>
+        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+          {{ t.team.hmHelperSubtitle }}
+        </p>
+        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div
+            v-for="helper in hmHelpers"
+            :key="helper.pokemonId"
+            class="flex items-start gap-2.5 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-2"
+          >
+            <img
+              :src="getOfficialSpriteUrl(helper.pokemonId)"
+              :alt="helper.pokemonName"
+              class="h-10 w-10 shrink-0 object-contain"
+              loading="lazy"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white">
+                  {{ helper.pokemonName }}
+                </span>
+                <span
+                  v-for="mv in helper.hmMoves"
+                  :key="mv"
+                  class="rounded bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300"
+                >
+                  {{ mv }}
+                </span>
+              </div>
+              <p class="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                {{ t.team.hmHelperTips[helper.tipKey] ?? '' }}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

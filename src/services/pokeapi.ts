@@ -445,6 +445,7 @@ export async function autoSuggestBestMoves(
   pokemon: PokemonSummary,
   version: GameVersion,
   maxLevel?: number,
+  preferredHms: string[] = [],
 ): Promise<PokemonMoveOption[]> {
   const detail = await fetchPokemonDetailForVersion(pokemon.id, version);
   const candidates = detail.moves
@@ -480,7 +481,24 @@ export async function autoSuggestBestMoves(
     const penalty = CAMPAIGN_MOVE_PENALTIES[m.slug] ?? 0;
     const diversityBonus = usedTypes.has(m.type) ? -85 : 22;
     const methodBonus = m.learnMethod === 'level-up' ? 6 : 0;
-    return effective + penalty + diversityBonus + methodBonus;
+
+    // Campaign HM preference: only boost Surf/Fly/Waterfall when the move fits this Pokémon's stats/STAB
+    let hmBonus = 0;
+    if (preferredHms.includes(m.slug)) {
+      if (m.slug === 'surf' && (isStab || pokemon.stats.specialAttack >= 75)) {
+        hmBonus = 45;
+      } else if (m.slug === 'fly' && (isStab || pokemon.stats.attack >= 80)) {
+        hmBonus = 42;
+      } else if (
+        m.slug === 'waterfall' &&
+        isStab &&
+        (version.generation >= 4 ? pokemon.stats.attack >= 75 : pokemon.stats.specialAttack >= 75)
+      ) {
+        hmBonus = 38;
+      }
+    }
+
+    return effective + penalty + diversityBonus + methodBonus + hmBonus;
   };
 
   while (picked.length < 4 && damaging.length > 0) {
