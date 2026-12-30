@@ -14,18 +14,32 @@ const FRLG_MILESTONES: GameMilestone[] = [
   { stageId: 'post-game', levelCap: 100, bossName: 'Post-Game', unlockNote: 'Cerulean Cave, Sevii Islands 4–7' },
 ];
 
+const RS_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: "Prof. Birch's Lab" },
+  { stageId: 'before-gym-1', levelCap: 15, bossName: 'Roxanne', unlockNote: 'Route 101–104, Petalburg Woods, HM01 Cut' },
+  { stageId: 'before-gym-2', levelCap: 19, bossName: 'Brawly', unlockNote: 'Dewford Town, Granite Cave, Old Rod, HM05 Flash' },
+  { stageId: 'before-gym-3', levelCap: 23, bossName: 'Wattson', unlockNote: 'Route 109–110, Mauville City' },
+  { stageId: 'before-gym-4', levelCap: 29, bossName: 'Flannery', unlockNote: 'HM06 Rock Smash, Fiery Path, Meteor Falls, Jagged Pass' },
+  { stageId: 'before-gym-5', levelCap: 31, bossName: 'Norman', unlockNote: 'Route 111 Desert, Fossils, Petalburg Gym' },
+  { stageId: 'before-gym-6', levelCap: 33, bossName: 'Winona', unlockNote: 'HM03 Surf, HM02 Fly, Good Rod, New Mauville, Route 118–120' },
+  { stageId: 'before-gym-7', levelCap: 42, bossName: 'Tate & Liza', unlockNote: 'Mt. Pyre, Safari Zone, Mossdeep, Super Rod' },
+  { stageId: 'before-gym-8', levelCap: 43, bossName: 'Wallace', unlockNote: 'HM08 Dive, Seafloor Cavern, Cave of Origin, Sootopolis' },
+  { stageId: 'before-league', levelCap: 58, bossName: 'Champion Steven', unlockNote: 'HM07 Waterfall, Victory Road, Ever Grande' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Post-Game', unlockNote: 'Sky Pillar, Battle Tower, Roaming Latios/Latias, Beldum' },
+];
+
 const EMERALD_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5, bossName: "Prof. Birch's Lab" },
-  { stageId: 'before-gym-1', levelCap: 15, bossName: 'Roxanne', unlockNote: 'Route 101–104, Petalburg Woods' },
-  { stageId: 'before-gym-2', levelCap: 19, bossName: 'Brawly', unlockNote: 'Dewford Town, Granite Cave' },
-  { stageId: 'before-gym-3', levelCap: 24, bossName: 'Wattson', unlockNote: 'Route 109–110, Mauville' },
-  { stageId: 'before-gym-4', levelCap: 29, bossName: 'Flannery', unlockNote: 'Fiery Path, Meteor Falls, Jagged Pass' },
-  { stageId: 'before-gym-5', levelCap: 31, bossName: 'Norman', unlockNote: 'Desert, Petalburg Gym' },
-  { stageId: 'before-gym-6', levelCap: 33, bossName: 'Winona', unlockNote: 'HM03 Surf, Route 118–120' },
-  { stageId: 'before-gym-7', levelCap: 42, bossName: 'Tate & Liza', unlockNote: 'Mt. Pyre, Safari Zone, Mossdeep' },
+  { stageId: 'before-gym-1', levelCap: 15, bossName: 'Roxanne', unlockNote: 'Route 101–104, Petalburg Woods, HM01 Cut' },
+  { stageId: 'before-gym-2', levelCap: 19, bossName: 'Brawly', unlockNote: 'Dewford Town, Granite Cave, Old Rod, HM05 Flash' },
+  { stageId: 'before-gym-3', levelCap: 24, bossName: 'Wattson', unlockNote: 'Route 109–110, Mauville City' },
+  { stageId: 'before-gym-4', levelCap: 29, bossName: 'Flannery', unlockNote: 'HM06 Rock Smash, Fiery Path, Meteor Falls, Jagged Pass' },
+  { stageId: 'before-gym-5', levelCap: 31, bossName: 'Norman', unlockNote: 'Route 111 Desert, Mirage Tower, Petalburg Gym' },
+  { stageId: 'before-gym-6', levelCap: 33, bossName: 'Winona', unlockNote: 'HM03 Surf, HM02 Fly, Good Rod, New Mauville, Route 118–120' },
+  { stageId: 'before-gym-7', levelCap: 42, bossName: 'Tate & Liza', unlockNote: 'Mt. Pyre, Safari Zone, Mossdeep, Super Rod' },
   { stageId: 'before-gym-8', levelCap: 46, bossName: 'Juan', unlockNote: 'HM08 Dive, Sootopolis, Sky Pillar' },
-  { stageId: 'before-league', levelCap: 58, bossName: 'Champion Wallace', unlockNote: 'Victory Road, Ever Grande' },
-  { stageId: 'post-game', levelCap: 100, bossName: 'Battle Frontier', unlockNote: 'Post-Game areas' },
+  { stageId: 'before-league', levelCap: 58, bossName: 'Champion Wallace', unlockNote: 'HM07 Waterfall, Victory Road, Ever Grande' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Battle Frontier', unlockNote: 'Battle Frontier, Safari Expansion, Terra/Marine Cave, Beldum' },
 ];
 
 const PLATINUM_MILESTONES: GameMilestone[] = [
@@ -73,6 +87,8 @@ const GENERIC_MILESTONES: GameMilestone[] = [
 const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
   firered: FRLG_MILESTONES,
   leafgreen: FRLG_MILESTONES,
+  ruby: RS_MILESTONES,
+  sapphire: RS_MILESTONES,
   emerald: EMERALD_MILESTONES,
   platinum: PLATINUM_MILESTONES,
   'black-2': B2W2_MILESTONES,
