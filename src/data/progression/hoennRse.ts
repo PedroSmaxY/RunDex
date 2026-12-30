@@ -12,13 +12,13 @@ const HOENN_SHARED_PRE_SKY_PILLAR: Array<{ pattern: RegExp; stage: CampaignStage
   // Before Gym 1 (Roxanne - Rock)
   {
     pattern:
-      /littleroot-town|oldale-town|hoenn-route-101-|hoenn-route-102-|hoenn-route-103-|hoenn-route-104-|petalburg-woods|rustboro-city|hoenn-route-116-|rusturf-tunnel/i,
+      /littleroot-town|oldale-town|petalburg-city|hoenn-route-101-|hoenn-route-102-|hoenn-route-103-|hoenn-route-104-|petalburg-woods|rustboro-city|hoenn-route-116-|rusturf-tunnel/i,
     stage: 'before-gym-1',
   },
 
   // Before Gym 2 (Brawly - Fighting)
   {
-    pattern: /hoenn-route-106-|hoenn-route-107-|dewford-town|granite-cave/i,
+    pattern: /hoenn-route-106-|dewford-town|granite-cave/i,
     stage: 'before-gym-2',
   },
 
@@ -28,9 +28,15 @@ const HOENN_SHARED_PRE_SKY_PILLAR: Array<{ pattern: RegExp; stage: CampaignStage
     stage: 'before-gym-3',
   },
 
+  // Before Pokemon League (checked before generic meteor-falls): Bagon's Meteor Falls rooms require Surf + Waterfall
+  {
+    pattern: /meteor-falls-(1f-2r|b1f)/i,
+    stage: 'before-league',
+  },
+
   // Before Gym 5 (Norman - Normal): Route 111 Desert & Mirage Tower require Go-Goggles (after Flannery)
   {
-    pattern: /hoenn-route-111-desert|mirage-tower|petalburg-city/i,
+    pattern: /hoenn-route-111-desert|mirage-tower/i,
     stage: 'before-gym-5',
   },
 
@@ -44,8 +50,14 @@ const HOENN_SHARED_PRE_SKY_PILLAR: Array<{ pattern: RegExp; stage: CampaignStage
   // Before Gym 6 (Winona - Flying): Surf unlocked after Norman
   {
     pattern:
-      /hoenn-route-105-|hoenn-route-108-|hoenn-route-115-|abandoned-ship|new-mauville|hoenn-route-118-|hoenn-route-119-|weather-institute|fortree-city|hoenn-route-120-|scorched-slab/i,
+      /hoenn-route-105-|hoenn-route-107-|hoenn-route-108-|hoenn-route-115-|abandoned-ship|new-mauville|hoenn-route-118-|hoenn-route-119-|weather-institute|fortree-city|hoenn-route-120-|scorched-slab/i,
     stage: 'before-gym-6',
+  },
+
+  // Before Gym 8 (Dive / Underwater checked before before-gym-7 routes like Route 124)
+  {
+    pattern: /underwater/i,
+    stage: 'before-gym-8',
   },
 
   // Before Gym 7 (Tate & Liza - Psychic)
@@ -118,10 +130,10 @@ export function getHoennExclusivityOwner(
   pokemonId: number,
 ): string | null {
   if (versionId === 'ruby' && RUBY_EXCLUSIVES_EXCLUDED.has(pokemonId)) {
-    return 'Sapphire / Emerald';
+    return pokemonId === 337 ? 'Sapphire' : 'Sapphire / Emerald';
   }
   if (versionId === 'sapphire' && SAPPHIRE_EXCLUSIVES_EXCLUDED.has(pokemonId)) {
-    return 'Ruby / Emerald';
+    return pokemonId === 335 ? 'Ruby' : 'Ruby / Emerald';
   }
   if (versionId === 'emerald' && EMERALD_EXCLUSIVES_EXCLUDED.has(pokemonId)) {
     if (pokemonId === 335) return 'Ruby';

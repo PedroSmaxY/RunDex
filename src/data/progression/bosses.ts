@@ -61,7 +61,7 @@ const EMERALD_KEY_BATTLES: KeyBattle[] = [
   { id: 'norman', name: 'Norman', role: 'gym-5', stageId: 'before-gym-5', types: ['normal'] },
   { id: 'winona', name: 'Winona', role: 'gym-6', stageId: 'before-gym-6', types: ['flying'] },
   { id: 'tate-liza', name: 'Tate & Liza', role: 'gym-7', stageId: 'before-gym-7', types: ['psychic', 'rock'] },
-  { id: 'juan', name: 'Juan', role: 'gym-8', stageId: 'before-gym-8', types: ['water', 'ice'] },
+  { id: 'juan', name: 'Juan', role: 'gym-8', stageId: 'before-gym-8', types: ['water', 'dragon'] },
   { id: 'sidney', name: 'Sidney', role: 'elite-4', stageId: 'before-league', types: ['dark'], isLeague: true },
   { id: 'phoebe', name: 'Phoebe', role: 'elite-4', stageId: 'before-league', types: ['ghost'], isLeague: true },
   { id: 'glacia', name: 'Glacia', role: 'elite-4', stageId: 'before-league', types: ['ice', 'water'], isLeague: true },

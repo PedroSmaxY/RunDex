@@ -225,7 +225,7 @@ export const ptBR: TranslationDictionary = {
     'roaming-water': 'Errante (água)',
     'trade': 'Troca in-game',
     'game-corner': 'Cassino (Game Corner)',
-    'fossil': 'Fóssil (Cinnabar Lab)',
+    'fossil': 'Fóssil (Laboratório)',
     'purchase': 'Compra (NPC)',
   },
   conditions: {

@@ -143,17 +143,23 @@ describe('progression — Ruby / Sapphire / Emerald Hoenn curation', () => {
     }
   });
 
-  it('enforces Hoenn campaign gates (Desert Go-Goggles, New Mauville Surf, Rods, Dive, Waterfall)', () => {
+  it('enforces Hoenn campaign gates (Desert Go-Goggles, New Mauville Surf, Bagon Waterfall, Underwater Dive, Rods)', () => {
     expect(resolveLocationStage('emerald', 'littleroot-town-area', 'gift').stageId).toBe('starter');
     expect(resolveLocationStage('ruby', 'petalburg-woods-area', 'walk').stageId).toBe('before-gym-1');
+    expect(resolveLocationStage('ruby', 'petalburg-city-area', 'walk').stageId).toBe('before-gym-1');
     expect(resolveLocationStage('ruby', 'granite-cave-1f', 'walk').stageId).toBe('before-gym-2');
     expect(resolveLocationStage('ruby', 'hoenn-route-111-desert', 'walk').stageId).toBe('before-gym-5');
+    expect(resolveLocationStage('ruby', 'hoenn-route-107-area', 'surf').stageId).toBe('before-gym-6');
     expect(resolveLocationStage('ruby', 'new-mauville-area', 'walk').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('ruby', 'hoenn-route-124-underwater', 'seaweed').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('emerald', 'meteor-falls-1f-1r', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('emerald', 'meteor-falls-b1f-2r', 'walk').stageId).toBe('before-league');
     expect(resolveLocationStage('ruby', 'littleroot-town-area', 'old-rod').stageId).toBe('before-gym-2');
     expect(resolveLocationStage('ruby', 'littleroot-town-area', 'rock-smash').stageId).toBe('before-gym-4');
     expect(resolveLocationStage('ruby', 'littleroot-town-area', 'surf').stageId).toBe('before-gym-6');
     expect(resolveLocationStage('ruby', 'littleroot-town-area', 'super-rod').stageId).toBe('before-gym-7');
     expect(resolveLocationStage('ruby', 'littleroot-town-area', 'dive').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('ruby', 'littleroot-town-area', 'seaweed').stageId).toBe('before-gym-8');
     expect(resolveLocationStage('ruby', 'littleroot-town-area', 'waterfall').stageId).toBe('before-league');
   });
 
@@ -167,6 +173,12 @@ describe('progression — Ruby / Sapphire / Emerald Hoenn curation', () => {
     expect(isVersionExclusiveExcluded('sapphire', 273)).toBe(true);
     expect(isVersionExclusiveExcluded('emerald', 270)).toBe(false);
     expect(isVersionExclusiveExcluded('emerald', 273)).toBe(false);
+
+    // Lunatone (#337) is Sapphire-only (absent in Ruby & Emerald); Zangoose (#335) is Ruby-only (absent in Sapphire & Emerald)
+    expect(getVersionExclusivityOwner('ruby', 337)).toBe('Sapphire');
+    expect(getVersionExclusivityOwner('sapphire', 335)).toBe('Ruby');
+    expect(getVersionExclusivityOwner('ruby', 270)).toBe('Sapphire / Emerald');
+    expect(getVersionExclusivityOwner('sapphire', 273)).toBe('Ruby / Emerald');
 
     // Surskit (#283), Meditite (#307), Roselia (#315), Zangoose (#335), Lunatone (#337) absent in Emerald
     for (const id of [283, 307, 315, 335, 337]) {

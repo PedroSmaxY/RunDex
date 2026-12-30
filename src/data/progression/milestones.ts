@@ -17,9 +17,9 @@ const FRLG_MILESTONES: GameMilestone[] = [
 const RS_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5, bossName: "Prof. Birch's Lab" },
   { stageId: 'before-gym-1', levelCap: 15, bossName: 'Roxanne', unlockNote: 'Route 101–104, Petalburg Woods, HM01 Cut' },
-  { stageId: 'before-gym-2', levelCap: 19, bossName: 'Brawly', unlockNote: 'Dewford Town, Granite Cave, Old Rod, HM05 Flash' },
+  { stageId: 'before-gym-2', levelCap: 18, bossName: 'Brawly', unlockNote: 'Dewford Town, Granite Cave, Old Rod, HM05 Flash' },
   { stageId: 'before-gym-3', levelCap: 23, bossName: 'Wattson', unlockNote: 'Route 109–110, Mauville City' },
-  { stageId: 'before-gym-4', levelCap: 29, bossName: 'Flannery', unlockNote: 'HM06 Rock Smash, Fiery Path, Meteor Falls, Jagged Pass' },
+  { stageId: 'before-gym-4', levelCap: 28, bossName: 'Flannery', unlockNote: 'HM06 Rock Smash, Fiery Path, Meteor Falls, Jagged Pass' },
   { stageId: 'before-gym-5', levelCap: 31, bossName: 'Norman', unlockNote: 'Route 111 Desert, Fossils, Petalburg Gym' },
   { stageId: 'before-gym-6', levelCap: 33, bossName: 'Winona', unlockNote: 'HM03 Surf, HM02 Fly, Good Rod, New Mauville, Route 118–120' },
   { stageId: 'before-gym-7', levelCap: 42, bossName: 'Tate & Liza', unlockNote: 'Mt. Pyre, Safari Zone, Mossdeep, Super Rod' },

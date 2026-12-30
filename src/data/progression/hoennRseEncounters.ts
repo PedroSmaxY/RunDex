@@ -66,8 +66,8 @@ const HOENN_RSE_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     method: 'trade',
     minLevel: 25,
     maxLevel: 25,
-    stageId: 'before-gym-6',
-    note: 'Trade a Pikachu in Fortree City',
+    stageId: 'before-gym-7',
+    note: 'Trade a Safari Zone Pikachu in Fortree City',
   },
   {
     pokemonId: 222,
@@ -112,8 +112,8 @@ const HOENN_RSE_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     method: 'trade',
     minLevel: 30,
     maxLevel: 30,
-    stageId: 'before-gym-8',
-    note: 'Trade a Bagon in Pacifidlog Town',
+    stageId: 'before-league',
+    note: 'Trade a Bagon (Meteor Falls Waterfall room) in Pacifidlog Town',
   },
   {
     pokemonId: 52,
