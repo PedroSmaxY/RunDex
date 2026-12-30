@@ -82,6 +82,12 @@ export interface TranslationDictionary {
     tmLabel: string;
     includeTmsLabel: string;
     evolveToBtn: string;
+    ratingLabel: string;
+    ratingPartial: string;
+    pillarDefense: string;
+    pillarOffense: string;
+    pillarBosses: string;
+    pillarBalance: string;
   };
   coverage: {
     title: string;
@@ -149,6 +155,7 @@ export interface TranslationDictionary {
     weatherStandard: string;
     encountersTitle: string;
     statsTitle: string;
+    recommendedNatures: string;
     evolutionTitle: string;
     evoBase: string;
     evoTrade: string;
@@ -167,9 +174,13 @@ export interface TranslationDictionary {
     filterCampaign: string;
     filterNoTrade: string;
     filterLegendary: string;
+    starterFilterLabel: string;
+    allStartersOption: string;
+    moreVariationsBtn: string;
     noTradeBadge: string;
     withTradeBadge: string;
     legendaryBadge: string;
+    earlyPaceBadge: string;
     applyBtn: string;
     loadingBtn: string;
     emptyVersionNote: string;

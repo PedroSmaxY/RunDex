@@ -15,6 +15,7 @@ import type {
   PokemonSummary,
 } from '../types';
 import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
+import { getRecommendedNatures } from '../utils/natures';
 import KantoMap from './maps/KantoMap.vue';
 import UnovaMap from './maps/UnovaMap.vue';
 import TypeBadge from './TypeBadge.vue';
@@ -86,6 +87,10 @@ const statRows = computed(() => [
   { label: 'SPD', value: props.pokemon.stats.specialDefense, color: 'bg-indigo-500' },
   { label: 'SPE', value: props.pokemon.stats.speed, color: 'bg-pink-500' },
 ]);
+
+const recommendedNatures = computed(() =>
+  getRecommendedNatures(props.pokemon.stats, props.version.generation),
+);
 
 async function loadPokemonData(pokemonId: number) {
   loading.value = true;
@@ -263,6 +268,25 @@ function formatCondition(cond: string): string {
                     :style="{ width: `${Math.min(100, Math.round((stat.value / 160) * 100))}%` }"
                   />
                 </div>
+              </div>
+            </div>
+
+            <!-- Recommended Natures (Gen 3+ only) -->
+            <div v-if="recommendedNatures.length > 0" class="mt-3">
+              <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {{ t.pokedexModal.recommendedNatures }}
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  v-for="nat in recommendedNatures"
+                  :key="nat.name"
+                  class="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300"
+                >
+                  <span>{{ nat.name }}</span>
+                  <span class="text-[10px] font-semibold opacity-80">
+                    (+{{ nat.plus }} / -{{ nat.minus }})
+                  </span>
+                </span>
               </div>
             </div>
           </div>

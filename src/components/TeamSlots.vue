@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ArrowUpCircle, Layers, Loader2, Plus, Sparkles, Swords, X } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { ArrowUpCircle, Award, Layers, Loader2, Plus, Sparkles, Swords, X } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import { useI18n } from '../i18n';
-import type { PokemonSummary, TeamSlot } from '../types';
+import type { PokemonSummary, TeamRank, TeamRatingResult, TeamSlot } from '../types';
 import { TYPE_COLORS } from '../utils/typeChart';
 import TypeBadge from './TypeBadge.vue';
 
@@ -11,6 +11,7 @@ const props = defineProps<{
   loadingAutoMovesId: number | null;
   evolveTargetByPokemonId: Record<number, PokemonSummary>;
   hasPresets: boolean;
+  rating: TeamRatingResult | null;
 }>();
 
 const emit = defineEmits<{
@@ -23,7 +24,25 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const showBreakdown = ref(false);
 const slots = computed(() => Array.from({ length: 6 }, (_, i) => props.team[i] ?? null));
+
+function rankBadgeClass(rank: TeamRank): string {
+  if (rank === 'S') return 'bg-amber-500/20 text-amber-700 dark:text-amber-300 ring-amber-500/40';
+  if (rank === 'A') return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-emerald-500/35';
+  if (rank === 'B') return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 ring-sky-500/35';
+  return 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 ring-slate-400/30';
+}
+
+const pillarRows = computed(() => {
+  if (!props.rating) return [];
+  return [
+    { label: t.value.team.pillarDefense, value: props.rating.pillars.defense, color: 'bg-emerald-500' },
+    { label: t.value.team.pillarOffense, value: props.rating.pillars.offense, color: 'bg-rose-500' },
+    { label: t.value.team.pillarBosses, value: props.rating.pillars.bosses, color: 'bg-indigo-500' },
+    { label: t.value.team.pillarBalance, value: props.rating.pillars.balance, color: 'bg-amber-500' },
+  ];
+});
 </script>
 
 <template>
@@ -33,7 +52,25 @@ const slots = computed(() => Array.from({ length: 6 }, (_, i) => props.team[i] ?
         <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ t.team.title }}</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400">{{ t.team.subtitle }}</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          v-if="rating"
+          type="button"
+          @click="showBreakdown = !showBreakdown"
+          :class="[
+            'inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-extrabold ring-1 transition cursor-pointer hover:opacity-90',
+            rankBadgeClass(rating.rank),
+          ]"
+          :title="t.team.ratingLabel"
+        >
+          <Award class="h-3.5 w-3.5" />
+          <span>Rank {{ rating.rank }}</span>
+          <span class="opacity-75">·</span>
+          <span>{{ rating.score.toFixed(1) }}/10</span>
+          <span v-if="rating.isPartial" class="text-[10px] font-semibold opacity-75">
+            ({{ t.team.ratingPartial }})
+          </span>
+        </button>
         <button
           v-if="hasPresets"
           type="button"
@@ -46,6 +83,25 @@ const slots = computed(() => Array.from({ length: 6 }, (_, i) => props.team[i] ?
         <span class="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300">
           {{ team.length }}/6
         </span>
+      </div>
+    </div>
+
+    <!-- Expandable 4-pillar rating breakdown -->
+    <div
+      v-if="rating && showBreakdown"
+      class="mb-4 grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-3 sm:grid-cols-4"
+    >
+      <div v-for="p in pillarRows" :key="p.label" class="space-y-1">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-semibold text-slate-600 dark:text-slate-300">{{ p.label }}</span>
+          <span class="font-bold text-slate-900 dark:text-white">{{ p.value.toFixed(1) }}/2.5</span>
+        </div>
+        <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div
+            :class="`h-full rounded-full ${p.color}`"
+            :style="{ width: `${Math.min(100, Math.round((p.value / 2.5) * 100))}%` }"
+          />
+        </div>
       </div>
     </div>
 

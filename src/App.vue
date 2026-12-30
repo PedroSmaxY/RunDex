@@ -40,6 +40,7 @@ import type {
   PokemonSummary,
   PresetTeam,
   SavedStateV1,
+  TeamRatingResult,
   TeamSlot,
 } from './types';
 import { formatSlugTitle } from './utils/format';
@@ -51,6 +52,7 @@ import {
   saveState,
 } from './utils/storage';
 import { suggestGymCounters, suggestNextMembers } from './utils/suggestions';
+import { calculateTeamRating } from './utils/teamRating';
 import { STAGE_ORDER } from './utils/typeChart';
 
 const { t, locale } = useI18n();
@@ -75,7 +77,7 @@ const showSuggestions = ref(false);
 const noTradeEvos = ref(false);
 const showPresetsModal = ref(false);
 const loadingPresetId = ref<string | null>(null);
-const versionPresets = computed(() => getPresetsForVersion(selectedVersion.value.id));
+const presetMoveBySlug = ref<Record<string, PokemonMoveOption>>({});
 const copiedLink = ref(false);
 const stageByPokemonId = ref<
   Record<number, { stageId: CampaignStageId; stageOrder: number; isPostGameOnly: boolean }>
@@ -100,6 +102,83 @@ const excludedIds = computed(() => {
 });
 
 const catalogById = computed(() => new Map(catalog.value.map((c) => [c.id, c])));
+
+const versionPresets = computed(() => getPresetsForVersion(selectedVersion.value.id));
+
+watch(
+  [showPresetsModal, versionPresets],
+  async ([isOpen, presets]) => {
+    if (!isOpen || presets.length === 0) return;
+    const missingSlugs = new Set<string>();
+    for (const preset of presets) {
+      for (const m of preset.members) {
+        for (const slug of m.moves ?? []) {
+          if (!presetMoveBySlug.value[slug]) missingSlugs.add(slug);
+        }
+      }
+    }
+    if (missingSlugs.size === 0) return;
+    const fetched = await fetchMoveDetailsBatch(
+      Array.from(missingSlugs).map((slug) => ({
+        slug,
+        name: formatSlugTitle(slug),
+        learnMethod: 'machine' as const,
+        levelLearnedAt: 0,
+      })),
+      16,
+      selectedVersion.value.generation,
+    );
+    const nextMap = { ...presetMoveBySlug.value };
+    for (const mv of fetched) {
+      nextMap[mv.slug] = mv;
+    }
+    presetMoveBySlug.value = nextMap;
+  },
+  { immediate: true },
+);
+
+const teamRating = computed(() =>
+  calculateTeamRating(
+    team.value,
+    selectedVersion.value.generation,
+    getKeyBattlesForVersion(selectedVersion.value.id),
+  ),
+);
+
+const presetRatings = computed<Record<string, TeamRatingResult>>(() => {
+  const result: Record<string, TeamRatingResult> = {};
+  const battles = getKeyBattlesForVersion(selectedVersion.value.id);
+  for (const preset of versionPresets.value) {
+    const slots: TeamSlot[] = [];
+    for (const member of preset.members) {
+      const mon = catalogById.value.get(member.pokemonId);
+      if (!mon) continue;
+      const resolvedMoves = (member.moves ?? [])
+        .map((slug) => presetMoveBySlug.value[slug])
+        .filter((mv): mv is PokemonMoveOption => Boolean(mv));
+      slots.push({
+        pokemon: mon,
+        selectedMoves: resolvedMoves,
+        encounters: [],
+        earliestStage: 'before-gym-1',
+        earliestStageOrder: 1,
+      });
+    }
+    if (slots.length === 6) {
+      const r = calculateTeamRating(slots, selectedVersion.value.generation, battles);
+      if (r) result[preset.id] = r;
+    }
+  }
+  return result;
+});
+
+const activeTeamStarterId = computed(() => {
+  for (const preset of versionPresets.value) {
+    if (!preset.starterId) continue;
+    if (teamIds.value.has(preset.starterId)) return preset.starterId;
+  }
+  return null;
+});
 
 const evolveTargetByPokemonId = computed(() => {
   const result: Record<number, PokemonSummary> = {};
@@ -711,6 +790,7 @@ async function handleShare() {
             :loading-auto-moves-id="loadingAutoMovesId"
             :evolve-target-by-pokemon-id="evolveTargetByPokemonId"
             :has-presets="versionPresets.length > 0"
+            :rating="teamRating"
             @remove="handleRemovePokemon"
             @open-moves="editingMovesSlot = $event"
             @auto-moves="handleAutoMoves"
@@ -773,6 +853,8 @@ async function handleShare() {
       v-if="showPresetsModal"
       :version="selectedVersion"
       :presets="versionPresets"
+      :preset-ratings="presetRatings"
+      :initial-starter-id="activeTeamStarterId"
       :loading-preset-id="loadingPresetId"
       @apply="handleApplyPreset"
       @close="showPresetsModal = false"

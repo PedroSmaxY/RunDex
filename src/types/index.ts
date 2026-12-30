@@ -195,12 +195,28 @@ export interface PresetTeamMember {
   moves?: string[];
 }
 
+export type TeamRank = 'S' | 'A' | 'B' | 'C';
+
+export interface TeamRatingResult {
+  score: number; // 0.0 to 10.0
+  rank: TeamRank;
+  isPartial: boolean;
+  pillars: {
+    defense: number; // 0 to 2.5
+    offense: number; // 0 to 2.5
+    bosses: number; // 0 to 2.5
+    balance: number; // 0 to 2.5
+  };
+}
+
 export interface PresetTeam {
   id: string;
   versionIds: string[];
   titleKey: string;
   descriptionKey: string;
   starterId?: number;
+  style?: 'balanced' | 'early-pace' | 'dream-team' | 'legendary';
+  rating?: { score: number; rank: TeamRank };
   noTrade: boolean;
   hasLegendary?: boolean;
   members: PresetTeamMember[];

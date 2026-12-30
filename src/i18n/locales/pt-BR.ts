@@ -82,6 +82,12 @@ export const ptBR: TranslationDictionary = {
     tmLabel: 'TM/HM',
     includeTmsLabel: 'Incluir TMs/HMs',
     evolveToBtn: 'Evoluir → {name}',
+    ratingLabel: 'Nota do Time',
+    ratingPartial: 'Parcial',
+    pillarDefense: 'Defesa',
+    pillarOffense: 'Ataque',
+    pillarBosses: 'Chefes',
+    pillarBalance: 'Equilíbrio',
   },
   coverage: {
     title: 'Painel de Cobertura',
@@ -228,6 +234,7 @@ export const ptBR: TranslationDictionary = {
     weatherStandard: 'Clima padrão',
     encountersTitle: 'Locais de Captura nesta Versão',
     statsTitle: 'Atributos Base',
+    recommendedNatures: 'Natures Recomendadas',
     evolutionTitle: 'Linha Evolutiva',
     evoBase: 'Forma Base',
     evoTrade: 'Troca (Trade)',
@@ -248,29 +255,57 @@ export const ptBR: TranslationDictionary = {
     filterCampaign: 'Campanha (Sem lendários)',
     filterNoTrade: 'Sem trocas',
     filterLegendary: 'Lendários / OP',
+    starterFilterLabel: 'Filtrar por inicial:',
+    allStartersOption: 'Melhores de cada inicial',
+    moreVariationsBtn: 'Ver +{count} variações →',
     noTradeBadge: 'Sem trocas',
     withTradeBadge: 'Com trocas',
     legendaryBadge: 'Lendários / OP',
+    earlyPaceBadge: 'Ritmo Rápido (Early-Game)',
     applyBtn: 'Carregar time',
     loadingBtn: 'Carregando...',
     emptyVersionNote: 'Ainda não há times prontos curados para esta versão.',
     titles: {
-      'fr-charizard': 'Clássico Charizard (FireRed)',
+      'fr-charizard': 'Clássico Charizard',
+      'fr-charizard-early': 'Ritmo Rápido Charizard',
+      'fr-charizard-alt': 'Veloz & Ofensivo Charizard (FireRed)',
       'fr-venusaur': 'Equilibrado Venusaur (FireRed)',
+      'fr-venusaur-early': 'Ritmo Rápido Venusaur (FireRed)',
+      'fr-venusaur-alt': 'Veloz & Ofensivo Venusaur',
       'fr-blastoise': 'Ofensivo Blastoise (FireRed)',
+      'fr-blastoise-early': 'Ritmo Rápido Blastoise (FireRed)',
+      'fr-blastoise-alt': 'Tanque & Controle Blastoise',
       'lg-charizard': 'Clássico Charizard (LeafGreen)',
+      'lg-charizard-early': 'Ritmo Rápido Charizard (LeafGreen)',
+      'lg-charizard-alt': 'Veloz & Ofensivo Charizard',
       'lg-venusaur': 'Equilibrado Venusaur (LeafGreen)',
+      'lg-venusaur-early': 'Ritmo Rápido Venusaur (LeafGreen)',
+      'lg-venusaur-alt': 'Veloz & Ofensivo Venusaur (LeafGreen)',
       'lg-blastoise': 'Ofensivo Blastoise (LeafGreen)',
+      'lg-blastoise-early': 'Ritmo Rápido Blastoise (LeafGreen)',
+      'lg-blastoise-alt': 'Tanque & Controle Blastoise (LeafGreen)',
       'frlg-dream-team': 'Dream Team de Kanto (Com Trocas)',
       'frlg-legendary-campaign': 'Aves Lendárias da Campanha (Pré-Liga)',
       'fr-legendary-mewtwo': 'Supremo com Mewtwo (FireRed Pós-Game)',
       'lg-legendary-mewtwo': 'Supremo com Mewtwo (LeafGreen Pós-Game)',
       'b2-serperior': 'Equilibrado Serperior (Black 2)',
-      'b2-emboar': 'Ofensivo Emboar (Black 2)',
+      'b2-serperior-early': 'Ritmo Rápido Serperior',
+      'b2-serperior-alt': 'Sweepers & Setup Serperior',
+      'b2-emboar': 'Ofensivo Emboar',
+      'b2-emboar-early': 'Ritmo Rápido Emboar',
+      'b2-emboar-alt': 'Versátil & Especial Emboar',
       'b2-samurott': 'Versátil Samurott (Black 2)',
+      'b2-samurott-early': 'Ritmo Rápido Samurott',
+      'b2-samurott-alt': 'Poder Bruto Samurott',
       'w2-serperior': 'Equilibrado Serperior (White 2)',
+      'w2-serperior-early': 'Ritmo Rápido Serperior',
+      'w2-serperior-alt': 'Sweepers & Setup Serperior (White 2)',
       'w2-emboar': 'Ofensivo Emboar (White 2)',
+      'w2-emboar-early': 'Ritmo Rápido Emboar (White 2)',
+      'w2-emboar-alt': 'Veloz & Ofensivo Emboar (White 2)',
       'w2-samurott': 'Versátil Samurott (White 2)',
+      'w2-samurott-early': 'Ritmo Rápido Samurott (Sigilyph & Excadrill)',
+      'w2-samurott-alt': 'Controle & Cobertura Samurott (White 2)',
       'b2w2-swords-of-justice': 'Espadas da Justiça (Pré-Liga)',
       'b2-legendary-kyurem': 'Supremo Kyurem & Zekrom (Black 2)',
       'w2-legendary-kyurem': 'Supremo Kyurem & Reshiram (White 2)',
@@ -278,16 +313,40 @@ export const ptBR: TranslationDictionary = {
     descriptions: {
       'fr-charizard':
         'Time completo sem trocas com Vaporeon, Nidoking, Raichu, Snorlax e Jynx — cobre todos os ginásios e a Elite 4.',
+      'fr-charizard-early':
+        'Foco em ritmo de campanha: Primeape (Rota 22) vence Brock, Raichu (Viridian Forest) vence Misty, Nidoking domina o mid-game + Lapras e Exeggutor.',
+      'fr-charizard-alt':
+        'Gyarados (Dragon Dance), Jolteon, Aerodactyl, Vileplume e Mr. Mime — pressão ofensiva altíssima e velocidade na Liga.',
       'fr-venusaur':
         'Usa o exclusivo Arcanine junto com Lapras, Jolteon, Dodrio e Snorlax para alta velocidade e resistência.',
+      'fr-venusaur-early':
+        'Time que escala desde a Rota 22 (Fearow e Primeape), ganha Hypno (Rota 11) e Vaporeon (Celadon) e fecha com o exclusivo Electabuzz.',
+      'fr-venusaur-alt':
+        'Gyarados, Jolteon, Aerodactyl, Jynx e Flareon oferecem cobertura especial e física de ponta contra a Elite 4.',
       'fr-blastoise':
         'Combina os exclusivos Arcanine, Vileplume e Electabuzz com Nidoking e Aerodactyl para máximo poder ofensivo.',
+      'fr-blastoise-early':
+        'Butterfree e Clefable carregam o começo, Dugtrio (Diglett Cave) amassa Lt. Surge, e Arcanine + Jolteon fecham a campanha com alta velocidade.',
+      'fr-blastoise-alt':
+        'Snorlax, Raichu, Exeggutor, Dodrio e Flareon entregam enorme resistência e resposta segura contra qualquer chefe.',
       'lg-charizard':
         'Aproveita os exclusivos Starmie e Victreebel junto com Nidoking, Jolteon e Snorlax para dominar a Liga.',
+      'lg-charizard-early':
+        'Primeape e Raichu resolvem Brock e Misty logo cedo, Clefable entra em Mt. Moon, e os exclusivos Slowbro + Victreebel brilham no mid/late-game.',
+      'lg-charizard-alt':
+        'Gyarados, Jolteon, Exeggutor, Aerodactyl e Mr. Mime (troca Rota 2) formam um time super rápido e letal.',
       'lg-venusaur':
         'Traz os exclusivos Ninetales e Starmie com Dodrio, Snorlax e Dugtrio para excelente sinergia defensiva.',
+      'lg-venusaur-early':
+        'Fearow e o exclusivo Sandslash (Rota 4) seguram o começo/meio, com Hypno, Lapras e Jolteon fechando toda a Elite 4.',
+      'lg-venusaur-alt':
+        'Usa o exclusivo Magmar com Gyarados, Raichu, Jynx e Aerodactyl para máxima cobertura ofensiva.',
       'lg-blastoise':
         'Combina os exclusivos Magmar, Slowbro e Victreebel com Jolteon e Dragonite em um time super sólido.',
+      'lg-blastoise-early':
+        'Butterfree e Dugtrio brilham nos primeiros ginásios, enquanto a exclusiva Ninetales, Jolteon e Snorlax garantem consistência até o Campeão.',
+      'lg-blastoise-alt':
+        'Snorlax, Jolteon, Exeggutor, Dodrio e a exclusiva Ninetales garantem controle total das batalhas longas.',
       'frlg-dream-team':
         'Máximo poder bruto com evoluções por troca (Alakazam, Gengar e Machamp) + Charizard, Lapras e Dragonite.',
       'frlg-legendary-campaign':
@@ -298,16 +357,40 @@ export const ptBR: TranslationDictionary = {
         'O time mais roubado de LeafGreen: Mewtwo, Zapdos, Articuno, Dragonite, Snorlax e Starmie.',
       'b2-serperior':
         'Lucario, Darmanitan, Jellicent, Magnezone e a exclusiva Gothitelle — time completo sem trocas para dominar Unova.',
+      'b2-serperior-early':
+        'Quase todo o time já montado antes do 4º ginásio: Azumarill (Floccesy), Arcanine (Virbank), Crobat e Espeon (Castelia) + Krookodile (Desert Resort).',
+      'b2-serperior-alt':
+        'Volcarona (Quiver Dance), Excadrill (Swords Dance), Haxorus (Dragon Dance), Vaporeon e Galvantula varrem a Liga inteira.',
       'b2-emboar':
         'Krookodile, Magnezone, Vaporeon, Sigilyph e Haxorus trazem poder explosivo contra toda a Elite 4 e a Campeã Iris.',
+      'b2-emboar-early':
+        'Ampharos e Azumarill (Floccesy Ranch) entram antes do 1º ginásio, Crobat em Castelia, Lilligant (troca Rota 4) e Excadrill para varrer o meio do jogo.',
+      'b2-emboar-alt':
+        'Lucario, Jellicent, Galvantula, Flygon e Espeon entregam enorme versatilidade defensiva e ofensiva.',
       'b2-samurott':
         'Volcarona (Relic Castle), Excadrill, Lucario, Galvantula e a exclusiva Mandibuzz (Rota 4) com ótima cobertura.',
+      'b2-samurott-early':
+        'Ampharos (Floccesy), Arcanine (Virbank), Crobat (Castelia) + Scrafty e Krookodile (Rota 4 / Desert Resort) — time 100% fechado antes da Elesa.',
+      'b2-samurott-alt':
+        'Darmanitan, Magnezone, Haxorus, Chandelure e Krookodile — alguns dos maiores atacantes da história de Unova.',
       'w2-serperior':
         'Combina os exclusivos Reuniclus e Braviary (Rota 4) com Lucario, Darmanitan e Starmie sem precisar de trocas.',
+      'w2-serperior-early':
+        'Montagem super cedo: Azumarill (Floccesy), Arcanine (Virbank), Crobat e Espeon (Castelia) + Krookodile (Desert Resort) brilham a campanha toda.',
+      'w2-serperior-alt':
+        'Volcarona, Excadrill, Lapras, o exclusivo Electabuzz e Haxorus formam um esquadrão imparável na reta final.',
       'w2-emboar':
         'Usa os exclusivos Electabuzz e Reuniclus junto com Excadrill, Lapras e Flygon para máxima consistência na Liga.',
+      'w2-emboar-early':
+        'Ampharos e Azumarill (Floccesy), Crobat (Castelia), Lilligant (Rota 4) e Krookodile (Desert Resort) — sinergia rápida desde o início.',
+      'w2-emboar-alt':
+        'Lucario, Starmie, Galvantula, o exclusivo Braviary e Haxorus combinam velocidade e cobertura total.',
       'w2-samurott':
         'Chandelure, Krookodile, Lucario, Magnezone e o exclusivo Braviary formam um dos melhores times de campanha de White 2.',
+      'w2-samurott-early':
+        'Ampharos (Floccesy), Arcanine (Virbank), Scrafty e Sigilyph (Desert Resort) + Excadrill formam um time veloz e completo bem cedo.',
+      'w2-samurott-alt':
+        'Darmanitan, os exclusivos Electabuzz e Reuniclus, Excadrill e Flygon cobrem todos os tipos da Liga com folga.',
       'b2w2-swords-of-justice':
         'Cobalion, Terrakion e Virizion capturáveis antes da Liga + Volcarona, Lapras e Krookodile.',
       'b2-legendary-kyurem':
