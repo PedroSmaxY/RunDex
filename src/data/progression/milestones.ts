@@ -70,6 +70,20 @@ const PLATINUM_MILESTONES: GameMilestone[] = [
   { stageId: 'post-game', levelCap: 100, bossName: 'Battle Zone', unlockNote: 'Super Rod, Stark Mountain, Survival Area, Snowpoint Temple' },
 ];
 
+const HGSS_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: "Prof. Elm's Lab" },
+  { stageId: 'before-gym-1', levelCap: 13, bossName: 'Falkner', unlockNote: 'Route 29–31, Sprout Tower, Dark Cave' },
+  { stageId: 'before-gym-2', levelCap: 17, bossName: 'Bugsy', unlockNote: 'Route 32–33, Union Cave, Slowpoke Well, Old Rod' },
+  { stageId: 'before-gym-3', levelCap: 19, bossName: 'Whitney', unlockNote: 'HM01 Cut, Ilex Forest, Goldenrod, Game Corner' },
+  { stageId: 'before-gym-4', levelCap: 25, bossName: 'Morty', unlockNote: 'Route 35–37, National Park, Pokéathlon, Burned Tower' },
+  { stageId: 'before-gym-5', levelCap: 31, bossName: 'Chuck', unlockNote: 'HM03 Surf, Olivine, Route 40–41, Cianwood, Good Rod' },
+  { stageId: 'before-gym-6', levelCap: 35, bossName: 'Jasmine', unlockNote: 'HM02 Fly, Route 47–48, Johto Safari Zone' },
+  { stageId: 'before-gym-7', levelCap: 34, bossName: 'Pryce', unlockNote: 'HM04 Strength, Route 42–43, Lake of Rage, Rocket HQ' },
+  { stageId: 'before-gym-8', levelCap: 41, bossName: 'Clair', unlockNote: "HM05 Whirlpool, HM07 Waterfall, Ice Path, Dragon's Den" },
+  { stageId: 'before-league', levelCap: 50, bossName: 'Champion Lance', unlockNote: 'Tohjo Falls, Route 26–27, Victory Road, Indigo Plateau' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Kanto & Red', unlockNote: '8 Kanto Gyms, Super Rod, Cerulean Cave, Mt. Silver' },
+];
+
 const B2W2_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5, bossName: 'Aspertia City (Bianca)' },
   { stageId: 'before-gym-1', levelCap: 13, bossName: 'Cheren', unlockNote: 'Route 19–20, Floccesy Ranch' },
@@ -107,6 +121,8 @@ const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
   diamond: DP_MILESTONES,
   pearl: DP_MILESTONES,
   platinum: PLATINUM_MILESTONES,
+  heartgold: HGSS_MILESTONES,
+  soulsilver: HGSS_MILESTONES,
   'black-2': B2W2_MILESTONES,
   'white-2': B2W2_MILESTONES,
 };

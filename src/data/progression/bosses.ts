@@ -101,6 +101,22 @@ const PLATINUM_KEY_BATTLES: KeyBattle[] = [
   { id: 'cynthia', name: 'Cynthia', role: 'champion', stageId: 'before-league', types: ['dragon', 'ground', 'water'], isLeague: true },
 ];
 
+const HGSS_KEY_BATTLES: KeyBattle[] = [
+  { id: 'falkner', name: 'Falkner', role: 'gym-1', stageId: 'before-gym-1', types: ['flying'] },
+  { id: 'bugsy', name: 'Bugsy', role: 'gym-2', stageId: 'before-gym-2', types: ['bug'] },
+  { id: 'whitney', name: 'Whitney', role: 'gym-3', stageId: 'before-gym-3', types: ['normal'] },
+  { id: 'morty', name: 'Morty', role: 'gym-4', stageId: 'before-gym-4', types: ['ghost', 'poison'] },
+  { id: 'chuck', name: 'Chuck', role: 'gym-5', stageId: 'before-gym-5', types: ['fighting', 'water'] },
+  { id: 'jasmine', name: 'Jasmine', role: 'gym-6', stageId: 'before-gym-6', types: ['steel', 'ground'] },
+  { id: 'pryce', name: 'Pryce', role: 'gym-7', stageId: 'before-gym-7', types: ['ice', 'water', 'ground'] },
+  { id: 'clair', name: 'Clair', role: 'gym-8', stageId: 'before-gym-8', types: ['dragon', 'water'] },
+  { id: 'will', name: 'Will', role: 'elite-4', stageId: 'before-league', types: ['psychic', 'flying'], isLeague: true },
+  { id: 'koga', name: 'Koga', role: 'elite-4', stageId: 'before-league', types: ['poison', 'bug'], isLeague: true },
+  { id: 'bruno', name: 'Bruno', role: 'elite-4', stageId: 'before-league', types: ['fighting', 'rock'], isLeague: true },
+  { id: 'karen', name: 'Karen', role: 'elite-4', stageId: 'before-league', types: ['dark', 'poison'], isLeague: true },
+  { id: 'lance', name: 'Lance', role: 'champion', stageId: 'before-league', types: ['dragon', 'flying'], isLeague: true },
+];
+
 const B2W2_KEY_BATTLES: KeyBattle[] = [
   { id: 'cheren', name: 'Cheren', role: 'gym-1', stageId: 'before-gym-1', types: ['normal'] },
   { id: 'roxie', name: 'Roxie', role: 'gym-2', stageId: 'before-gym-2', types: ['poison'] },
@@ -126,6 +142,8 @@ const BATTLES_BY_VERSION: Record<string, KeyBattle[]> = {
   diamond: DP_KEY_BATTLES,
   pearl: DP_KEY_BATTLES,
   platinum: PLATINUM_KEY_BATTLES,
+  heartgold: HGSS_KEY_BATTLES,
+  soulsilver: HGSS_KEY_BATTLES,
   'black-2': B2W2_KEY_BATTLES,
   'white-2': B2W2_KEY_BATTLES,
 };

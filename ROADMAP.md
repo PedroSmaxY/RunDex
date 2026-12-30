@@ -31,7 +31,7 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | Gen 3 | Emerald | **Curated** | Full Hoenn routes, Emerald-absent list, Juan/Wallace bosses, SVG map & presets |
 | Gen 4 | Diamond / Pearl | **Curated** | Full Sinnoh routes (DP gym order), exclusives, gifts/statics, bosses, SVG map & presets |
 | Gen 4 | Platinum | **Curated** | Full Sinnoh routes (Pt gym order), expanded Dex gifts, bosses, SVG map & presets |
-| Gen 4 | HeartGold / SoulSilver | Pending | High community priority |
+| Gen 4 | HeartGold / SoulSilver | **Curated** | Full Johto/Kanto routes, exclusives, gifts/statics, bosses, SVG map, HM helpers & presets |
 | Gen 5 | Black / White | Pending | High community priority |
 | Gen 5 | Black 2 / White 2 | **Curated** | Full Unova routes, exclusives, gifts/statics, bosses, SVG map & presets |
 | Gen 6 | X / Y / Omega Ruby / Alpha Sapphire | Pending | Encounters available on PokéAPI |

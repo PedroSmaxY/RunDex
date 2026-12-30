@@ -130,6 +130,34 @@ const VERSION_HM_HELPERS: Record<string, HmHelperTip[]> = {
       tipKey: 'sinnoh-staravia',
     },
   ],
+  heartgold: [
+    {
+      pokemonId: 162,
+      pokemonName: 'Furret',
+      hmMoves: ['Cut', 'Strength', 'Rock Smash', 'Surf', 'Whirlpool'],
+      tipKey: 'hgss-furret',
+    },
+    {
+      pokemonId: 195,
+      pokemonName: 'Quagsire',
+      hmMoves: ['Surf', 'Waterfall', 'Whirlpool', 'Strength', 'Rock Smash', 'Flash'],
+      tipKey: 'hgss-quagsire',
+    },
+  ],
+  soulsilver: [
+    {
+      pokemonId: 162,
+      pokemonName: 'Furret',
+      hmMoves: ['Cut', 'Strength', 'Rock Smash', 'Surf', 'Whirlpool'],
+      tipKey: 'hgss-furret',
+    },
+    {
+      pokemonId: 195,
+      pokemonName: 'Quagsire',
+      hmMoves: ['Surf', 'Waterfall', 'Whirlpool', 'Strength', 'Rock Smash', 'Flash'],
+      tipKey: 'hgss-quagsire',
+    },
+  ],
   'black-2': [
     {
       pokemonId: 505,

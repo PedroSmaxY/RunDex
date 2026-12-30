@@ -104,6 +104,8 @@ export const ptBR: TranslationDictionary = {
       'rse-wailmer': 'Pescado com Good Rod em qualquer mar de Hoenn — resolve Surf, Dive, Waterfall e Strength no late-game.',
       'sinnoh-bibarel': 'Bidoof na Rota 201 (antes do 1º ginásio) — o maior HM Helper da história: cobre Cut, Rock Smash, Strength e Rock Climb (além de Surf e Waterfall).',
       'sinnoh-staravia': 'Starly na Rota 201 — reserva fácil para Fly e Defog sem gastar espaços do time principal.',
+      'hgss-furret': 'Sentret já aparece na Rota 29 — resolve Cut, Strength, Rock Smash, Surf e Whirlpool sem gastar golpes do time principal.',
+      'hgss-quagsire': 'Wooper na Rota 32 — além de útil em batalha, cobre Surf, Waterfall, Whirlpool, Strength, Rock Smash e Flash.',
       'b2w2-watchog': 'Patrat na Rota 19/20 (antes do 1º ginásio) — cobre Cut, Strength e Flash quando precisar.',
       'b2w2-azumarill': 'Azurill em Floccesy Ranch — além de forte na campanha, cobre Strength, Surf e Waterfall.',
     },
@@ -322,6 +324,24 @@ export const ptBR: TranslationDictionary = {
       'ruby-legendary-groudon': 'Supremo Groudon & Latios (Ruby)',
       'sapphire-legendary-kyogre': 'Supremo Kyogre & Latias (Sapphire)',
       'emerald-legendary-weather-trio': 'Trio do Clima Completo (Emerald)',
+      'hg-meganium': 'Equilibrado Meganium (HeartGold)',
+      'hg-meganium-early': 'Ritmo Rápido Meganium',
+      'hg-meganium-alt': 'Poder Bruto Meganium (HeartGold)',
+      'ss-meganium': 'Equilibrado Meganium (SoulSilver)',
+      'ss-meganium-alt': 'Controle & Força Meganium (SoulSilver)',
+      'hg-typhlosion': 'Clássico Typhlosion',
+      'hg-typhlosion-early': 'Ritmo Rápido Typhlosion',
+      'hg-typhlosion-alt': 'Veloz & Ofensivo Typhlosion (HeartGold)',
+      'ss-typhlosion': 'Clássico Typhlosion (SoulSilver)',
+      'ss-typhlosion-alt': 'Tanque & Cobertura Typhlosion (SoulSilver)',
+      'hg-feraligatr': 'Ofensivo Feraligatr (HeartGold)',
+      'hg-feraligatr-early': 'Ritmo Rápido Feraligatr',
+      'hg-feraligatr-alt': 'Veloz & Dragão Feraligatr (HeartGold)',
+      'ss-feraligatr': 'Ofensivo Feraligatr (SoulSilver)',
+      'ss-feraligatr-alt': 'Poder & Velocidade Feraligatr (SoulSilver)',
+      'hgss-dream-team': 'Dream Team de Johto (Com Trocas)',
+      'hg-legendary-hooh': 'Lendários de Johto com Ho-Oh (HeartGold)',
+      'ss-legendary-lugia': 'Lendários de Johto com Lugia (SoulSilver)',
       'b2-serperior': 'Equilibrado Serperior (Black 2)',
       'b2-serperior-early': 'Ritmo Rápido Serperior',
       'b2-serperior-alt': 'Sweepers & Setup Serperior',
@@ -436,6 +456,42 @@ export const ptBR: TranslationDictionary = {
         'Kyogre (Drizzle + Thunder 100%), Latias, Rayquaza e Metagross junto com Ludicolo e Blaziken no time supremo de Sapphire.',
       'emerald-legendary-weather-trio':
         'Rayquaza (capturável pré-8º ginásio em Emerald), Kyogre, Groudon, Latios, Metagross e Registeel no esquadrão lendário definitivo.',
+      'hg-meganium':
+        'Usa o exclusivo Arcanine junto com Gyarados Vermelho, Ampharos, Crobat e Quagsire — cobertura completa com Surf, Fly e Waterfall sem trocas.',
+      'hg-meganium-early':
+        'Time fechado muito cedo em Johto: Ampharos e Quagsire (Rota 32), Heracross (Headbutt em Azalea), Crobat e Espeon (Eevee do Bill).',
+      'hg-meganium-alt':
+        'Combina os exclusivos Arcanine e Donphan com Lapras (Union Cave), Heracross e Dragonite para esmagar Clair e Lance.',
+      'ss-meganium':
+        'Aproveita os exclusivos Ninetales e Skarmory junto com Gyarados Vermelho, Ampharos e Quagsire para máxima solidez defensiva.',
+      'ss-meganium-alt':
+        'Traz os exclusivos Ninetales e Ursaring com Lapras, Crobat e Espeon — altíssimo poder físico e especial na Liga.',
+      'hg-typhlosion':
+        'Time clássico sem trocas com Ampharos, Lapras, Heracross, Crobat e Mamoswine (Ancient Power no Move Relearner) para destruir Lance.',
+      'hg-typhlosion-early':
+        'Escala desde o início da aventura com Ampharos, Quagsire, Heracross, Crobat e Espeon — todos acessíveis antes do 4º ginásio.',
+      'hg-typhlosion-alt':
+        'Gyarados (Dragon Dance), Jolteon, o exclusivo Donphan, Starmie e Dragonite entregam velocidade e pressão ofensiva máximas.',
+      'ss-typhlosion':
+        'Usa os exclusivos Ursaring e Skarmory junto com Ampharos, Lapras e Espeon para dominar todos os ginásios e a Elite 4.',
+      'ss-typhlosion-alt':
+        'Lanturn, Mamoswine, Heracross, o exclusivo Skarmory e Slowbro oferecem resistência impressionante e resposta segura a qualquer chefe.',
+      'hg-feraligatr':
+        'Combina o exclusivo Arcanine com Ampharos, Heracross, Crobat e Mamoswine em um dos melhores times sem trocas de HeartGold.',
+      'hg-feraligatr-early':
+        'Ampharos, Heracross, Crobat, Nidoking (Rota 35 + Moon Stone) e Espeon formam um time completo e super rápido já no mid-game.',
+      'hg-feraligatr-alt':
+        'Os exclusivos Arcanine e Donphan se juntam a Jolteon, Espeon e Dragonite para varrer a Liga Pokémon com facilidade.',
+      'ss-feraligatr':
+        'Traz os exclusivos Ninetales e Skarmory com Ampharos, Heracross e Mamoswine — excelente sinergia defensiva e ofensiva.',
+      'ss-feraligatr-alt':
+        'Ninetales, Ursaring, Jolteon, Crobat e Dragonite entregam cobertura completa e enorme poder contra Clair e o Campeão Lance.',
+      'hgss-dream-team':
+        'Máximo poder bruto de Johto com evoluções por troca (Alakazam, Gengar e Scizor) + Feraligatr, Crobat e Mamoswine.',
+      'hg-legendary-hooh':
+        'Ho-Oh (Bell Tower pré-Liga), Raikou e Entei junto com Gyarados Vermelho, Lapras e Heracross — esquadrão lendário de HeartGold.',
+      'ss-legendary-lugia':
+        'Lugia (Whirl Islands pré-Liga), Raikou e Entei junto com Gyarados Vermelho, Lapras e Tyranitar — esquadrão lendário de SoulSilver.',
       'b2-serperior':
         'Lucario, Darmanitan, Jellicent, Magnezone e a exclusiva Mandibuzz (Rota 4) — time completo com Surf + Fly sem trocas para dominar Unova.',
       'b2-serperior-early':

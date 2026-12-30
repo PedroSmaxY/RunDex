@@ -109,7 +109,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'updated-johto',
     maxDexId: 493,
     accentColor: '#eab308',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'soulsilver',
@@ -120,7 +121,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'updated-johto',
     maxDexId: 493,
     accentColor: '#94a3b8',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
 
   // Gen 1
