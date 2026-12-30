@@ -47,7 +47,7 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'hoenn',
     maxDexId: 386,
     accentColor: '#dc2626',
-    curated: false,
+    curated: true,
     hasTimeOrWeatherEncounters: false,
   },
   {
@@ -59,7 +59,7 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'hoenn',
     maxDexId: 386,
     accentColor: '#2563eb',
-    curated: false,
+    curated: true,
     hasTimeOrWeatherEncounters: false,
   },
 

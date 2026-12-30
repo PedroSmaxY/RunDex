@@ -100,6 +100,8 @@ export const ptBR: TranslationDictionary = {
     hmHelperTips: {
       'frlg-paras': 'Encontrado cedo em Mt. Moon — resolve Cut, Flash e Rock Smash sem ocupar golpes do time titular.',
       'frlg-krabby': 'Pescado com Good Rod — ótimo reserva para Cut, Strength e Rock Smash no mid/late-game.',
+      'rse-linoone': 'Zigzagoon na Rota 101/102 — cobre Cut, Strength, Rock Smash e Surf (e ainda junta itens com Pickup!).',
+      'rse-wailmer': 'Pescado com Good Rod em qualquer mar de Hoenn — resolve Surf, Dive, Waterfall e Strength no late-game.',
       'b2w2-watchog': 'Patrat na Rota 19/20 (antes do 1º ginásio) — cobre Cut, Strength e Flash quando precisar.',
       'b2w2-azumarill': 'Azurill em Floccesy Ranch — além de forte na campanha, cobre Strength, Surf e Waterfall.',
     },
@@ -223,7 +225,7 @@ export const ptBR: TranslationDictionary = {
     'roaming-water': 'Errante (água)',
     'trade': 'Troca in-game',
     'game-corner': 'Cassino (Game Corner)',
-    'fossil': 'Fóssil (Cinnabar Lab)',
+    'fossil': 'Fóssil (Laboratório)',
     'purchase': 'Compra (NPC)',
   },
   conditions: {
@@ -304,6 +306,20 @@ export const ptBR: TranslationDictionary = {
       'frlg-legendary-campaign': 'Aves Lendárias da Campanha (Pré-Liga)',
       'fr-legendary-mewtwo': 'Supremo com Mewtwo (FireRed Pós-Game)',
       'lg-legendary-mewtwo': 'Supremo com Mewtwo (LeafGreen Pós-Game)',
+      'rse-sceptile': 'Equilibrado Sceptile (Hoenn)',
+      'rse-sceptile-early': 'Ritmo Rápido Sceptile',
+      'rse-sceptile-alt': 'Ofensivo & Dragões Sceptile',
+      'rse-blaziken': 'Clássico Blaziken (Hoenn)',
+      'rse-blaziken-early': 'Ritmo Rápido Blaziken',
+      'rse-blaziken-alt': 'Veloz & Especial Blaziken',
+      'ruby-exclusives-blaziken': 'Exclusivos de Ruby (Blaziken)',
+      'sapphire-exclusives-blaziken': 'Exclusivos de Sapphire (Blaziken)',
+      'rse-swampert': 'Equilibrado Swampert (Hoenn)',
+      'rse-swampert-early': 'Ritmo Rápido Swampert',
+      'rse-swampert-alt': 'Poder Bruto Swampert',
+      'ruby-legendary-groudon': 'Supremo Groudon & Latios (Ruby)',
+      'sapphire-legendary-kyogre': 'Supremo Kyogre & Latias (Sapphire)',
+      'emerald-legendary-weather-trio': 'Trio do Clima Completo (Emerald)',
       'b2-serperior': 'Equilibrado Serperior (Black 2)',
       'b2-serperior-early': 'Ritmo Rápido Serperior',
       'b2-serperior-alt': 'Sweepers & Setup Serperior',
@@ -371,6 +387,34 @@ export const ptBR: TranslationDictionary = {
         'O time mais roubado de FireRed: Mewtwo, Zapdos, Articuno, Dragonite, Snorlax e Vaporeon.',
       'lg-legendary-mewtwo':
         'O time mais roubado de LeafGreen: Mewtwo, Zapdos, Articuno, Dragonite, Snorlax e Starmie.',
+      'rse-sceptile':
+        'Time completo para Hoenn sem trocas: Gardevoir, Swellow (Facade/Guts), Hariyama, Camerupt e Walrein com Surf + Fly + Waterfall.',
+      'rse-sceptile-early':
+        'Quase todo o time já montado antes do 3º ginásio: Gardevoir (Rota 102), Swellow (Rota 104), Hariyama (Granite Cave), Gyarados (Dewford) e Manectric (Rota 110).',
+      'rse-sceptile-alt':
+        'Salamence, Milotic, Magneton, Absol e Torkoal entregam poder ofensivo de elite contra a Elite 4 e o Campeão.',
+      'rse-blaziken':
+        'Gardevoir, Breloom, Manectric, Flygon e Walrein formam um esquadrão clássico e equilibrado com cobertura total de HMs.',
+      'rse-blaziken-early':
+        'Montagem muito cedo: Breloom (Petalburg Woods), Swellow (Rota 104), Aggron (Granite Cave), Tentacruel (Dewford) e Manectric (Rota 110).',
+      'rse-blaziken-alt':
+        'Starmie, Crobat, Flygon, Magneton e o fóssil Armaldo combinam altíssima velocidade com cobertura especial e física.',
+      'ruby-exclusives-blaziken':
+        'Destaca os exclusivos de Ruby (Shiftry, Zangoose e Solrock) ao lado de Flygon e Walrein para dominar Steven.',
+      'sapphire-exclusives-blaziken':
+        'Destaca os exclusivos de Sapphire (Ludicolo, Sableye e Lunatone) ao lado de Flygon e Manectric com cobertura completa.',
+      'rse-swampert':
+        'O inicial mais forte de Hoenn acompanhado de Gardevoir, Breloom, Swellow, Manectric e Torkoal — sem fraquezas críticas.',
+      'rse-swampert-early':
+        'Ritmo acelerado do começo ao fim: Breloom, Swellow, Hariyama, Crobat e Manectric já entram antes de Flannery.',
+      'rse-swampert-alt':
+        'Salamence, Slaking, Heracross, Magneton e Ninetales — dano massivo para atravessar toda a Liga Pokémon.',
+      'ruby-legendary-groudon':
+        'Groudon (Drought + Solar Beam), Latios, Rayquaza e Metagross com Milotic e Breloom no time definitivo de Ruby.',
+      'sapphire-legendary-kyogre':
+        'Kyogre (Drizzle + Thunder 100%), Latias, Rayquaza e Metagross junto com Ludicolo e Blaziken no time supremo de Sapphire.',
+      'emerald-legendary-weather-trio':
+        'Rayquaza (capturável pré-8º ginásio em Emerald), Kyogre, Groudon, Latios, Metagross e Registeel no esquadrão lendário definitivo.',
       'b2-serperior':
         'Lucario, Darmanitan, Jellicent, Magnezone e a exclusiva Mandibuzz (Rota 4) — time completo com Surf + Fly sem trocas para dominar Unova.',
       'b2-serperior-early':

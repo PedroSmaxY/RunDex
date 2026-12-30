@@ -1,6 +1,15 @@
 import type { CampaignStageId, EncounterEntry } from '../../types';
 import { STAGE_ORDER } from '../../utils/typeChart';
-import { EMERALD_PROGRESSION, EMERALD_STARTERS } from './emerald';
+import {
+  EMERALD_EXCLUSIVES_EXCLUDED,
+  getHoennExclusivityOwner,
+  HOENN_EMERALD_PROGRESSION,
+  HOENN_RS_PROGRESSION,
+  HOENN_RSE_STARTERS,
+  RUBY_EXCLUSIVES_EXCLUDED,
+  SAPPHIRE_EXCLUSIVES_EXCLUDED,
+} from './hoennRse';
+import { getHoennRseSupplementalEncounters } from './hoennRseEncounters';
 import {
   FIRERED_EXCLUSIVES_EXCLUDED,
   FIRERED_STARTERS,
@@ -54,16 +63,52 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'rock-smash': 'before-gym-8',
     },
   },
-  emerald: {
-    rules: EMERALD_PROGRESSION,
-    starters: EMERALD_STARTERS,
+  ruby: {
+    rules: HOENN_RS_PROGRESSION,
+    starters: HOENN_RSE_STARTERS,
     starterFamily: new Set([252, 253, 254, 255, 256, 257, 258, 259, 260]),
+    excludedExclusives: RUBY_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
       'old-rod': 'before-gym-2',
-      'rock-smash': 'before-gym-3',
+      'rock-smash': 'before-gym-4',
       surf: 'before-gym-6',
       'good-rod': 'before-gym-6',
       'super-rod': 'before-gym-7',
+      dive: 'before-gym-8',
+      seaweed: 'before-gym-8',
+      waterfall: 'before-league',
+    },
+  },
+  sapphire: {
+    rules: HOENN_RS_PROGRESSION,
+    starters: HOENN_RSE_STARTERS,
+    starterFamily: new Set([252, 253, 254, 255, 256, 257, 258, 259, 260]),
+    excludedExclusives: SAPPHIRE_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-2',
+      'rock-smash': 'before-gym-4',
+      surf: 'before-gym-6',
+      'good-rod': 'before-gym-6',
+      'super-rod': 'before-gym-7',
+      dive: 'before-gym-8',
+      seaweed: 'before-gym-8',
+      waterfall: 'before-league',
+    },
+  },
+  emerald: {
+    rules: HOENN_EMERALD_PROGRESSION,
+    starters: HOENN_RSE_STARTERS,
+    starterFamily: new Set([252, 253, 254, 255, 256, 257, 258, 259, 260]),
+    excludedExclusives: EMERALD_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-2',
+      'rock-smash': 'before-gym-4',
+      surf: 'before-gym-6',
+      'good-rod': 'before-gym-6',
+      'super-rod': 'before-gym-7',
+      dive: 'before-gym-8',
+      seaweed: 'before-gym-8',
+      waterfall: 'before-league',
     },
   },
   platinum: {
@@ -192,6 +237,9 @@ const SUPPLEMENTAL_ENCOUNTERS_BY_VERSION: Record<
 > = {
   firered: (id) => getKantoFrlgSupplementalEncounters(id, 'firered'),
   leafgreen: (id) => getKantoFrlgSupplementalEncounters(id, 'leafgreen'),
+  ruby: (id) => getHoennRseSupplementalEncounters(id, 'ruby'),
+  sapphire: (id) => getHoennRseSupplementalEncounters(id, 'sapphire'),
+  emerald: (id) => getHoennRseSupplementalEncounters(id, 'emerald'),
   'black-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'black-2'),
   'white-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'white-2'),
 };
@@ -206,6 +254,9 @@ export function getSupplementalEncounters(
 const EXCLUSIVITY_OWNER_BY_VERSION: Record<string, (pokemonId: number) => string | null> = {
   firered: (id) => (getFRLGExclusivityOwner(id) === 'LeafGreen' ? 'LeafGreen' : null),
   leafgreen: (id) => (getFRLGExclusivityOwner(id) === 'FireRed' ? 'FireRed' : null),
+  ruby: (id) => getHoennExclusivityOwner('ruby', id),
+  sapphire: (id) => getHoennExclusivityOwner('sapphire', id),
+  emerald: (id) => getHoennExclusivityOwner('emerald', id),
   'black-2': (id) => (getB2W2ExclusivityOwner(id) === 'White 2' ? 'White 2' : null),
   'white-2': (id) => (getB2W2ExclusivityOwner(id) === 'Black 2' ? 'Black 2' : null),
 };

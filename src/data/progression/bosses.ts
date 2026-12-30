@@ -37,6 +37,22 @@ const FRLG_KEY_BATTLES: KeyBattle[] = [
   { id: 'blue', name: 'Blue', role: 'champion', stageId: 'before-league', types: ['psychic', 'ground', 'flying'], isLeague: true },
 ];
 
+const RS_KEY_BATTLES: KeyBattle[] = [
+  { id: 'roxanne', name: 'Roxanne', role: 'gym-1', stageId: 'before-gym-1', types: ['rock'] },
+  { id: 'brawly', name: 'Brawly', role: 'gym-2', stageId: 'before-gym-2', types: ['fighting'] },
+  { id: 'wattson', name: 'Wattson', role: 'gym-3', stageId: 'before-gym-3', types: ['electric', 'steel'] },
+  { id: 'flannery', name: 'Flannery', role: 'gym-4', stageId: 'before-gym-4', types: ['fire'] },
+  { id: 'norman', name: 'Norman', role: 'gym-5', stageId: 'before-gym-5', types: ['normal'] },
+  { id: 'winona', name: 'Winona', role: 'gym-6', stageId: 'before-gym-6', types: ['flying'] },
+  { id: 'tate-liza', name: 'Tate & Liza', role: 'gym-7', stageId: 'before-gym-7', types: ['psychic', 'rock'] },
+  { id: 'wallace-gym', name: 'Wallace', role: 'gym-8', stageId: 'before-gym-8', types: ['water'] },
+  { id: 'sidney', name: 'Sidney', role: 'elite-4', stageId: 'before-league', types: ['dark'], isLeague: true },
+  { id: 'phoebe', name: 'Phoebe', role: 'elite-4', stageId: 'before-league', types: ['ghost'], isLeague: true },
+  { id: 'glacia', name: 'Glacia', role: 'elite-4', stageId: 'before-league', types: ['ice', 'water'], isLeague: true },
+  { id: 'drake', name: 'Drake', role: 'elite-4', stageId: 'before-league', types: ['dragon'], isLeague: true },
+  { id: 'steven', name: 'Steven', role: 'champion', stageId: 'before-league', types: ['steel', 'rock', 'ground'], isLeague: true },
+];
+
 const EMERALD_KEY_BATTLES: KeyBattle[] = [
   { id: 'roxanne', name: 'Roxanne', role: 'gym-1', stageId: 'before-gym-1', types: ['rock'] },
   { id: 'brawly', name: 'Brawly', role: 'gym-2', stageId: 'before-gym-2', types: ['fighting'] },
@@ -45,7 +61,7 @@ const EMERALD_KEY_BATTLES: KeyBattle[] = [
   { id: 'norman', name: 'Norman', role: 'gym-5', stageId: 'before-gym-5', types: ['normal'] },
   { id: 'winona', name: 'Winona', role: 'gym-6', stageId: 'before-gym-6', types: ['flying'] },
   { id: 'tate-liza', name: 'Tate & Liza', role: 'gym-7', stageId: 'before-gym-7', types: ['psychic', 'rock'] },
-  { id: 'juan', name: 'Juan', role: 'gym-8', stageId: 'before-gym-8', types: ['water', 'ice'] },
+  { id: 'juan', name: 'Juan', role: 'gym-8', stageId: 'before-gym-8', types: ['water', 'dragon'] },
   { id: 'sidney', name: 'Sidney', role: 'elite-4', stageId: 'before-league', types: ['dark'], isLeague: true },
   { id: 'phoebe', name: 'Phoebe', role: 'elite-4', stageId: 'before-league', types: ['ghost'], isLeague: true },
   { id: 'glacia', name: 'Glacia', role: 'elite-4', stageId: 'before-league', types: ['ice', 'water'], isLeague: true },
@@ -88,6 +104,8 @@ const B2W2_KEY_BATTLES: KeyBattle[] = [
 const BATTLES_BY_VERSION: Record<string, KeyBattle[]> = {
   firered: FRLG_KEY_BATTLES,
   leafgreen: FRLG_KEY_BATTLES,
+  ruby: RS_KEY_BATTLES,
+  sapphire: RS_KEY_BATTLES,
   emerald: EMERALD_KEY_BATTLES,
   platinum: PLATINUM_KEY_BATTLES,
   'black-2': B2W2_KEY_BATTLES,

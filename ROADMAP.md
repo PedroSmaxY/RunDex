@@ -26,9 +26,9 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | --- | --- | --- | --- |
 | Gen 1 | Red / Blue / Yellow | Pending | Encounters available on PokéAPI |
 | Gen 2 | Gold / Silver / Crystal | Pending | Encounters available on PokéAPI |
-| Gen 3 | Ruby / Sapphire | Pending | Similar base to Emerald |
+| Gen 3 | Ruby / Sapphire | **Curated** | Full Hoenn routes, exclusives, gifts/statics, Steven Champion, SVG map & presets |
 | Gen 3 | FireRed / LeafGreen | **Curated** | Routes, caves, Safari Zone, gifts, post-game |
-| Gen 3 | Emerald | **Curated** | Routes, caves, Surf/Fishing, post-game |
+| Gen 3 | Emerald | **Curated** | Full Hoenn routes, Emerald-absent list, Juan/Wallace bosses, SVG map & presets |
 | Gen 4 | Diamond / Pearl | Pending | Similar base to Platinum |
 | Gen 4 | Platinum | **Curated** | Routes, Mt. Coronet, Great Marsh, post-game |
 | Gen 4 | HeartGold / SoulSilver | Pending | High community priority |

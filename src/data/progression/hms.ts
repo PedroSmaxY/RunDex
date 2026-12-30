@@ -46,6 +46,48 @@ const VERSION_HM_HELPERS: Record<string, HmHelperTip[]> = {
       tipKey: 'frlg-krabby',
     },
   ],
+  ruby: [
+    {
+      pokemonId: 264,
+      pokemonName: 'Linoone',
+      hmMoves: ['Cut', 'Strength', 'Rock Smash', 'Surf'],
+      tipKey: 'rse-linoone',
+    },
+    {
+      pokemonId: 320,
+      pokemonName: 'Wailmer',
+      hmMoves: ['Surf', 'Dive', 'Waterfall', 'Strength'],
+      tipKey: 'rse-wailmer',
+    },
+  ],
+  sapphire: [
+    {
+      pokemonId: 264,
+      pokemonName: 'Linoone',
+      hmMoves: ['Cut', 'Strength', 'Rock Smash', 'Surf'],
+      tipKey: 'rse-linoone',
+    },
+    {
+      pokemonId: 320,
+      pokemonName: 'Wailmer',
+      hmMoves: ['Surf', 'Dive', 'Waterfall', 'Strength'],
+      tipKey: 'rse-wailmer',
+    },
+  ],
+  emerald: [
+    {
+      pokemonId: 264,
+      pokemonName: 'Linoone',
+      hmMoves: ['Cut', 'Strength', 'Rock Smash', 'Surf'],
+      tipKey: 'rse-linoone',
+    },
+    {
+      pokemonId: 320,
+      pokemonName: 'Wailmer',
+      hmMoves: ['Surf', 'Dive', 'Waterfall', 'Strength'],
+      tipKey: 'rse-wailmer',
+    },
+  ],
   'black-2': [
     {
       pokemonId: 505,
