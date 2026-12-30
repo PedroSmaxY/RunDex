@@ -1,9 +1,7 @@
 import { computed, onMounted } from 'vue';
-import { useI18n } from '../i18n';
 import { loadSavedState } from '../utils/storage';
 
 export function useTheme() {
-  const { locale } = useI18n();
   const theme = useState<'dark' | 'light'>('pokeroute-theme', () => 'dark');
 
   onMounted(() => {
@@ -15,7 +13,6 @@ export function useTheme() {
 
   useHead({
     htmlAttrs: {
-      lang: computed(() => locale.value),
       class: computed(() => (theme.value === 'dark' ? 'dark' : '')),
     },
   });

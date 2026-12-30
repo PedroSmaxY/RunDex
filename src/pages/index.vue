@@ -7,8 +7,10 @@ import { useI18n } from '../i18n';
 import type { SavedVersionData } from '../types';
 import { decodeStateFromHash, loadSavedState, normalizeSavedVersions } from '../utils/storage';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { theme, toggleTheme } = useTheme();
+const localePath = useLocalePath();
+const switchLocalePath = useSwitchLocalePath();
 
 useSeoMeta({
   title: () => t.value.seo.homeTitle,
@@ -39,7 +41,7 @@ onMounted(() => {
   const hashState = decodeStateFromHash(window.location.hash);
   if (hashState?.versionId) {
     const target = getVersionById(hashState.versionId);
-    void navigateTo(`/jogo/${target.id}${window.location.hash}`, { replace: true });
+    void navigateTo(`${localePath(`/game/${target.id}`)}${window.location.hash}`, { replace: true });
     return;
   }
 
@@ -68,16 +70,44 @@ onMounted(() => {
           </div>
         </div>
 
-        <button
-          type="button"
-          @click="toggleTheme"
-          class="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-          :title="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
-          :aria-label="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
-        >
-          <Sun v-if="theme === 'dark'" class="h-4 w-4 text-amber-400" />
-          <Moon v-else class="h-4 w-4 text-slate-600" />
-        </button>
+        <div class="flex items-center gap-2">
+          <!-- Language Switcher (PT-BR / EN) -->
+          <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-900 p-0.5 text-[11px] font-bold">
+            <NuxtLink
+              :to="switchLocalePath('pt-BR')"
+              :class="[
+                'rounded-lg px-2 py-1 transition',
+                locale === 'pt-BR'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
+              ]"
+            >
+              PT
+            </NuxtLink>
+            <NuxtLink
+              :to="switchLocalePath('en')"
+              :class="[
+                'rounded-lg px-2 py-1 transition',
+                locale === 'en'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
+              ]"
+            >
+              EN
+            </NuxtLink>
+          </div>
+
+          <button
+            type="button"
+            @click="toggleTheme"
+            class="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            :title="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
+            :aria-label="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
+          >
+            <Sun v-if="theme === 'dark'" class="h-4 w-4 text-amber-400" />
+            <Moon v-else class="h-4 w-4 text-slate-600" />
+          </button>
+        </div>
       </div>
     </header>
 
@@ -120,7 +150,7 @@ onMounted(() => {
           <NuxtLink
             v-for="item in savedTeamCards"
             :key="item.version.id"
-            :to="`/jogo/${item.version.id}`"
+            :to="localePath(`/game/${item.version.id}`)"
             class="group flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-sm transition hover:border-indigo-500/60 hover:shadow-md"
           >
             <div class="flex items-center justify-between gap-2">
@@ -182,7 +212,7 @@ onMounted(() => {
               <NuxtLink
                 v-for="ver in group.versions"
                 :key="ver.id"
-                :to="`/jogo/${ver.id}`"
+                :to="localePath(`/game/${ver.id}`)"
                 class="group relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-sm transition hover:border-indigo-500/60 hover:shadow-md"
               >
                 <div

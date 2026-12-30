@@ -601,3 +601,5 @@ export const ptBR: TranslationDictionary = {
     },
   },
 };
+
+export default ptBR;

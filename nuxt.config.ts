@@ -1,12 +1,35 @@
 import tailwindcss from '@tailwindcss/vite';
 import { GAME_VERSIONS } from './src/data/versions';
 
-const curatedGameRoutes = GAME_VERSIONS.filter((v) => v.curated).map((v) => `/jogo/${v.id}`);
+const curatedGameIds = GAME_VERSIONS.filter((v) => v.curated).map((v) => v.id);
+const curatedPrerenderRoutes = [
+  '/',
+  '/en',
+  ...curatedGameIds.map((id) => `/game/${id}`),
+  ...curatedGameIds.map((id) => `/en/game/${id}`),
+];
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   srcDir: 'src/',
   devtools: { enabled: true },
+  modules: ['@nuxtjs/i18n'],
+  i18n: {
+    baseUrl: 'https://pokeroute-planner.vercel.app',
+    defaultLocale: 'pt-BR',
+    strategy: 'prefix_except_default',
+    restructureDir: 'src/i18n',
+    langDir: 'locales',
+    locales: [
+      { code: 'pt-BR', language: 'pt-BR', name: 'Português', file: 'pt-BR.ts' },
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.ts' },
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'pokeroute_locale',
+      redirectOn: 'root',
+    },
+  },
   typescript: {
     tsConfig: {
       compilerOptions: {
@@ -40,11 +63,13 @@ export default defineNuxtConfig({
   },
   nitro: {
     prerender: {
-      routes: ['/', ...curatedGameRoutes],
+      routes: curatedPrerenderRoutes,
     },
   },
   routeRules: {
     '/': { prerender: true },
-    '/jogo/**': { prerender: true },
+    '/en': { prerender: true },
+    '/game/**': { prerender: true },
+    '/en/game/**': { prerender: true },
   },
 });

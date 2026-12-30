@@ -15,6 +15,7 @@ import { useI18n } from '../../i18n';
 const route = useRoute();
 const { t } = useI18n();
 const { theme, toggleTheme } = useTheme();
+const localePath = useLocalePath();
 
 const versionId = computed(() => {
   const param = String(route.params.versionId || DEFAULT_VERSION_ID);
@@ -90,12 +91,12 @@ const {
 
 function onChangeVersion(nextVersionId: string) {
   if (nextVersionId === versionId.value) return;
-  void navigateTo(`/jogo/${nextVersionId}`);
+  void navigateTo(localePath(`/game/${nextVersionId}`));
 }
 
 function onImportTeam(file: File) {
   void handleImport(file, (targetVerId) => {
-    void navigateTo(`/jogo/${targetVerId}`);
+    void navigateTo(localePath(`/game/${targetVerId}`));
   });
 }
 </script>
