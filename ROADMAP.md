@@ -39,11 +39,12 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | Gen 8–9 | Sword/Shield, BDSP, Scarlet/Violet | Pending | Requires local supplement (PokéAPI incomplete) |
 
 ## Phase 3 — Community, PWA & Mobile
-- [ ] Add community translations (`en-US`, `es-ES`) in `src/i18n/locales/`
+- [x] Migrate to **Nuxt 4** + native **`@nuxtjs/i18n`** (`pt-BR` + full `en`), Home Hub (`/`), prerendered localized SEO routes (`/game/:versionId`), and zero-config Vercel deploy
+- [ ] Add additional community translations (`es-ES`) and translate supplemental encounter notes in `src/data/progression/`
 - [ ] Make installable **PWA** (manifest, service worker, full offline mode)
 - [ ] Optional static encounter snapshots for instant loading
 - [ ] **Nuzlocke** mode (track caught/lost encounters per route)
 - [ ] Team comparator & multiple saved team slots/folders
 - [ ] Regional forms (Alola, Galar, Hisui, Paldea) support
-- [x] Unit tests (Vitest) for `typeChart`, `suggestions`, `progression`, `presets`, and `pokeapi`
+- [x] Unit tests (Vitest) for `typeChart`, `suggestions`, `progression`, `presets`, `hms`, `storage`, and `pokeapi`
 - [x] CI/CD with GitHub Actions (`npm test` + `npm run build`)
