@@ -172,6 +172,7 @@ export async function fetchPokemonSummariesBatch(
   onProgress?: (loaded: PokemonSummary[]) => void,
   generation?: number,
 ): Promise<PokemonSummary[]> {
+  const orderById = new Map(ids.map((id, idx) => [id, idx]));
   const results: PokemonSummary[] = [];
   for (let i = 0; i < ids.length; i += concurrency) {
     const slice = ids.slice(i, i + concurrency);
@@ -183,7 +184,9 @@ export async function fetchPokemonSummariesBatch(
     }
     onProgress?.([...results]);
   }
-  return results.sort((a, b) => a.id - b.id);
+  return results.sort(
+    (a, b) => (orderById.get(a.id) ?? a.id) - (orderById.get(b.id) ?? b.id),
+  );
 }
 
 const NON_CAMPAIGN_AREA_PATTERN =

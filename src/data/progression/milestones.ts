@@ -42,6 +42,20 @@ const PLATINUM_MILESTONES: GameMilestone[] = [
   { stageId: 'post-game', levelCap: 100, bossName: 'Battle Zone', unlockNote: 'Stark Mountain, Survival Area' },
 ];
 
+const B2W2_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: 'Aspertia City (Bianca)' },
+  { stageId: 'before-gym-1', levelCap: 13, bossName: 'Cheren', unlockNote: 'Route 19–20, Floccesy Ranch' },
+  { stageId: 'before-gym-2', levelCap: 18, bossName: 'Roxie', unlockNote: 'Virbank City, Virbank Complex' },
+  { stageId: 'before-gym-3', levelCap: 24, bossName: 'Burgh', unlockNote: 'Castelia City, Sewers, Castelia Park' },
+  { stageId: 'before-gym-4', levelCap: 30, bossName: 'Elesa', unlockNote: 'Route 4, Desert Resort, Lostlorn Forest' },
+  { stageId: 'before-gym-5', levelCap: 33, bossName: 'Clay', unlockNote: 'Route 5, Driftveil, Relic Passage' },
+  { stageId: 'before-gym-6', levelCap: 39, bossName: 'Skyla', unlockNote: 'HM03 Surf, Chargestone Cave, Celestial Tower' },
+  { stageId: 'before-gym-7', levelCap: 48, bossName: 'Drayden', unlockNote: 'Reversal Mountain, Undella, Route 11–13' },
+  { stageId: 'before-gym-8', levelCap: 51, bossName: 'Marlon', unlockNote: 'Marine Tube, Humilau, Seaside Cave, Route 22' },
+  { stageId: 'before-league', levelCap: 59, bossName: 'Champion Iris', unlockNote: 'Giant Chasm, Route 23, Victory Road' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Post-Game', unlockNote: 'Eastern/Southern Unova, Black Tower / White Treehollow' },
+];
+
 const GENERIC_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5 },
   { stageId: 'before-gym-1', levelCap: 14 },
@@ -61,6 +75,8 @@ const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
   leafgreen: FRLG_MILESTONES,
   emerald: EMERALD_MILESTONES,
   platinum: PLATINUM_MILESTONES,
+  'black-2': B2W2_MILESTONES,
+  'white-2': B2W2_MILESTONES,
 };
 
 export function getMilestonesForVersion(versionId: string): GameMilestone[] {

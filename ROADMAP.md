@@ -32,7 +32,8 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | Gen 4 | Diamond / Pearl | Pending | Similar base to Platinum |
 | Gen 4 | Platinum | **Curated** | Routes, Mt. Coronet, Great Marsh, post-game |
 | Gen 4 | HeartGold / SoulSilver | Pending | High community priority |
-| Gen 5 | Black / White / Black 2 / White 2 | Pending | High community priority |
+| Gen 5 | Black / White | Pending | High community priority |
+| Gen 5 | Black 2 / White 2 | **Curated** | Full Unova routes, exclusives, gifts/statics, bosses, SVG map & presets |
 | Gen 6 | X / Y / Omega Ruby / Alpha Sapphire | Pending | Encounters available on PokéAPI |
 | Gen 7 | Sun / Moon / Ultra Sun / Ultra Moon | Pending | Partial/available encounters |
 | Gen 8–9 | Sword/Shield, BDSP, Scarlet/Violet | Pending | Requires local supplement (PokéAPI incomplete) |

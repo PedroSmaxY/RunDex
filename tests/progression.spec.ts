@@ -64,3 +64,59 @@ describe('progression — FireRed/LeafGreen routes, post-game & method gates', (
     expect(getSupplementalEncounters(127, 'firered')).toHaveLength(0);
   });
 });
+
+describe('progression — Black 2 / White 2 Unova curation', () => {
+  it('classifies eastern/southern Unova post-game areas as post-game', () => {
+    const postGameSlugs = [
+      'nuvema-town-area',
+      'nacrene-city-area',
+      'striaton-city-area',
+      'pinwheel-forest-area',
+      'dreamyard-area',
+      'dragonspiral-tower-1f',
+      'twist-mountain-area',
+      'black-city-area',
+      'white-forest-area',
+      'unova-route-1-area',
+    ];
+    for (const slug of postGameSlugs) {
+      const res = resolveLocationStage('black-2', slug, 'walk');
+      expect(res.stageId, `Expected ${slug} to be post-game`).toBe('post-game');
+      expect(res.isPostGame).toBe(true);
+    }
+  });
+
+  it('enforces B2W2 starter gifts, early routes, Surf/Super Rod & spots gates', () => {
+    expect(resolveLocationStage('black-2', 'aspertia-city-area', 'gift').stageId).toBe('starter');
+    expect(resolveLocationStage('black-2', 'floccesy-ranch-area', 'walk').stageId).toBe('before-gym-1');
+    expect(resolveLocationStage('black-2', 'virbank-complex-area', 'walk').stageId).toBe('before-gym-2');
+    expect(resolveLocationStage('black-2', 'castelia-sewers-area', 'walk').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('black-2', 'desert-resort-area', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('black-2', 'mistralton-cave-guidance-chamber', 'walk').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('black-2', 'unova-route-14-area', 'walk').stageId).toBe('before-gym-7');
+    expect(resolveLocationStage('black-2', 'abundant-shrine-area', 'walk').stageId).toBe('before-league');
+    expect(resolveLocationStage('black-2', 'unova-route-8-area', 'walk').stageId).toBe('post-game');
+    expect(resolveLocationStage('black-2', 'aspertia-city-area', 'surf').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('black-2', 'aspertia-city-area', 'surf-spots').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('black-2', 'aspertia-city-area', 'super-rod').stageId).toBe('post-game');
+    expect(resolveLocationStage('black-2', 'aspertia-city-area', 'super-rod-spots').stageId).toBe('post-game');
+  });
+
+  it('maps Black 2 vs White 2 exclusives and supplemental encounters accurately', () => {
+    expect(isStarterInVersion('black-2', 495)).toBe(true);
+    expect(isStarterInVersion('white-2', 501)).toBe(true);
+
+    // Gothita (#574) is Black 2-exclusive; Solosis (#577) is White 2-exclusive
+    expect(isVersionExclusiveExcluded('black-2', 577)).toBe(true);
+    expect(getVersionExclusivityOwner('black-2', 577)).toBe('White 2');
+    expect(isVersionExclusiveExcluded('white-2', 574)).toBe(true);
+    expect(getVersionExclusivityOwner('white-2', 574)).toBe('Black 2');
+
+    // Static Mandibuzz (#630) in B2, Braviary (#628) in W2, Volcarona (#637) in both
+    expect(getSupplementalEncounters(630, 'black-2')[0]?.stageId).toBe('before-gym-4');
+    expect(getSupplementalEncounters(630, 'white-2')).toHaveLength(0);
+    expect(getSupplementalEncounters(628, 'white-2')[0]?.stageId).toBe('before-gym-4');
+    expect(getSupplementalEncounters(628, 'black-2')).toHaveLength(0);
+    expect(getSupplementalEncounters(637, 'black-2')[0]?.stageId).toBe('before-gym-6');
+  });
+});

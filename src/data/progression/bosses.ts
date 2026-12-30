@@ -69,11 +69,29 @@ const PLATINUM_KEY_BATTLES: KeyBattle[] = [
   { id: 'cynthia', name: 'Cynthia', role: 'champion', stageId: 'before-league', types: ['dragon', 'ground', 'water'], isLeague: true },
 ];
 
+const B2W2_KEY_BATTLES: KeyBattle[] = [
+  { id: 'cheren', name: 'Cheren', role: 'gym-1', stageId: 'before-gym-1', types: ['normal'] },
+  { id: 'roxie', name: 'Roxie', role: 'gym-2', stageId: 'before-gym-2', types: ['poison'] },
+  { id: 'burgh', name: 'Burgh', role: 'gym-3', stageId: 'before-gym-3', types: ['bug'] },
+  { id: 'elesa', name: 'Elesa', role: 'gym-4', stageId: 'before-gym-4', types: ['electric'] },
+  { id: 'clay', name: 'Clay', role: 'gym-5', stageId: 'before-gym-5', types: ['ground'] },
+  { id: 'skyla', name: 'Skyla', role: 'gym-6', stageId: 'before-gym-6', types: ['flying'] },
+  { id: 'drayden', name: 'Drayden', role: 'gym-7', stageId: 'before-gym-7', types: ['dragon'] },
+  { id: 'marlon', name: 'Marlon', role: 'gym-8', stageId: 'before-gym-8', types: ['water'] },
+  { id: 'shauntal', name: 'Shauntal', role: 'elite-4', stageId: 'before-league', types: ['ghost'], isLeague: true },
+  { id: 'grimsley', name: 'Grimsley', role: 'elite-4', stageId: 'before-league', types: ['dark'], isLeague: true },
+  { id: 'caitlin', name: 'Caitlin', role: 'elite-4', stageId: 'before-league', types: ['psychic'], isLeague: true },
+  { id: 'marshal', name: 'Marshal', role: 'elite-4', stageId: 'before-league', types: ['fighting'], isLeague: true },
+  { id: 'iris', name: 'Iris', role: 'champion', stageId: 'before-league', types: ['dragon', 'steel', 'water'], isLeague: true },
+];
+
 const BATTLES_BY_VERSION: Record<string, KeyBattle[]> = {
   firered: FRLG_KEY_BATTLES,
   leafgreen: FRLG_KEY_BATTLES,
   emerald: EMERALD_KEY_BATTLES,
   platinum: PLATINUM_KEY_BATTLES,
+  'black-2': B2W2_KEY_BATTLES,
+  'white-2': B2W2_KEY_BATTLES,
 };
 
 export function getKeyBattlesForVersion(versionId: string): KeyBattle[] {

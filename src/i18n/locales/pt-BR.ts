@@ -265,6 +265,15 @@ export const ptBR: TranslationDictionary = {
       'frlg-legendary-campaign': 'Aves Lendárias da Campanha (Pré-Liga)',
       'fr-legendary-mewtwo': 'Supremo com Mewtwo (FireRed Pós-Game)',
       'lg-legendary-mewtwo': 'Supremo com Mewtwo (LeafGreen Pós-Game)',
+      'b2-serperior': 'Equilibrado Serperior (Black 2)',
+      'b2-emboar': 'Ofensivo Emboar (Black 2)',
+      'b2-samurott': 'Versátil Samurott (Black 2)',
+      'w2-serperior': 'Equilibrado Serperior (White 2)',
+      'w2-emboar': 'Ofensivo Emboar (White 2)',
+      'w2-samurott': 'Versátil Samurott (White 2)',
+      'b2w2-swords-of-justice': 'Espadas da Justiça (Pré-Liga)',
+      'b2-legendary-kyurem': 'Supremo Kyurem & Zekrom (Black 2)',
+      'w2-legendary-kyurem': 'Supremo Kyurem & Reshiram (White 2)',
     },
     descriptions: {
       'fr-charizard':
@@ -287,6 +296,24 @@ export const ptBR: TranslationDictionary = {
         'O time mais roubado de FireRed: Mewtwo, Zapdos, Articuno, Dragonite, Snorlax e Vaporeon.',
       'lg-legendary-mewtwo':
         'O time mais roubado de LeafGreen: Mewtwo, Zapdos, Articuno, Dragonite, Snorlax e Starmie.',
+      'b2-serperior':
+        'Lucario, Darmanitan, Jellicent, Magnezone e a exclusiva Gothitelle — time completo sem trocas para dominar Unova.',
+      'b2-emboar':
+        'Krookodile, Magnezone, Vaporeon, Sigilyph e Haxorus trazem poder explosivo contra toda a Elite 4 e a Campeã Iris.',
+      'b2-samurott':
+        'Volcarona (Relic Castle), Excadrill, Lucario, Galvantula e a exclusiva Mandibuzz (Rota 4) com ótima cobertura.',
+      'w2-serperior':
+        'Combina os exclusivos Reuniclus e Braviary (Rota 4) com Lucario, Darmanitan e Starmie sem precisar de trocas.',
+      'w2-emboar':
+        'Usa os exclusivos Electabuzz e Reuniclus junto com Excadrill, Lapras e Flygon para máxima consistência na Liga.',
+      'w2-samurott':
+        'Chandelure, Krookodile, Lucario, Magnezone e o exclusivo Braviary formam um dos melhores times de campanha de White 2.',
+      'b2w2-swords-of-justice':
+        'Cobalion, Terrakion e Virizion capturáveis antes da Liga + Volcarona, Lapras e Krookodile.',
+      'b2-legendary-kyurem':
+        'O time mais forte de Black 2: Kyurem, Zekrom, Latios, Volcarona, Garchomp (Shiny do Benga) e Lucario.',
+      'w2-legendary-kyurem':
+        'O time mais forte de White 2: Kyurem, Reshiram, Latias, Terrakion, Dragonite (Shiny do Benga) e Magnezone.',
     },
   },
 };

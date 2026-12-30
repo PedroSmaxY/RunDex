@@ -16,6 +16,7 @@ import type {
 } from '../types';
 import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
 import KantoMap from './maps/KantoMap.vue';
+import UnovaMap from './maps/UnovaMap.vue';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
@@ -57,6 +58,9 @@ function selectEncounterCard(enc: EncounterEntry) {
 
 const isKantoVersion = computed(() =>
   ['firered', 'leafgreen', 'red', 'blue', 'yellow'].includes(props.version.id),
+);
+const isUnovaVersion = computed(() =>
+  ['black-2', 'white-2', 'black', 'white'].includes(props.version.id),
 );
 
 const exclusiveOwner = computed(() =>
@@ -225,6 +229,13 @@ function formatCondition(cond: string): string {
             </p>
             <KantoMap
               v-if="isKantoVersion"
+              :encounters="encounters"
+              :active-slug="activeSlug"
+              :loading="loading"
+              @select-location="selectMapLocation"
+            />
+            <UnovaMap
+              v-else-if="isUnovaVersion"
               :encounters="encounters"
               :active-slug="activeSlug"
               :loading="loading"

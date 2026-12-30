@@ -222,7 +222,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'updated-unova',
     maxDexId: 649,
     accentColor: '#0f172a',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'white-2',
@@ -233,7 +234,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'updated-unova',
     maxDexId: 649,
     accentColor: '#e2e8f0',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
 
   // Gen 6

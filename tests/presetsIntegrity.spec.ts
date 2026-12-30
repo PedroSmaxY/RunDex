@@ -69,8 +69,11 @@ describe('presetsIntegrity — automated audit of all curated preset teams', () 
     }
   });
 
-  it('has zero duplicate single-use TMs/Tutors within the same Gen 3 preset team', () => {
+  it('has zero duplicate single-use TMs/Tutors within the same Gen 1–4 preset team', () => {
     for (const preset of ALL_PRESETS) {
+      const isReusableTmGen = preset.versionIds.every((vid) => getVersionById(vid).generation >= 5);
+      if (isReusableTmGen) continue;
+
       const seenSingleUse = new Map<string, number>();
       for (const member of preset.members) {
         for (const move of member.moves ?? []) {
@@ -81,6 +84,31 @@ describe('presetsIntegrity — automated audit of all curated preset teams', () 
             `${preset.id}: single-use move "${move}" duplicated on #${prevOwner} and #${member.pokemonId}`,
           ).toBeUndefined();
           seenSingleUse.set(move, member.pokemonId);
+        }
+      }
+    }
+  });
+
+  it('prevents known post-game-only TMs in campaign (non-legendary) presets', () => {
+    const postGameOnlyMovesByVersion: Record<string, Set<string>> = {
+      firered: new Set(['facade']),
+      leafgreen: new Set(['facade']),
+      'black-2': new Set(['focus-blast']),
+      'white-2': new Set(['focus-blast']),
+    };
+
+    for (const preset of ALL_PRESETS) {
+      if (preset.hasLegendary) continue;
+      for (const versionId of preset.versionIds) {
+        const forbidden = postGameOnlyMovesByVersion[versionId];
+        if (!forbidden) continue;
+        for (const member of preset.members) {
+          for (const move of member.moves ?? []) {
+            expect(
+              forbidden.has(move),
+              `${preset.id} (${versionId}): post-game TM "${move}" on #${member.pokemonId}`,
+            ).toBe(false);
+          }
         }
       }
     }

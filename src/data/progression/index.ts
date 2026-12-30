@@ -10,6 +10,14 @@ import {
 } from './kantoFrlg';
 import { getKantoFrlgSupplementalEncounters } from './kantoFrlgEncounters';
 import { PLATINUM_PROGRESSION, PLATINUM_STARTERS } from './platinum';
+import {
+  BLACK2_EXCLUSIVES_EXCLUDED,
+  getB2W2ExclusivityOwner,
+  UNOVA_B2W2_PROGRESSION,
+  UNOVA_B2W2_STARTERS,
+  WHITE2_EXCLUSIVES_EXCLUDED,
+} from './unovaB2w2';
+import { getUnovaB2w2SupplementalEncounters } from './unovaB2w2Encounters';
 
 interface VersionProgressionRule {
   rules: Array<{ pattern: RegExp; stage: CampaignStageId; note?: string }>;
@@ -70,6 +78,30 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'super-rod': 'post-game',
     },
   },
+  'black-2': {
+    rules: UNOVA_B2W2_PROGRESSION,
+    starters: UNOVA_B2W2_STARTERS,
+    starterFamily: new Set([495, 496, 497, 498, 499, 500, 501, 502, 503]),
+    excludedExclusives: BLACK2_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      surf: 'before-gym-6',
+      'surf-spots': 'before-gym-6',
+      'super-rod': 'post-game',
+      'super-rod-spots': 'post-game',
+    },
+  },
+  'white-2': {
+    rules: UNOVA_B2W2_PROGRESSION,
+    starters: UNOVA_B2W2_STARTERS,
+    starterFamily: new Set([495, 496, 497, 498, 499, 500, 501, 502, 503]),
+    excludedExclusives: WHITE2_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      surf: 'before-gym-6',
+      'surf-spots': 'before-gym-6',
+      'super-rod': 'post-game',
+      'super-rod-spots': 'post-game',
+    },
+  },
 };
 
 export function resolveLocationStage(
@@ -85,7 +117,7 @@ export function resolveLocationStage(
   // Starter gift encounters in starting towns happen at the very beginning
   if (
     method === 'gift' &&
-    /pallet-town|littleroot-town|twinleaf|lake-verity/i.test(locationAreaSlug)
+    /pallet-town|littleroot-town|twinleaf|lake-verity|aspertia-city/i.test(locationAreaSlug)
   ) {
     return { stageId: 'starter', stageOrder: STAGE_ORDER.starter, isPostGame: false };
   }
@@ -160,6 +192,8 @@ const SUPPLEMENTAL_ENCOUNTERS_BY_VERSION: Record<
 > = {
   firered: (id) => getKantoFrlgSupplementalEncounters(id, 'firered'),
   leafgreen: (id) => getKantoFrlgSupplementalEncounters(id, 'leafgreen'),
+  'black-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'black-2'),
+  'white-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'white-2'),
 };
 
 export function getSupplementalEncounters(
@@ -172,6 +206,8 @@ export function getSupplementalEncounters(
 const EXCLUSIVITY_OWNER_BY_VERSION: Record<string, (pokemonId: number) => string | null> = {
   firered: (id) => (getFRLGExclusivityOwner(id) === 'LeafGreen' ? 'LeafGreen' : null),
   leafgreen: (id) => (getFRLGExclusivityOwner(id) === 'FireRed' ? 'FireRed' : null),
+  'black-2': (id) => (getB2W2ExclusivityOwner(id) === 'White 2' ? 'White 2' : null),
+  'white-2': (id) => (getB2W2ExclusivityOwner(id) === 'Black 2' ? 'Black 2' : null),
 };
 
 export function getVersionExclusivityOwner(
