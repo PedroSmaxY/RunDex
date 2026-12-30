@@ -7,10 +7,9 @@ import { useI18n } from '../i18n';
 import type { SavedVersionData } from '../types';
 import { decodeStateFromHash, loadSavedState, normalizeSavedVersions } from '../utils/storage';
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const { theme, toggleTheme } = useTheme();
 const localePath = useLocalePath();
-const switchLocalePath = useSwitchLocalePath();
 
 useSeoMeta({
   title: () => t.value.seo.homeTitle,
@@ -71,31 +70,7 @@ onMounted(() => {
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Language Switcher (PT-BR / EN) -->
-          <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-900 p-0.5 text-[11px] font-bold">
-            <NuxtLink
-              :to="switchLocalePath('pt-BR')"
-              :class="[
-                'rounded-lg px-2 py-1 transition',
-                locale === 'pt-BR'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
-              ]"
-            >
-              PT
-            </NuxtLink>
-            <NuxtLink
-              :to="switchLocalePath('en')"
-              :class="[
-                'rounded-lg px-2 py-1 transition',
-                locale === 'en'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
-              ]"
-            >
-              EN
-            </NuxtLink>
-          </div>
+          <LanguageSwitcher />
 
           <button
             type="button"
