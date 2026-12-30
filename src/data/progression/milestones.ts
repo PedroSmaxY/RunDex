@@ -1,0 +1,73 @@
+import type { CampaignStageId, GameMilestone } from '../../types';
+
+const FRLG_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: "Prof. Oak's Lab" },
+  { stageId: 'before-gym-1', levelCap: 14, bossName: 'Brock', unlockNote: 'Route 1–2, Viridian Forest' },
+  { stageId: 'before-gym-2', levelCap: 21, bossName: 'Misty', unlockNote: 'Mt. Moon, Route 3–4, 24–25' },
+  { stageId: 'before-gym-3', levelCap: 24, bossName: 'Lt. Surge', unlockNote: 'HM01 Cut, S.S. Anne, Diglett Cave' },
+  { stageId: 'before-gym-4', levelCap: 29, bossName: 'Erika', unlockNote: 'Rock Tunnel, Celadon, Pokémon Tower' },
+  { stageId: 'before-gym-5', levelCap: 43, bossName: 'Koga', unlockNote: 'Poké Flute, Safari Zone, Good/Super Rod' },
+  { stageId: 'before-gym-6', levelCap: 43, bossName: 'Sabrina', unlockNote: 'Silph Co., Saffron City' },
+  { stageId: 'before-gym-7', levelCap: 47, bossName: 'Blaine', unlockNote: 'HM03 Surf, Cinnabar, Power Plant' },
+  { stageId: 'before-gym-8', levelCap: 50, bossName: 'Giovanni', unlockNote: 'Sevii Islands 1–3, Viridian Gym' },
+  { stageId: 'before-league', levelCap: 63, bossName: 'Champion Blue', unlockNote: 'Victory Road, Indigo Plateau' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Post-Game', unlockNote: 'Cerulean Cave, Sevii Islands 4–7' },
+];
+
+const EMERALD_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: "Prof. Birch's Lab" },
+  { stageId: 'before-gym-1', levelCap: 15, bossName: 'Roxanne', unlockNote: 'Route 101–104, Petalburg Woods' },
+  { stageId: 'before-gym-2', levelCap: 19, bossName: 'Brawly', unlockNote: 'Dewford Town, Granite Cave' },
+  { stageId: 'before-gym-3', levelCap: 24, bossName: 'Wattson', unlockNote: 'Route 109–110, Mauville' },
+  { stageId: 'before-gym-4', levelCap: 29, bossName: 'Flannery', unlockNote: 'Fiery Path, Meteor Falls, Jagged Pass' },
+  { stageId: 'before-gym-5', levelCap: 31, bossName: 'Norman', unlockNote: 'Desert, Petalburg Gym' },
+  { stageId: 'before-gym-6', levelCap: 33, bossName: 'Winona', unlockNote: 'HM03 Surf, Route 118–120' },
+  { stageId: 'before-gym-7', levelCap: 42, bossName: 'Tate & Liza', unlockNote: 'Mt. Pyre, Safari Zone, Mossdeep' },
+  { stageId: 'before-gym-8', levelCap: 46, bossName: 'Juan', unlockNote: 'HM08 Dive, Sootopolis, Sky Pillar' },
+  { stageId: 'before-league', levelCap: 58, bossName: 'Champion Wallace', unlockNote: 'Victory Road, Ever Grande' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Battle Frontier', unlockNote: 'Post-Game areas' },
+];
+
+const PLATINUM_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: 'Lake Verity' },
+  { stageId: 'before-gym-1', levelCap: 14, bossName: 'Roark', unlockNote: 'Route 201–204, Oreburgh Mine' },
+  { stageId: 'before-gym-2', levelCap: 22, bossName: 'Gardenia', unlockNote: 'Valley Windworks, Eterna Forest' },
+  { stageId: 'before-gym-3', levelCap: 26, bossName: 'Fantina', unlockNote: 'Wayward Cave, Route 206, Hearthome' },
+  { stageId: 'before-gym-4', levelCap: 32, bossName: 'Maylene', unlockNote: 'Route 209–210, Veilstone' },
+  { stageId: 'before-gym-5', levelCap: 37, bossName: 'Crasher Wake', unlockNote: 'Great Marsh, Pastoria' },
+  { stageId: 'before-gym-6', levelCap: 41, bossName: 'Byron', unlockNote: 'HM03 Surf, Iron Island, Fuego Ironworks' },
+  { stageId: 'before-gym-7', levelCap: 44, bossName: 'Candice', unlockNote: 'Route 216–217, Lake Acuity' },
+  { stageId: 'before-gym-8', levelCap: 50, bossName: 'Volkner', unlockNote: 'Distortion World, Route 222' },
+  { stageId: 'before-league', levelCap: 62, bossName: 'Champion Cynthia', unlockNote: 'Victory Road, Pokémon League' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Battle Zone', unlockNote: 'Stark Mountain, Survival Area' },
+];
+
+const GENERIC_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5 },
+  { stageId: 'before-gym-1', levelCap: 14 },
+  { stageId: 'before-gym-2', levelCap: 21 },
+  { stageId: 'before-gym-3', levelCap: 25 },
+  { stageId: 'before-gym-4', levelCap: 30 },
+  { stageId: 'before-gym-5', levelCap: 37 },
+  { stageId: 'before-gym-6', levelCap: 42 },
+  { stageId: 'before-gym-7', levelCap: 46 },
+  { stageId: 'before-gym-8', levelCap: 52 },
+  { stageId: 'before-league', levelCap: 62 },
+  { stageId: 'post-game', levelCap: 100 },
+];
+
+const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
+  firered: FRLG_MILESTONES,
+  leafgreen: FRLG_MILESTONES,
+  emerald: EMERALD_MILESTONES,
+  platinum: PLATINUM_MILESTONES,
+};
+
+export function getMilestonesForVersion(versionId: string): GameMilestone[] {
+  return MILESTONES_BY_VERSION[versionId] ?? GENERIC_MILESTONES;
+}
+
+export function getMilestoneInfo(versionId: string, stageId: CampaignStageId): GameMilestone {
+  const list = getMilestonesForVersion(versionId);
+  return list.find((m) => m.stageId === stageId) ?? list[list.length - 1];
+}

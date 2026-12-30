@@ -1,0 +1,573 @@
+import {
+  isStarterInVersion,
+  isVersionExclusiveExcluded,
+  resolveLocationStage,
+} from '../data/progression';
+import type {
+  CampaignStageId,
+  EncounterEntry,
+  EvolutionProfile,
+  GameVersion,
+  PokemonDetail,
+  PokemonMoveOption,
+  PokemonSummary,
+  PokemonTypeName,
+} from '../types';
+import { extractIdFromUrl, formatPokemonName, formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
+import { getTypeMultiplier, STAGE_ORDER } from '../utils/typeChart';
+import { getCached, setCached } from './cache';
+
+const BASE_URL = 'https://pokeapi.co/api/v2';
+const inFlight = new Map<string, Promise<unknown>>();
+
+async function fetchJsonCached<T>(url: string, ttlMs?: number): Promise<T> {
+  const cacheKey = `pokeapi:${url}`;
+  const cached = await getCached<T>(cacheKey);
+  if (cached !== null) return cached;
+
+  const existing = inFlight.get(cacheKey) as Promise<T> | undefined;
+  if (existing) return existing;
+
+  const promise = fetch(url)
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`PokéAPI ${res.status}: ${url}`);
+      const data = (await res.json()) as T;
+      await setCached(cacheKey, data, ttlMs);
+      return data;
+    })
+    .finally(() => {
+      inFlight.delete(cacheKey);
+    });
+
+  inFlight.set(cacheKey, promise);
+  return promise;
+}
+
+interface RawPokedexResponse {
+  pokemon_entries: Array<{
+    entry_number: number;
+    pokemon_species: { name: string; url: string };
+  }>;
+}
+
+interface RawPokemonResponse {
+  id: number;
+  name: string;
+  types: Array<{ slot: number; type: { name: PokemonTypeName } }>;
+  past_types?: Array<{
+    generation: { name: string; url: string };
+    types: Array<{ slot: number; type: { name: PokemonTypeName } }>;
+  }>;
+  stats: Array<{ base_stat: number; stat: { name: string } }>;
+  sprites: {
+    front_default: string | null;
+    other?: {
+      'official-artwork'?: { front_default: string | null };
+    };
+  };
+  moves: Array<{
+    move: { name: string; url: string };
+    version_group_details: Array<{
+      level_learned_at: number;
+      move_learn_method: { name: string };
+      version_group: { name: string };
+    }>;
+  }>;
+}
+
+interface RawEncounterArea {
+  location_area: { name: string; url: string };
+  version_details: Array<{
+    version: { name: string };
+    max_chance: number;
+    encounter_details: Array<{
+      min_level: number;
+      max_level: number;
+      chance: number;
+      method: { name: string };
+      condition_values?: Array<{ name: string }>;
+    }>;
+  }>;
+}
+
+interface RawMoveResponse {
+  name: string;
+  type: { name: PokemonTypeName };
+  power: number | null;
+  accuracy: number | null;
+  damage_class: { name: 'physical' | 'special' | 'status' };
+}
+
+export async function fetchVersionPokedexIds(version: GameVersion): Promise<number[]> {
+  try {
+    const data = await fetchJsonCached<RawPokedexResponse>(
+      `${BASE_URL}/pokedex/${version.pokedexSlug}`,
+    );
+    const ids = data.pokemon_entries
+      .map((e) => extractIdFromUrl(e.pokemon_species.url))
+      .filter((id) => id > 0 && id <= version.maxDexId);
+    return Array.from(new Set(ids));
+  } catch {
+    // Fallback to national range for the version's generation
+    return Array.from({ length: Math.min(version.maxDexId, 151) }, (_, i) => i + 1);
+  }
+}
+
+function resolveTypesForGeneration(
+  raw: RawPokemonResponse,
+  generation?: number,
+): PokemonTypeName[] {
+  if (generation !== undefined && raw.past_types && raw.past_types.length > 0) {
+    // Find the earliest past_types entry whose generation >= target generation
+    const matchingPast = raw.past_types
+      .map((pt) => ({
+        genNum: extractIdFromUrl(pt.generation.url),
+        types: pt.types,
+      }))
+      .filter((pt) => pt.genNum >= generation)
+      .sort((a, b) => a.genNum - b.genNum);
+
+    if (matchingPast.length > 0) {
+      return matchingPast[0].types
+        .sort((a, b) => a.slot - b.slot)
+        .map((t) => t.type.name);
+    }
+  }
+  return raw.types.sort((a, b) => a.slot - b.slot).map((t) => t.type.name);
+}
+
+export async function fetchPokemonSummary(
+  idOrName: number | string,
+  generation?: number,
+): Promise<PokemonSummary> {
+  const raw = await fetchJsonCached<RawPokemonResponse>(`${BASE_URL}/pokemon/${idOrName}`);
+  const statMap = new Map(raw.stats.map((s) => [s.stat.name, s.base_stat]));
+  const stats = {
+    hp: statMap.get('hp') ?? 0,
+    attack: statMap.get('attack') ?? 0,
+    defense: statMap.get('defense') ?? 0,
+    specialAttack: statMap.get('special-attack') ?? 0,
+    specialDefense: statMap.get('special-defense') ?? 0,
+    speed: statMap.get('speed') ?? 0,
+  };
+  return {
+    id: raw.id,
+    name: raw.name,
+    displayName: formatPokemonName(raw.name),
+    sprite:
+      raw.sprites.other?.['official-artwork']?.front_default ??
+      raw.sprites.front_default ??
+      getOfficialSpriteUrl(raw.id),
+    types: resolveTypesForGeneration(raw, generation),
+    stats,
+    baseStatTotal:
+      stats.hp + stats.attack + stats.defense + stats.specialAttack + stats.specialDefense + stats.speed,
+  };
+}
+
+export async function fetchPokemonSummariesBatch(
+  ids: number[],
+  concurrency = 12,
+  onProgress?: (loaded: PokemonSummary[]) => void,
+  generation?: number,
+): Promise<PokemonSummary[]> {
+  const results: PokemonSummary[] = [];
+  for (let i = 0; i < ids.length; i += concurrency) {
+    const slice = ids.slice(i, i + concurrency);
+    const settled = await Promise.allSettled(
+      slice.map((id) => fetchPokemonSummary(id, generation)),
+    );
+    for (const item of settled) {
+      if (item.status === 'fulfilled') results.push(item.value);
+    }
+    onProgress?.([...results]);
+  }
+  return results.sort((a, b) => a.id - b.id);
+}
+
+const NON_CAMPAIGN_AREA_PATTERN =
+  /bonus-disc|pokecenter|poke-center|pokemon-center|colosseum|pokemon-box|e-card|mystery-gift|wish-maker|pokemon-channel|pokemon-ranger|wondercard|pcny|distribution/i;
+
+export async function fetchPokemonEncountersForVersion(
+  pokemonId: number,
+  version: GameVersion,
+): Promise<EncounterEntry[]> {
+  const areas = await fetchJsonCached<RawEncounterArea[]>(
+    `${BASE_URL}/pokemon/${pokemonId}/encounters`,
+  );
+
+  const entries: EncounterEntry[] = [];
+  const seenKey = new Set<string>();
+
+  for (const area of areas) {
+    if (NON_CAMPAIGN_AREA_PATTERN.test(area.location_area.name)) continue;
+    const versionDetail = area.version_details.find((vd) => vd.version.name === version.id);
+    if (!versionDetail) continue;
+
+    // Group details by method to avoid duplicate rows for the same area/method
+    const byMethod = new Map<
+      string,
+      { chance: number; minLevel: number; maxLevel: number; conditions: Set<string> }
+    >();
+    for (const det of versionDetail.encounter_details) {
+      const m = det.method.name;
+      if (NON_CAMPAIGN_AREA_PATTERN.test(m)) continue;
+      const conds = (det.condition_values ?? []).map((c) => c.name);
+      if (conds.some((c) => NON_CAMPAIGN_AREA_PATTERN.test(c))) continue;
+      const prev = byMethod.get(m);
+      if (!prev) {
+        byMethod.set(m, {
+          chance: det.chance,
+          minLevel: det.min_level,
+          maxLevel: det.max_level,
+          conditions: new Set(conds),
+        });
+      } else {
+        for (const c of conds) prev.conditions.add(c);
+        byMethod.set(m, {
+          chance: Math.min(100, prev.chance + det.chance),
+          minLevel: Math.min(prev.minLevel, det.min_level),
+          maxLevel: Math.max(prev.maxLevel, det.max_level),
+          conditions: prev.conditions,
+        });
+      }
+    }
+
+    for (const [method, agg] of byMethod.entries()) {
+      const key = `${area.location_area.name}:${method}`;
+      if (seenKey.has(key)) continue;
+      seenKey.add(key);
+
+      const resolved = resolveLocationStage(version.id, area.location_area.name, method);
+      entries.push({
+        locationAreaSlug: area.location_area.name,
+        locationName: formatSlugTitle(area.location_area.name),
+        method,
+        chance: agg.chance || versionDetail.max_chance,
+        minLevel: agg.minLevel,
+        maxLevel: agg.maxLevel,
+        stageId: resolved.stageId,
+        stageOrder: resolved.stageOrder,
+        stageLabelKey: resolved.stageId,
+        note: resolved.note,
+        isPostGame: resolved.isPostGame,
+        isGiftOrSpecial: method === 'gift' || method === 'gift-egg' || method === 'only-one',
+        conditions: Array.from(agg.conditions),
+      });
+    }
+  }
+
+  // Sort by campaign stage order, then encounter chance descending
+  return entries.sort((a, b) => {
+    if (a.stageOrder !== b.stageOrder) return a.stageOrder - b.stageOrder;
+    return b.chance - a.chance;
+  });
+}
+
+export function getEarliestStage(
+  pokemonId: number,
+  encounters: EncounterEntry[],
+  versionId: string,
+): { stageId: CampaignStageId; stageOrder: number; isPostGameOnly: boolean } {
+  if (isStarterInVersion(versionId, pokemonId)) {
+    return { stageId: 'starter', stageOrder: STAGE_ORDER.starter, isPostGameOnly: false };
+  }
+  if (encounters.length === 0) {
+    return { stageId: 'unmapped', stageOrder: STAGE_ORDER.unmapped, isPostGameOnly: false };
+  }
+  const mainGame = encounters.filter((e) => !e.isPostGame);
+  if (mainGame.length === 0) {
+    return { stageId: 'post-game', stageOrder: STAGE_ORDER['post-game'], isPostGameOnly: true };
+  }
+  return {
+    stageId: mainGame[0].stageId,
+    stageOrder: mainGame[0].stageOrder,
+    isPostGameOnly: false,
+  };
+}
+
+export async function fetchPokemonDetailForVersion(
+  pokemonId: number,
+  version: GameVersion,
+): Promise<PokemonDetail> {
+  const [raw, encounters] = await Promise.all([
+    fetchJsonCached<RawPokemonResponse>(`${BASE_URL}/pokemon/${pokemonId}`),
+    fetchPokemonEncountersForVersion(pokemonId, version),
+  ]);
+
+  const summary = await fetchPokemonSummary(pokemonId);
+  const earliest = getEarliestStage(pokemonId, encounters, version.id);
+
+  // Extract moves learned in this version_group (level-up & machine prioritized)
+  const moveMap = new Map<
+    string,
+    {
+      slug: string;
+      name: string;
+      learnMethod: 'level-up' | 'machine' | 'tutor' | 'egg';
+      levelLearnedAt: number;
+    }
+  >();
+
+  for (const m of raw.moves) {
+    const details = m.version_group_details.filter(
+      (d) => d.version_group.name === version.versionGroup,
+    );
+    if (details.length === 0) continue;
+
+    // Pick level-up first, then machine, then tutor, then egg
+    const priority = { 'level-up': 1, machine: 2, tutor: 3, egg: 4 } as Record<string, number>;
+    details.sort((a, b) => (priority[a.move_learn_method.name] ?? 9) - (priority[b.move_learn_method.name] ?? 9));
+    const best = details[0];
+    const learnMethod = (['level-up', 'machine', 'tutor', 'egg'].includes(best.move_learn_method.name)
+      ? best.move_learn_method.name
+      : 'level-up') as 'level-up' | 'machine' | 'tutor' | 'egg';
+
+    moveMap.set(m.move.name, {
+      slug: m.move.name,
+      name: formatSlugTitle(m.move.name),
+      learnMethod,
+      levelLearnedAt: best.level_learned_at,
+    });
+  }
+
+  const moves = Array.from(moveMap.values()).sort((a, b) => {
+    if (a.learnMethod !== b.learnMethod) {
+      const order = { 'level-up': 0, machine: 1, tutor: 2, egg: 3 };
+      return order[a.learnMethod] - order[b.learnMethod];
+    }
+    return a.levelLearnedAt - b.levelLearnedAt || a.name.localeCompare(b.name);
+  });
+
+  const excluded = isVersionExclusiveExcluded(version.id, pokemonId);
+
+  return {
+    ...summary,
+    encounters,
+    availableInVersion: !excluded,
+    earliestStage: earliest.stageId,
+    earliestStageOrder: earliest.stageOrder,
+    isPostGameOnly: earliest.isPostGameOnly,
+    moves,
+  };
+}
+
+export async function fetchMoveDetailsBatch(
+  moves: Array<{
+    slug: string;
+    name: string;
+    learnMethod: 'level-up' | 'machine' | 'tutor' | 'egg';
+    levelLearnedAt: number;
+  }>,
+  concurrency = 10,
+): Promise<PokemonMoveOption[]> {
+  const result: PokemonMoveOption[] = [];
+  for (let i = 0; i < moves.length; i += concurrency) {
+    const slice = moves.slice(i, i + concurrency);
+    const settled = await Promise.allSettled(
+      slice.map(async (m) => {
+        const raw = await fetchJsonCached<RawMoveResponse>(`${BASE_URL}/move/${m.slug}`);
+        return {
+          slug: m.slug,
+          name: m.name,
+          type: raw.type.name,
+          power: raw.power,
+          accuracy: raw.accuracy,
+          damageClass: raw.damage_class.name,
+          learnMethod: m.learnMethod,
+          levelLearnedAt: m.levelLearnedAt,
+        } satisfies PokemonMoveOption;
+      }),
+    );
+    for (const s of settled) {
+      if (s.status === 'fulfilled') result.push(s.value);
+    }
+  }
+  return result;
+}
+
+export async function autoSuggestBestMoves(
+  pokemon: PokemonSummary,
+  version: GameVersion,
+  maxLevel?: number,
+): Promise<PokemonMoveOption[]> {
+  const detail = await fetchPokemonDetailForVersion(pokemon.id, version);
+  const candidates = detail.moves
+    .filter((m) => {
+      if (m.learnMethod === 'level-up') {
+        return maxLevel === undefined || m.levelLearnedAt <= maxLevel;
+      }
+      if (m.learnMethod === 'machine') {
+        return maxLevel === undefined || maxLevel >= 30;
+      }
+      return false;
+    })
+    .slice(0, 45); // Limit requests for fast UX
+
+  const moveOptions = await fetchMoveDetailsBatch(candidates, 12);
+  const damaging = moveOptions.filter(
+    (m) => m.damageClass !== 'status' && (m.power ?? 0) >= 40,
+  );
+
+  // Score moves prioritizing STAB, power, accuracy, and type diversity
+  const picked: PokemonMoveOption[] = [];
+  const usedTypes = new Set<PokemonTypeName>();
+
+  const scoreMove = (m: PokemonMoveOption) => {
+    const isStab = pokemon.types.includes(m.type);
+    const power = m.power ?? 0;
+    const acc = (m.accuracy ?? 100) / 100;
+    const effective = power * (isStab ? 1.5 : 1) * acc;
+    const diversityBonus = usedTypes.has(m.type) ? -45 : 20;
+    const methodBonus = m.learnMethod === 'level-up' ? 8 : 0;
+    return effective + diversityBonus + methodBonus;
+  };
+
+  while (picked.length < 4 && damaging.length > 0) {
+    damaging.sort((a, b) => scoreMove(b) - scoreMove(a));
+    const next = damaging.shift();
+    if (!next) break;
+    picked.push(next);
+    usedTypes.add(next.type);
+  }
+
+  return picked;
+}
+
+interface RawSpeciesResponse {
+  evolution_chain: { url: string };
+}
+
+interface RawEvolutionChainNode {
+  species: { name: string; url: string };
+  evolution_details: Array<{
+    min_level: number | null;
+    trigger?: { name: string };
+    item?: { name: string } | null;
+    min_happiness?: number | null;
+    time_of_day?: string;
+  }>;
+  evolves_to: RawEvolutionChainNode[];
+}
+
+interface RawEvolutionChainResponse {
+  id: number;
+  chain: RawEvolutionChainNode;
+}
+
+export async function fetchEvolutionProfile(pokemonId: number): Promise<EvolutionProfile | null> {
+  try {
+    const species = await fetchJsonCached<RawSpeciesResponse>(
+      `${BASE_URL}/pokemon-species/${pokemonId}`,
+    );
+    const chain = await fetchJsonCached<RawEvolutionChainResponse>(species.evolution_chain.url);
+
+    const members: EvolutionProfile['members'] = [];
+    const walk = (node: RawEvolutionChainNode, inheritedMinLevel: number) => {
+      const id = extractIdFromUrl(node.species.url);
+      const detail = node.evolution_details?.[0];
+      const detailLevel = detail?.min_level;
+      const minLevel =
+        detailLevel !== null && detailLevel !== undefined
+          ? Math.max(inheritedMinLevel, detailLevel)
+          : inheritedMinLevel;
+      const nextIds = (node.evolves_to ?? [])
+        .map((c) => extractIdFromUrl(c.species.url))
+        .filter((cid) => cid > 0);
+      if (id > 0) {
+        members.push({
+          id,
+          name: formatPokemonName(node.species.name),
+          minLevel,
+          nextIds,
+          trigger: detail?.trigger?.name,
+          item: detail?.item?.name ?? undefined,
+          minHappiness: detail?.min_happiness ?? undefined,
+          timeOfDay: detail?.time_of_day || undefined,
+        });
+      }
+      for (const child of node.evolves_to ?? []) {
+        // Trade/stone/happiness evolutions without min_level are treated as mid/late (>= 25) when evolving from a base stage
+        const nextInherited =
+          child.evolution_details?.[0]?.min_level ?? Math.max(minLevel, 25);
+        walk(child, nextInherited);
+      }
+    };
+
+    walk(chain.chain, 1);
+    const self = members.find((m) => m.id === pokemonId);
+    return {
+      chainId: chain.id,
+      pokemonId,
+      minLevel: self?.minLevel ?? 1,
+      members,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchCampaignEncountersWithPreEvolutions(
+  pokemonId: number,
+  version: GameVersion,
+): Promise<{
+  encounters: EncounterEntry[];
+  stageId: CampaignStageId;
+  stageOrder: number;
+  obtainedFromName?: string;
+}> {
+  const direct = await fetchPokemonEncountersForVersion(pokemonId, version);
+  const directEarliest = getEarliestStage(pokemonId, direct, version.id);
+  if (direct.length > 0 || directEarliest.stageId === 'starter') {
+    return {
+      encounters: direct,
+      stageId: directEarliest.stageId,
+      stageOrder: directEarliest.stageOrder,
+    };
+  }
+
+  // Walk pre-evolutions in the evolutionary chain to find where the player obtains this line
+  const evo = await fetchEvolutionProfile(pokemonId);
+  if (!evo) {
+    return { encounters: [], stageId: directEarliest.stageId, stageOrder: directEarliest.stageOrder };
+  }
+
+  const idx = evo.members.findIndex((m) => m.id === pokemonId);
+  const preIds = evo.members
+    .slice(0, idx > -1 ? idx : evo.members.length)
+    .map((m) => m.id)
+    .reverse();
+
+  let bestResult: {
+    encounters: EncounterEntry[];
+    stageId: CampaignStageId;
+    stageOrder: number;
+    obtainedFromName?: string;
+  } | null = null;
+
+  for (const preId of preIds) {
+    const preEnc = await fetchPokemonEncountersForVersion(preId, version);
+    if (preEnc.length === 0 && !isStarterInVersion(version.id, preId)) continue;
+    const preEarliest = getEarliestStage(preId, preEnc, version.id);
+    if (!bestResult || preEarliest.stageOrder < bestResult.stageOrder) {
+      const preSummary = await fetchPokemonSummary(preId, version.generation);
+      bestResult = {
+        encounters: preEnc,
+        stageId: preEarliest.stageId,
+        stageOrder: preEarliest.stageOrder,
+        obtainedFromName: preSummary.displayName,
+      };
+    }
+  }
+
+  return (
+    bestResult ?? {
+      encounters: [],
+      stageId: directEarliest.stageId,
+      stageOrder: directEarliest.stageOrder,
+    }
+  );
+}
+
+// Re-export helper for type chart convenience
+export { getTypeMultiplier };
