@@ -46,6 +46,48 @@ const VERSION_HM_HELPERS: Record<string, HmHelperTip[]> = {
       tipKey: 'frlg-krabby',
     },
   ],
+  diamond: [
+    {
+      pokemonId: 400,
+      pokemonName: 'Bibarel',
+      hmMoves: ['Cut', 'Rock Smash', 'Strength', 'Rock Climb'],
+      tipKey: 'sinnoh-bibarel',
+    },
+    {
+      pokemonId: 397,
+      pokemonName: 'Staravia',
+      hmMoves: ['Fly', 'Defog'],
+      tipKey: 'sinnoh-staravia',
+    },
+  ],
+  pearl: [
+    {
+      pokemonId: 400,
+      pokemonName: 'Bibarel',
+      hmMoves: ['Cut', 'Rock Smash', 'Strength', 'Rock Climb'],
+      tipKey: 'sinnoh-bibarel',
+    },
+    {
+      pokemonId: 397,
+      pokemonName: 'Staravia',
+      hmMoves: ['Fly', 'Defog'],
+      tipKey: 'sinnoh-staravia',
+    },
+  ],
+  platinum: [
+    {
+      pokemonId: 400,
+      pokemonName: 'Bibarel',
+      hmMoves: ['Cut', 'Rock Smash', 'Strength', 'Rock Climb'],
+      tipKey: 'sinnoh-bibarel',
+    },
+    {
+      pokemonId: 397,
+      pokemonName: 'Staravia',
+      hmMoves: ['Fly', 'Defog'],
+      tipKey: 'sinnoh-staravia',
+    },
+  ],
   'black-2': [
     {
       pokemonId: 505,

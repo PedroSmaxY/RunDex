@@ -53,6 +53,22 @@ const EMERALD_KEY_BATTLES: KeyBattle[] = [
   { id: 'wallace', name: 'Wallace', role: 'champion', stageId: 'before-league', types: ['water'], isLeague: true },
 ];
 
+const DP_KEY_BATTLES: KeyBattle[] = [
+  { id: 'roark', name: 'Roark', role: 'gym-1', stageId: 'before-gym-1', types: ['rock'] },
+  { id: 'gardenia', name: 'Gardenia', role: 'gym-2', stageId: 'before-gym-2', types: ['grass'] },
+  { id: 'maylene', name: 'Maylene', role: 'gym-3', stageId: 'before-gym-3', types: ['fighting'] },
+  { id: 'wake', name: 'Crasher Wake', role: 'gym-4', stageId: 'before-gym-4', types: ['water'] },
+  { id: 'fantina', name: 'Fantina', role: 'gym-5', stageId: 'before-gym-5', types: ['ghost'] },
+  { id: 'byron', name: 'Byron', role: 'gym-6', stageId: 'before-gym-6', types: ['steel'] },
+  { id: 'candice', name: 'Candice', role: 'gym-7', stageId: 'before-gym-7', types: ['ice'] },
+  { id: 'volkner', name: 'Volkner', role: 'gym-8', stageId: 'before-gym-8', types: ['electric'] },
+  { id: 'aaron', name: 'Aaron', role: 'elite-4', stageId: 'before-league', types: ['bug'], isLeague: true },
+  { id: 'bertha', name: 'Bertha', role: 'elite-4', stageId: 'before-league', types: ['ground'], isLeague: true },
+  { id: 'flint', name: 'Flint', role: 'elite-4', stageId: 'before-league', types: ['fire'], isLeague: true },
+  { id: 'lucian', name: 'Lucian', role: 'elite-4', stageId: 'before-league', types: ['psychic'], isLeague: true },
+  { id: 'cynthia', name: 'Cynthia', role: 'champion', stageId: 'before-league', types: ['dragon', 'ground', 'water'], isLeague: true },
+];
+
 const PLATINUM_KEY_BATTLES: KeyBattle[] = [
   { id: 'roark', name: 'Roark', role: 'gym-1', stageId: 'before-gym-1', types: ['rock'] },
   { id: 'gardenia', name: 'Gardenia', role: 'gym-2', stageId: 'before-gym-2', types: ['grass'] },
@@ -89,6 +105,8 @@ const BATTLES_BY_VERSION: Record<string, KeyBattle[]> = {
   firered: FRLG_KEY_BATTLES,
   leafgreen: FRLG_KEY_BATTLES,
   emerald: EMERALD_KEY_BATTLES,
+  diamond: DP_KEY_BATTLES,
+  pearl: DP_KEY_BATTLES,
   platinum: PLATINUM_KEY_BATTLES,
   'black-2': B2W2_KEY_BATTLES,
   'white-2': B2W2_KEY_BATTLES,

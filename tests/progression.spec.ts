@@ -120,3 +120,97 @@ describe('progression — Black 2 / White 2 Unova curation', () => {
     expect(getSupplementalEncounters(637, 'black-2')[0]?.stageId).toBe('before-gym-6');
   });
 });
+
+describe('progression — Diamond / Pearl / Platinum Sinnoh curation', () => {
+  it('classifies Battle Zone, Stark Mountain, Turnback Cave, and Snowpoint Temple as post-game', () => {
+    const postGameSlugs = [
+      'fight-area-area',
+      'survival-area-area',
+      'resort-area-area',
+      'stark-mountain-area',
+      'sinnoh-route-225-area',
+      'sinnoh-route-228-area',
+      'sinnoh-route-230-area',
+      'snowpoint-temple-b5f',
+      'turnback-cave-pillar-room',
+      'fullmoon-island-area',
+      'pal-park-area',
+    ];
+    for (const versionId of ['diamond', 'pearl', 'platinum']) {
+      for (const slug of postGameSlugs) {
+        const res = resolveLocationStage(versionId, slug, 'walk');
+        expect(res.stageId, `Expected ${slug} in ${versionId} to be post-game`).toBe('post-game');
+        expect(res.isPostGame).toBe(true);
+      }
+    }
+  });
+
+  it('distinguishes Diamond/Pearl vs Platinum middle-gym order and method gates', () => {
+    // Starters at Lake Verity
+    expect(resolveLocationStage('diamond', 'lake-verity-area', 'gift').stageId).toBe('starter');
+    expect(resolveLocationStage('platinum', 'lake-verity-area', 'gift').stageId).toBe('starter');
+
+    // Veilstone & Route 209 are before-gym-3 (Maylene) in DP, but before-gym-4 (Maylene) in Platinum
+    expect(resolveLocationStage('diamond', 'veilstone-city-area', 'walk').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('pearl', 'sinnoh-route-209-area', 'walk').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('platinum', 'veilstone-city-area', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('platinum', 'sinnoh-route-209-area', 'walk').stageId).toBe('before-gym-4');
+
+    // Great Marsh / Pastoria is before-gym-4 (Wake) in DP, before-gym-5 (Wake) in Platinum
+    expect(resolveLocationStage('diamond', 'great-marsh-area-1', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('platinum', 'great-marsh-area-1', 'walk').stageId).toBe('before-gym-5');
+
+    // Celestic Town is before-gym-5 (Fantina) in DP, before-gym-6 (Byron) in Platinum
+    expect(resolveLocationStage('diamond', 'celestic-town-area', 'walk').stageId).toBe('before-gym-5');
+    expect(resolveLocationStage('platinum', 'celestic-town-area', 'walk').stageId).toBe('before-gym-6');
+
+    // Surf & Super Rod gates
+    expect(resolveLocationStage('diamond', 'twinleaf-town-area', 'surf').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('platinum', 'twinleaf-town-area', 'surf').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('platinum', 'twinleaf-town-area', 'super-rod').stageId).toBe('post-game');
+    expect(resolveLocationStage('diamond', 'twinleaf-town-area', 'good-rod').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('platinum', 'twinleaf-town-area', 'good-rod').stageId).toBe('before-gym-4');
+  });
+
+  it('maps Diamond, Pearl, and Platinum exclusives and supplemental encounters accurately', () => {
+    expect(isStarterInVersion('diamond', 387)).toBe(true);
+    expect(isStarterInVersion('pearl', 390)).toBe(true);
+    expect(isStarterInVersion('platinum', 393)).toBe(true);
+
+    // Murkrow (#198) / Stunky (#434) / Cranidos (#408) / Dialga (#483) in Diamond vs Pearl
+    expect(isVersionExclusiveExcluded('pearl', 198)).toBe(true);
+    expect(getVersionExclusivityOwner('pearl', 198)).toBe('Diamond');
+    expect(isVersionExclusiveExcluded('diamond', 200)).toBe(true);
+    expect(getVersionExclusivityOwner('diamond', 200)).toBe('Pearl');
+
+    // In Platinum, Murkrow, Misdreavus, Stunky, and Glameow are NOT catchable in the wild
+    expect(isVersionExclusiveExcluded('platinum', 198)).toBe(true);
+    expect(getVersionExclusivityOwner('platinum', 198)).toBe('Diamond');
+    expect(isVersionExclusiveExcluded('platinum', 200)).toBe(true);
+    expect(getVersionExclusivityOwner('platinum', 200)).toBe('Pearl');
+    expect(isVersionExclusiveExcluded('platinum', 431)).toBe(true);
+    expect(isVersionExclusiveExcluded('platinum', 434)).toBe(true);
+    // Both fossils are available in Platinum
+    expect(isVersionExclusiveExcluded('platinum', 408)).toBe(false);
+    expect(isVersionExclusiveExcluded('platinum', 410)).toBe(false);
+
+    // Bebe's Eevee & Old Chateau Rotom: pre-league in Platinum, post-game in DP
+    expect(getSupplementalEncounters(133, 'platinum')[0]?.stageId).toBe('before-gym-3');
+    expect(getSupplementalEncounters(133, 'diamond')[0]?.stageId).toBe('post-game');
+    expect(getSupplementalEncounters(479, 'platinum')[0]?.stageId).toBe('before-gym-3');
+    expect(getSupplementalEncounters(479, 'pearl')[0]?.stageId).toBe('post-game');
+
+    // Togepi Egg (#175) and Porygon (#137) are Platinum-only gifts
+    expect(getSupplementalEncounters(175, 'platinum')[0]?.stageId).toBe('before-gym-3');
+    expect(getSupplementalEncounters(175, 'diamond')).toHaveLength(0);
+    expect(getSupplementalEncounters(137, 'platinum')[0]?.stageId).toBe('before-gym-4');
+    expect(getSupplementalEncounters(137, 'pearl')).toHaveLength(0);
+
+    // Cover Legendaries: Dialga pre-league in Diamond, Palkia in Pearl, Giratina in Platinum
+    expect(getSupplementalEncounters(483, 'diamond')[0]?.stageId).toBe('before-gym-8');
+    expect(getSupplementalEncounters(483, 'platinum')[0]?.stageId).toBe('post-game');
+    expect(getSupplementalEncounters(484, 'pearl')[0]?.stageId).toBe('before-gym-8');
+    expect(getSupplementalEncounters(487, 'platinum')[0]?.stageId).toBe('before-gym-8');
+    expect(getSupplementalEncounters(487, 'diamond')[0]?.stageId).toBe('post-game');
+  });
+});

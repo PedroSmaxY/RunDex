@@ -100,6 +100,8 @@ export const ptBR: TranslationDictionary = {
     hmHelperTips: {
       'frlg-paras': 'Encontrado cedo em Mt. Moon — resolve Cut, Flash e Rock Smash sem ocupar golpes do time titular.',
       'frlg-krabby': 'Pescado com Good Rod — ótimo reserva para Cut, Strength e Rock Smash no mid/late-game.',
+      'sinnoh-bibarel': 'Bidoof na Rota 201 (antes do 1º ginásio) — o maior HM Helper da história: cobre Cut, Rock Smash, Strength e Rock Climb (além de Surf e Waterfall).',
+      'sinnoh-staravia': 'Starly na Rota 201 — reserva fácil para Fly e Defog sem gastar espaços do time principal.',
       'b2w2-watchog': 'Patrat na Rota 19/20 (antes do 1º ginásio) — cobre Cut, Strength e Flash quando precisar.',
       'b2w2-azumarill': 'Azurill em Floccesy Ranch — além de forte na campanha, cobre Strength, Surf e Waterfall.',
     },
@@ -325,6 +327,25 @@ export const ptBR: TranslationDictionary = {
       'b2w2-swords-of-justice': 'Espadas da Justiça (Pré-Liga)',
       'b2-legendary-kyurem': 'Supremo Kyurem & Zekrom (Black 2)',
       'w2-legendary-kyurem': 'Supremo Kyurem & Reshiram (White 2)',
+      'pt-torterra': 'Equilibrado Torterra (Platinum)',
+      'sinnoh-torterra-early': 'Ritmo Rápido Torterra (Sinnoh)',
+      'pt-torterra-alt': 'Versátil & Especial Torterra (Platinum)',
+      'd-torterra': 'Exclusivo Honchkrow & Torterra (Diamond)',
+      'p-torterra': 'Exclusivo Mismagius & Torterra (Pearl)',
+      'pt-infernape': 'Clássico Infernape (Platinum)',
+      'sinnoh-infernape-early': 'Ritmo Rápido Infernape (Sinnoh)',
+      'pt-infernape-alt': 'Ofensivo & Setup Infernape (Platinum)',
+      'd-infernape': 'Exclusivo Honchkrow & Infernape (Diamond)',
+      'p-infernape': 'Exclusivo Mismagius & Infernape (Pearl)',
+      'pt-empoleon': 'Equilibrado Empoleon (Platinum)',
+      'sinnoh-empoleon-early': 'Ritmo Rápido Empoleon (Sinnoh)',
+      'pt-empoleon-alt': 'Sinnoh Expandida Empoleon (Platinum)',
+      'd-empoleon': 'Exclusivo Skuntank & Empoleon (Diamond)',
+      'p-empoleon': 'Exclusivo Mismagius & Empoleon (Pearl)',
+      'sinnoh-lake-trio': 'Guardiões dos Lagos (Pré-Liga)',
+      'd-legendary-dialga': 'Supremo Dialga & Garchomp (Diamond / Platinum)',
+      'p-legendary-palkia': 'Supremo Palkia & Garchomp (Pearl / Platinum)',
+      'pt-legendary-giratina': 'Mundo Distorcido Giratina (Platinum)',
     },
     descriptions: {
       'fr-charizard':
@@ -413,6 +434,44 @@ export const ptBR: TranslationDictionary = {
         'O time mais forte de Black 2: Kyurem, Zekrom, Latios, Volcarona, Garchomp (Shiny do Benga) e Lucario.',
       'w2-legendary-kyurem':
         'O time mais forte de White 2: Kyurem, Reshiram, Latias, Terrakion, Dragonite (Shiny do Benga) e Magnezone.',
+      'pt-torterra':
+        'Staraptor, Houndoom, Vaporeon (Eevee da Bebe), Magnezone e Gyarados — cobre Surf, Fly e Waterfall sem trocas contra toda a Liga de Platinum.',
+      'sinnoh-torterra-early':
+        'Time montado bem cedo em qualquer Sinnoh: Staraptor e Luxray (Rota 201–202), Floatzel (Rota 205), Rapidash e Bronzong para dominar do começo ao fim.',
+      'pt-torterra-alt':
+        'Aproveita os presentes e evoluções de Platinum: Togekiss (ovo da Cynthia), Jolteon (Eevee da Bebe), Froslass, Lucario e Floatzel.',
+      'd-torterra':
+        'Destaca o exclusivo Honchkrow (Eterna Forest) ao lado de Floatzel, Luxray, Lucario e Weavile para atropelar a Elite 4 e Cynthia em Diamond.',
+      'p-torterra':
+        'Destaca a exclusiva Mismagius (Eterna Forest) com Staraptor, Floatzel, Lucario e Weavile em um time ágil e sem trocas para Pearl.',
+      'pt-infernape':
+        'O quinteto lendário de Sinnoh: Infernape, Staraptor, Roserade, Floatzel, Garchomp e Magnezone com Surf, Fly e Waterfall.',
+      'sinnoh-infernape-early':
+        'Quase todo o time capturado antes do 2º ginásio: Staraptor, Luxray, Roserade, Gastrodon e Gyarados carregam a campanha inteira sem travar.',
+      'pt-infernape-alt':
+        'Togekiss, Jolteon, Mamoswine, Gyarados e Gallade trazem enorme poder físico e especial com as adições da Pokédex de Platinum.',
+      'd-infernape':
+        'Combina o exclusivo Honchkrow com Roserade, Floatzel, Garchomp e Bronzong para máxima segurança defensiva contra Cynthia.',
+      'p-infernape':
+        'Combina a exclusiva Mismagius com Staraptor, Floatzel, Garchomp e Weavile — altíssima velocidade e resposta direta ao Garchomp da Cynthia.',
+      'pt-empoleon':
+        'Staraptor, Roserade, Houndoom, Garchomp e Jolteon (Eevee da Bebe) complementam Empoleon com cobertura total de tipos e HMs.',
+      'sinnoh-empoleon-early':
+        'Staraptor, Luxray e Roserade entram logo no início, Rapidash resolve o tipo Fogo e Garchomp (Wayward Cave) fecha a campanha com folga.',
+      'pt-empoleon-alt':
+        'Explora a Pokédex expandida de Platinum com Togekiss, Gliscor, Electabuzz, Froslass e Yanmega — time criativo, rápido e fortíssimo.',
+      'd-empoleon':
+        'Usa o exclusivo Skuntank (Flamethrower) com Crobat, Roserade, Garchomp e Lucario sem precisar de trocas em Diamond.',
+      'p-empoleon':
+        'Usa a exclusiva Mismagius com Staraptor, Rapidash, Garchomp e Weavile para cobrir todos os ginásios e a Campeã em Pearl.',
+      'sinnoh-lake-trio':
+        'Azelf, Uxie e Mesprit (capturáveis antes da Liga) junto com Garchomp, Gyarados e Staraptor para pulverizar a Elite 4.',
+      'd-legendary-dialga':
+        'Dialga (Spear Pillar) lidera ao lado de Garchomp, Lucario, Gyarados, Staraptor e Roserade com Surf, Fly e Waterfall.',
+      'p-legendary-palkia':
+        'Palkia (Spear Pillar) lidera ao lado de Garchomp, Lucario, Floatzel, Staraptor e Roserade — cobertura praticamente perfeita.',
+      'pt-legendary-giratina':
+        'Giratina (Distortion World) lidera o esquadrão supremo de Platinum com Garchomp, Togekiss, Lucario, Gyarados e Jolteon.',
     },
   },
 };

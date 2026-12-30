@@ -44,6 +44,14 @@ describe('hms — campaign HM profiles, coverage evaluation, and HM Helpers', ()
     const emerald = getVersionHmProfile('emerald');
     expect(emerald.coreHms).toEqual(['surf', 'fly', 'waterfall']);
 
+    for (const sinnohId of ['diamond', 'pearl', 'platinum']) {
+      const sinnoh = getVersionHmProfile(sinnohId);
+      expect(sinnoh.hasHms).toBe(true);
+      expect(sinnoh.coreHms).toEqual(['surf', 'fly', 'waterfall']);
+      expect(sinnoh.helpers.some((h) => h.pokemonName === 'Bibarel')).toBe(true);
+      expect(sinnoh.helpers.some((h) => h.pokemonName === 'Staravia')).toBe(true);
+    }
+
     const crystal = getVersionHmProfile('crystal');
     expect(crystal.coreHms).toEqual(['surf', 'fly', 'waterfall']);
 

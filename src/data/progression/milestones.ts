@@ -28,18 +28,32 @@ const EMERALD_MILESTONES: GameMilestone[] = [
   { stageId: 'post-game', levelCap: 100, bossName: 'Battle Frontier', unlockNote: 'Post-Game areas' },
 ];
 
+const DP_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: 'Lake Verity' },
+  { stageId: 'before-gym-1', levelCap: 14, bossName: 'Roark', unlockNote: 'Route 201–204, Oreburgh Mine, Old Rod' },
+  { stageId: 'before-gym-2', levelCap: 22, bossName: 'Gardenia', unlockNote: 'HM06 Rock Smash, Valley Windworks, Eterna Forest' },
+  { stageId: 'before-gym-3', levelCap: 30, bossName: 'Maylene', unlockNote: 'HM01 Cut, Wayward Cave, Hearthome, Route 209–210, Good Rod' },
+  { stageId: 'before-gym-4', levelCap: 37, bossName: 'Crasher Wake', unlockNote: 'HM02 Fly, Great Marsh, Pastoria, Trophy Garden' },
+  { stageId: 'before-gym-5', levelCap: 42, bossName: 'Fantina', unlockNote: 'HM05 Defog, Celestic Town, Hearthome Gym' },
+  { stageId: 'before-gym-6', levelCap: 41, bossName: 'Byron', unlockNote: 'HM03 Surf, Iron Island, Fuego Ironworks, Canalave' },
+  { stageId: 'before-gym-7', levelCap: 44, bossName: 'Candice', unlockNote: 'HM04 Strength, Route 216–217, Lake Acuity' },
+  { stageId: 'before-gym-8', levelCap: 49, bossName: 'Volkner', unlockNote: 'HM08 Rock Climb, Spear Pillar, Lake Trio, Route 222' },
+  { stageId: 'before-league', levelCap: 66, bossName: 'Champion Cynthia', unlockNote: 'HM07 Waterfall, Victory Road, Pokémon League' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Battle Zone', unlockNote: 'Super Rod, Stark Mountain, Turnback Cave, Snowpoint Temple' },
+];
+
 const PLATINUM_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5, bossName: 'Lake Verity' },
-  { stageId: 'before-gym-1', levelCap: 14, bossName: 'Roark', unlockNote: 'Route 201–204, Oreburgh Mine' },
-  { stageId: 'before-gym-2', levelCap: 22, bossName: 'Gardenia', unlockNote: 'Valley Windworks, Eterna Forest' },
-  { stageId: 'before-gym-3', levelCap: 26, bossName: 'Fantina', unlockNote: 'Wayward Cave, Route 206, Hearthome' },
-  { stageId: 'before-gym-4', levelCap: 32, bossName: 'Maylene', unlockNote: 'Route 209–210, Veilstone' },
-  { stageId: 'before-gym-5', levelCap: 37, bossName: 'Crasher Wake', unlockNote: 'Great Marsh, Pastoria' },
-  { stageId: 'before-gym-6', levelCap: 41, bossName: 'Byron', unlockNote: 'HM03 Surf, Iron Island, Fuego Ironworks' },
-  { stageId: 'before-gym-7', levelCap: 44, bossName: 'Candice', unlockNote: 'Route 216–217, Lake Acuity' },
-  { stageId: 'before-gym-8', levelCap: 50, bossName: 'Volkner', unlockNote: 'Distortion World, Route 222' },
-  { stageId: 'before-league', levelCap: 62, bossName: 'Champion Cynthia', unlockNote: 'Victory Road, Pokémon League' },
-  { stageId: 'post-game', levelCap: 100, bossName: 'Battle Zone', unlockNote: 'Stark Mountain, Survival Area' },
+  { stageId: 'before-gym-1', levelCap: 14, bossName: 'Roark', unlockNote: 'Route 201–204, Oreburgh Mine, Old Rod' },
+  { stageId: 'before-gym-2', levelCap: 22, bossName: 'Gardenia', unlockNote: 'HM06 Rock Smash, Valley Windworks, Eterna Forest' },
+  { stageId: 'before-gym-3', levelCap: 26, bossName: 'Fantina', unlockNote: 'HM01 Cut, Wayward Cave, Togepi Egg, Bebe Eevee, Rotom' },
+  { stageId: 'before-gym-4', levelCap: 32, bossName: 'Maylene', unlockNote: 'HM05 Defog, Route 209–210, Good Rod, Veilstone Porygon' },
+  { stageId: 'before-gym-5', levelCap: 37, bossName: 'Crasher Wake', unlockNote: 'HM02 Fly, Great Marsh, Pastoria, Trophy Garden' },
+  { stageId: 'before-gym-6', levelCap: 41, bossName: 'Byron', unlockNote: 'HM03 Surf, Celestic Town, Iron Island, Fuego Ironworks' },
+  { stageId: 'before-gym-7', levelCap: 44, bossName: 'Candice', unlockNote: 'HM04 Strength, Route 216–217, Lake Acuity' },
+  { stageId: 'before-gym-8', levelCap: 50, bossName: 'Volkner', unlockNote: 'HM08 Rock Climb, Distortion World, Lake Trio, Route 222' },
+  { stageId: 'before-league', levelCap: 62, bossName: 'Champion Cynthia', unlockNote: 'HM07 Waterfall, Victory Road, Pokémon League' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Battle Zone', unlockNote: 'Super Rod, Stark Mountain, Survival Area, Snowpoint Temple' },
 ];
 
 const B2W2_MILESTONES: GameMilestone[] = [
@@ -74,6 +88,8 @@ const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
   firered: FRLG_MILESTONES,
   leafgreen: FRLG_MILESTONES,
   emerald: EMERALD_MILESTONES,
+  diamond: DP_MILESTONES,
+  pearl: DP_MILESTONES,
   platinum: PLATINUM_MILESTONES,
   'black-2': B2W2_MILESTONES,
   'white-2': B2W2_MILESTONES,

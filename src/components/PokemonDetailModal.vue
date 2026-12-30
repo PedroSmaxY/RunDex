@@ -17,6 +17,7 @@ import type {
 import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
 import { getRecommendedNatures } from '../utils/natures';
 import KantoMap from './maps/KantoMap.vue';
+import SinnohMap from './maps/SinnohMap.vue';
 import UnovaMap from './maps/UnovaMap.vue';
 import TypeBadge from './TypeBadge.vue';
 
@@ -59,6 +60,9 @@ function selectEncounterCard(enc: EncounterEntry) {
 
 const isKantoVersion = computed(() =>
   ['firered', 'leafgreen', 'red', 'blue', 'yellow'].includes(props.version.id),
+);
+const isSinnohVersion = computed(() =>
+  ['diamond', 'pearl', 'platinum', 'brilliant-diamond', 'shining-pearl'].includes(props.version.id),
 );
 const isUnovaVersion = computed(() =>
   ['black-2', 'white-2', 'black', 'white'].includes(props.version.id),
@@ -234,6 +238,13 @@ function formatCondition(cond: string): string {
             </p>
             <KantoMap
               v-if="isKantoVersion"
+              :encounters="encounters"
+              :active-slug="activeSlug"
+              :loading="loading"
+              @select-location="selectMapLocation"
+            />
+            <SinnohMap
+              v-else-if="isSinnohVersion"
               :encounters="encounters"
               :active-slug="activeSlug"
               :loading="loading"

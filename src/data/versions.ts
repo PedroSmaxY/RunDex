@@ -74,6 +74,7 @@ export const GAME_VERSIONS: GameVersion[] = [
     maxDexId: 493,
     accentColor: '#64748b',
     curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'diamond',
@@ -84,7 +85,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'original-sinnoh',
     maxDexId: 493,
     accentColor: '#38bdf8',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'pearl',
@@ -95,7 +97,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'original-sinnoh',
     maxDexId: 493,
     accentColor: '#e879f9',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'heartgold',
