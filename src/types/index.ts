@@ -244,15 +244,23 @@ export interface HmCoverageItem {
   ownerName?: string;
 }
 
+export interface SavedTeamMember {
+  pokemonId: number;
+  moveSlugs: string[];
+}
+
+export interface SavedVersionData {
+  team: SavedTeamMember[];
+  currentStage?: CampaignStageId;
+}
+
 export interface SavedStateV1 {
   versionId: string;
   mode?: PlannerMode;
   currentStage?: CampaignStageId;
   considerHms?: boolean;
-  team: Array<{
-    pokemonId: number;
-    moveSlugs: string[];
-  }>;
+  team: SavedTeamMember[];
+  versions?: Record<string, SavedVersionData>;
   theme: 'dark' | 'light';
   locale: 'pt-BR';
 }

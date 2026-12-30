@@ -36,11 +36,14 @@ import {
 import type {
   CampaignStageId,
   EvolutionProfile,
+  GameVersion,
   PlannerMode,
   PokemonMoveOption,
   PokemonSummary,
   PresetTeam,
   SavedStateV1,
+  SavedTeamMember,
+  SavedVersionData,
   TeamRatingResult,
   TeamSlot,
 } from './types';
@@ -50,6 +53,7 @@ import {
   downloadTeamJson,
   encodeStateToHash,
   loadSavedState,
+  normalizeSavedVersions,
   saveState,
 } from './utils/storage';
 import { suggestGymCounters, suggestNextMembers } from './utils/suggestions';
@@ -61,12 +65,28 @@ const { t, locale } = useI18n();
 const hashState = decodeStateFromHash(window.location.hash);
 const localState = loadSavedState();
 
-const versionId = ref(hashState?.versionId ?? localState?.versionId ?? DEFAULT_VERSION_ID);
+function resolveInitialVersionId(): string {
+  if (hashState?.versionId) return getVersionById(hashState.versionId).id;
+  if (localState?.versionId) {
+    const saved = getVersionById(localState.versionId);
+    if (saved.curated) return saved.id;
+  }
+  return DEFAULT_VERSION_ID;
+}
+
+const versionId = ref(resolveInitialVersionId());
+const savedVersions = ref<Record<string, SavedVersionData>>(normalizeSavedVersions(localState));
 const mode = ref<PlannerMode>(localState?.mode ?? 'free');
-const currentStage = ref<CampaignStageId>(localState?.currentStage ?? 'before-gym-1');
+const currentStage = ref<CampaignStageId>(
+  savedVersions.value[versionId.value]?.currentStage ??
+    localState?.currentStage ??
+    'before-gym-1',
+);
 const considerHms = ref<boolean>(localState?.considerHms ?? true);
 const theme = ref<'dark' | 'light'>(localState?.theme ?? 'dark');
 const teamLearnableHmsByPokemonId = ref<Record<number, Set<string>>>({});
+const isSwitchingVersion = ref(false);
+let teamHydrationToken = 0;
 const catalog = ref<PokemonSummary[]>([]);
 const loadingCatalog = ref(true);
 const team = ref<TeamSlot[]>([]);
@@ -95,6 +115,15 @@ const activeMilestone = computed(() =>
 const activeLevelCap = computed(() => activeMilestone.value.levelCap);
 const currentStageOrder = computed(() => STAGE_ORDER[currentStage.value]);
 const teamIds = computed(() => new Set(team.value.map((s) => s.pokemon.id)));
+
+const teamCountByVersion = computed<Record<string, number>>(() => {
+  const counts: Record<string, number> = {};
+  for (const [verId, data] of Object.entries(savedVersions.value)) {
+    counts[verId] = data.team.length;
+  }
+  counts[versionId.value] = team.value.length;
+  return counts;
+});
 
 const excludedIds = computed(() => {
   const set = new Set<number>();
@@ -527,32 +556,60 @@ async function hydrateEncounter(pokemonId: number) {
   }
 }
 
-onMounted(async () => {
-  const initialRefs = hashState?.team ?? localState?.team ?? [];
-  if (initialRefs.length === 0) return;
+function serializeTeam(slots: TeamSlot[]): SavedTeamMember[] {
+  return slots.map((s) => ({
+    pokemonId: s.pokemon.id,
+    moveSlugs: s.selectedMoves.map((m) => m.slug),
+  }));
+}
+
+function persistState() {
+  const activeTeam = serializeTeam(team.value);
+  const nextVersions: Record<string, SavedVersionData> = {
+    ...savedVersions.value,
+    [versionId.value]: {
+      team: activeTeam,
+      currentStage: currentStage.value,
+    },
+  };
+  savedVersions.value = nextVersions;
+  const state: SavedStateV1 = {
+    versionId: versionId.value,
+    mode: mode.value,
+    currentStage: currentStage.value,
+    considerHms: considerHms.value,
+    team: activeTeam,
+    versions: nextVersions,
+    theme: theme.value,
+    locale: locale.value,
+  };
+  saveState(state);
+}
+
+async function hydrateTeamMembers(
+  refs: SavedTeamMember[],
+  targetVersion: GameVersion,
+  token: number,
+): Promise<void> {
+  if (refs.length === 0) {
+    if (token === teamHydrationToken) {
+      team.value = [];
+    }
+    return;
+  }
 
   const settled = await Promise.allSettled(
-    initialRefs.slice(0, 6).map(async (refItem): Promise<TeamSlot> => {
-      const summary = await fetchPokemonSummary(
-        refItem.pokemonId,
-        selectedVersion.value.generation,
-      );
+    refs.slice(0, 6).map(async (refItem): Promise<TeamSlot> => {
+      const summary = await fetchPokemonSummary(refItem.pokemonId, targetVersion.generation);
       const resolved = await fetchCampaignEncountersWithPreEvolutions(
         refItem.pokemonId,
-        selectedVersion.value,
+        targetVersion,
       );
       let selectedMoves: PokemonMoveOption[] = [];
       if (refItem.moveSlugs?.length > 0) {
-        const detail = await fetchPokemonDetailForVersion(
-          refItem.pokemonId,
-          selectedVersion.value,
-        );
+        const detail = await fetchPokemonDetailForVersion(refItem.pokemonId, targetVersion);
         const matching = detail.moves.filter((m) => refItem.moveSlugs.includes(m.slug));
-        selectedMoves = await fetchMoveDetailsBatch(
-          matching,
-          8,
-          selectedVersion.value.generation,
-        );
+        selectedMoves = await fetchMoveDetailsBatch(matching, 8, targetVersion.generation);
       }
       return {
         pokemon: summary,
@@ -565,36 +622,70 @@ onMounted(async () => {
     }),
   );
 
+  if (token !== teamHydrationToken) return;
   team.value = settled
     .filter((s): s is PromiseFulfilledResult<TeamSlot> => s.status === 'fulfilled')
     .map((s) => s.value);
-});
+}
 
-watch(
-  () => selectedVersion.value.id,
-  () => {
-    for (const slot of team.value) {
-      hydrateEncounter(slot.pokemon.id);
+async function handleChangeVersion(nextVersionId: string) {
+  if (nextVersionId === versionId.value) return;
+
+  // Save outgoing version's team and stage before switching
+  savedVersions.value = {
+    ...savedVersions.value,
+    [versionId.value]: {
+      team: serializeTeam(team.value),
+      currentStage: currentStage.value,
+    },
+  };
+
+  isSwitchingVersion.value = true;
+  const token = ++teamHydrationToken;
+  editingMovesSlot.value = null;
+  inspectingPokemon.value = null;
+  showPresetsModal.value = false;
+  teamLearnableHmsByPokemonId.value = {};
+  team.value = [];
+
+  versionId.value = nextVersionId;
+  const savedForNext = savedVersions.value[nextVersionId];
+  currentStage.value = savedForNext?.currentStage ?? 'before-gym-1';
+
+  try {
+    await hydrateTeamMembers(savedForNext?.team ?? [], getVersionById(nextVersionId), token);
+  } finally {
+    if (token === teamHydrationToken) {
+      isSwitchingVersion.value = false;
+      persistState();
     }
-  },
-);
+  }
+}
+
+onMounted(async () => {
+  const initialRefs =
+    hashState?.team ??
+    savedVersions.value[versionId.value]?.team ??
+    (localState?.versionId === versionId.value ? localState.team : []);
+  if (initialRefs.length === 0) return;
+
+  isSwitchingVersion.value = true;
+  const token = ++teamHydrationToken;
+  try {
+    await hydrateTeamMembers(initialRefs, selectedVersion.value, token);
+  } finally {
+    if (token === teamHydrationToken) {
+      isSwitchingVersion.value = false;
+      persistState();
+    }
+  }
+});
 
 watch(
   [versionId, mode, currentStage, considerHms, team, theme, locale],
   () => {
-    const state: SavedStateV1 = {
-      versionId: versionId.value,
-      mode: mode.value,
-      currentStage: currentStage.value,
-      considerHms: considerHms.value,
-      team: team.value.map((s) => ({
-        pokemonId: s.pokemon.id,
-        moveSlugs: s.selectedMoves.map((m) => m.slug),
-      })),
-      theme: theme.value,
-      locale: locale.value,
-    };
-    saveState(state);
+    if (isSwitchingVersion.value) return;
+    persistState();
   },
   { deep: true },
 );
@@ -740,29 +831,30 @@ async function handleImport(file: File) {
     const parsed = JSON.parse(text) as SavedStateV1;
     if (!parsed.versionId || !Array.isArray(parsed.team)) return;
     const targetVersion = getVersionById(parsed.versionId);
+
+    // Save current version before switching to the imported one
+    savedVersions.value = {
+      ...savedVersions.value,
+      [versionId.value]: {
+        team: serializeTeam(team.value),
+        currentStage: currentStage.value,
+      },
+    };
+
+    isSwitchingVersion.value = true;
+    const token = ++teamHydrationToken;
     versionId.value = targetVersion.id;
     if (parsed.mode) mode.value = parsed.mode;
-    if (parsed.currentStage) currentStage.value = parsed.currentStage;
-    const settled = await Promise.allSettled(
-      parsed.team.slice(0, 6).map(async (refItem): Promise<TeamSlot> => {
-        const summary = await fetchPokemonSummary(refItem.pokemonId, targetVersion.generation);
-        const resolved = await fetchCampaignEncountersWithPreEvolutions(
-          refItem.pokemonId,
-          targetVersion,
-        );
-        return {
-          pokemon: summary,
-          selectedMoves: [],
-          encounters: resolved.encounters,
-          earliestStage: resolved.stageId,
-          earliestStageOrder: resolved.stageOrder,
-          obtainedFromName: resolved.obtainedFromName,
-        };
-      }),
-    );
-    team.value = settled
-      .filter((s): s is PromiseFulfilledResult<TeamSlot> => s.status === 'fulfilled')
-      .map((s) => s.value);
+    currentStage.value = parsed.currentStage ?? 'before-gym-1';
+
+    try {
+      await hydrateTeamMembers(parsed.team, targetVersion, token);
+    } finally {
+      if (token === teamHydrationToken) {
+        isSwitchingVersion.value = false;
+        persistState();
+      }
+    }
   } catch {
     // Ignore malformed JSON imports
   }
@@ -804,7 +896,8 @@ async function handleShare() {
       :theme="theme"
       :copied-link="copiedLink"
       :team-count="team.length"
-      @change-version="versionId = $event"
+      :team-count-by-version="teamCountByVersion"
+      @change-version="handleChangeVersion"
       @change-mode="mode = $event"
       @change-stage="currentStage = $event"
       @toggle-theme="theme = theme === 'dark' ? 'light' : 'dark'"

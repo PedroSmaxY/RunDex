@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Loader2, RotateCcw, Search, Sparkles } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { Check, ChevronDown, Compass, Filter, Loader2, RotateCcw, Search, Sparkles, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from '../i18n';
 import type {
   CampaignStageId,
@@ -8,7 +8,7 @@ import type {
   PokemonSummary,
   PokemonTypeName,
 } from '../types';
-import { CAMPAIGN_STAGES, getActiveTypesForGeneration } from '../utils/typeChart';
+import { CAMPAIGN_STAGES, getActiveTypesForGeneration, TYPE_COLORS } from '../utils/typeChart';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
@@ -41,9 +41,75 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const activeTypes = computed(() => getActiveTypesForGeneration(props.generation));
 const query = ref('');
-const type1 = ref<PokemonTypeName | 'all'>('all');
-const type2 = ref<PokemonTypeName | 'all'>('all');
+const selectedTypes = ref<PokemonTypeName[]>([]);
 const visibleCount = ref(48);
+const typeMenuOpen = ref(false);
+const typeMenuRef = ref<HTMLElement | null>(null);
+const stageMenuOpen = ref(false);
+const stageMenuRef = ref<HTMLElement | null>(null);
+
+watch(activeTypes, (types) => {
+  const valid = new Set(types);
+  selectedTypes.value = selectedTypes.value.filter((tName) => valid.has(tName));
+});
+
+function toggleType(type: PokemonTypeName) {
+  if (selectedTypes.value.includes(type)) {
+    selectedTypes.value = selectedTypes.value.filter((tName) => tName !== type);
+  } else if (selectedTypes.value.length < 2) {
+    selectedTypes.value = [...selectedTypes.value, type];
+  } else {
+    selectedTypes.value = [selectedTypes.value[0], type];
+  }
+  visibleCount.value = 48;
+}
+
+function removeType(type: PokemonTypeName) {
+  selectedTypes.value = selectedTypes.value.filter((tName) => tName !== type);
+  visibleCount.value = 48;
+}
+
+function toggleTypeMenu() {
+  stageMenuOpen.value = false;
+  typeMenuOpen.value = !typeMenuOpen.value;
+}
+
+function toggleStageMenu() {
+  typeMenuOpen.value = false;
+  stageMenuOpen.value = !stageMenuOpen.value;
+}
+
+function selectStageFilter(stage: CampaignStageId | 'all') {
+  stageMenuOpen.value = false;
+  emit('changeStageFilter', stage);
+}
+
+function handleOutsideClick(event: MouseEvent) {
+  const target = event.target as Node;
+  if (typeMenuRef.value && !typeMenuRef.value.contains(target)) {
+    typeMenuOpen.value = false;
+  }
+  if (stageMenuRef.value && !stageMenuRef.value.contains(target)) {
+    stageMenuOpen.value = false;
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    typeMenuOpen.value = false;
+    stageMenuOpen.value = false;
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', handleOutsideClick);
+  document.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', handleOutsideClick);
+  document.removeEventListener('keydown', handleKeydown);
+});
 
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase();
@@ -65,8 +131,9 @@ const filtered = computed(() => {
       if (!matchesName && !matchesId) return false;
     }
 
-    if (type1.value !== 'all' && !mon.types.includes(type1.value)) return false;
-    if (type2.value !== 'all' && !mon.types.includes(type2.value)) return false;
+    for (const reqType of selectedTypes.value) {
+      if (!mon.types.includes(reqType)) return false;
+    }
 
     if (props.stageFilter !== 'all' && stageInfo && stageInfo.stageId !== props.stageFilter) {
       return false;
@@ -79,15 +146,13 @@ const filtered = computed(() => {
 const hasActiveFilters = computed(
   () =>
     query.value !== '' ||
-    type1.value !== 'all' ||
-    type2.value !== 'all' ||
+    selectedTypes.value.length > 0 ||
     props.stageFilter !== 'all',
 );
 
 function clearFilters() {
   query.value = '';
-  type1.value = 'all';
-  type2.value = 'all';
+  selectedTypes.value = [];
   emit('changeStageFilter', 'all');
 }
 
@@ -114,19 +179,26 @@ function onQueryInput(e: Event) {
         </button>
       </div>
 
-      <!-- Journey Mode Banner -->
+      <!-- Compact Journey Mode Strip -->
       <div
         v-if="mode === 'journey'"
-        class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300"
+        class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300"
       >
-        <p>
-          {{
-            t.filters.journeyFilterActive
-              .replace('{stage}', t.stages[currentStage])
-              .replace('{cap}', String(activeLevelCap))
-          }}
-        </p>
-        <p v-if="hydrationProgress && hydrationProgress.done < hydrationProgress.total" class="mt-0.5 text-[10px] opacity-80">
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5 min-w-0">
+            <Compass class="h-3.5 w-3.5 shrink-0 text-indigo-500 dark:text-indigo-400" />
+            <span class="truncate">
+              {{ t.filters.journeyCompactTag.replace('{stage}', t.stages[currentStage]) }}
+            </span>
+          </span>
+          <span class="rounded-md bg-indigo-600/90 px-1.5 py-0.5 text-[10px] font-bold text-white shrink-0 tabular-nums">
+            {{ t.team.levelLabel }} {{ activeLevelCap }}
+          </span>
+        </div>
+        <p
+          v-if="hydrationProgress && hydrationProgress.done < hydrationProgress.total"
+          class="mt-1 text-[10px] opacity-80"
+        >
           {{
             t.filters.hydratingRoutes
               .replace('{done}', String(hydrationProgress.done))
@@ -143,70 +215,190 @@ function onQueryInput(e: Event) {
           @input="onQueryInput"
           type="text"
           :placeholder="t.filters.searchPlaceholder"
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 py-2 pl-9 pr-8 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
         />
-      </div>
-
-      <!-- Type 1 & Type 2 -->
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {{ t.filters.type1 }}
-          </label>
-          <select
-            v-model="type1"
-            class="w-full rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 focus:outline-none cursor-pointer"
-          >
-            <option value="all">{{ t.filters.allTypes }}</option>
-            <option v-for="type in activeTypes" :key="type" :value="type">
-              {{ t.types[type] }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            {{ t.filters.type2 }}
-          </label>
-          <select
-            v-model="type2"
-            class="w-full rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 focus:outline-none cursor-pointer"
-          >
-            <option value="all">{{ t.filters.allTypes }}</option>
-            <option v-for="type in activeTypes" :key="type" :value="type">
-              {{ t.types[type] }}
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Campaign Stage filter (Free Mode) -->
-      <div v-if="mode === 'free'">
-        <label class="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          {{ t.filters.stageLabel }}
-          <span v-if="!isCurated" class="ml-1 font-normal normal-case text-amber-500">(fallback)</span>
-        </label>
-        <select
-          :value="stageFilter"
-          @change="emit('changeStageFilter', ($event.target as HTMLSelectElement).value as CampaignStageId | 'all')"
-          class="w-full rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-indigo-500 focus:outline-none cursor-pointer"
+        <button
+          v-if="query"
+          type="button"
+          @click="query = ''"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
         >
-          <option value="all">{{ t.filters.allStages }}</option>
-          <option v-for="stage in CAMPAIGN_STAGES" :key="stage" :value="stage">
-            {{ t.stages[stage] }}
-          </option>
-        </select>
+          <X class="h-3.5 w-3.5" />
+        </button>
       </div>
 
-      <!-- Post-game / exclusives toggle -->
-      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-        <input
-          type="checkbox"
-          :checked="showPostGame"
-          @change="emit('togglePostGame')"
-          class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-        />
-        <span>{{ t.filters.showPostGame }}</span>
-      </label>
+      <!-- Unified Visual Type Filter (up to 2 types) -->
+      <div ref="typeMenuRef" class="relative">
+        <button
+          type="button"
+          :aria-expanded="typeMenuOpen"
+          @click="toggleTypeMenu"
+          :class="[
+            'flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer',
+            selectedTypes.length > 0 || typeMenuOpen
+              ? 'border-indigo-500/60 bg-indigo-500/5 dark:bg-indigo-500/10 text-slate-900 dark:text-white'
+              : 'border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600',
+          ]"
+        >
+          <span class="flex items-center gap-1.5 min-w-0 flex-wrap">
+            <Filter class="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <template v-if="selectedTypes.length === 0">
+              <span>{{ t.filters.typesFilterLabel }}:</span>
+              <span class="font-normal text-slate-500 dark:text-slate-400">{{ t.filters.typesFilterAny }}</span>
+            </template>
+            <template v-else>
+              <span
+                v-for="selType in selectedTypes"
+                :key="selType"
+                class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-sm"
+                :style="{ backgroundColor: TYPE_COLORS[selType].bg, color: TYPE_COLORS[selType].text }"
+              >
+                {{ t.types[selType] }}
+                <span
+                  role="button"
+                  tabindex="0"
+                  @click.stop="removeType(selType)"
+                  @keydown.enter.stop="removeType(selType)"
+                  class="rounded-full p-0.5 hover:bg-black/20 transition"
+                >
+                  <X class="h-2.5 w-2.5" />
+                </span>
+              </span>
+            </template>
+          </span>
+          <ChevronDown
+            class="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150"
+            :class="{ 'rotate-180': typeMenuOpen }"
+          />
+        </button>
+
+        <div
+          v-if="typeMenuOpen"
+          class="absolute left-0 right-0 mt-2 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0f1626] p-3 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 z-40"
+        >
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              {{ t.filters.typesFilterHint }} ({{ selectedTypes.length }}/2)
+            </span>
+            <button
+              v-if="selectedTypes.length > 0"
+              type="button"
+              @click="selectedTypes = []"
+              class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+            >
+              {{ t.filters.allTypes }}
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button
+              v-for="type in activeTypes"
+              :key="type"
+              type="button"
+              @click="toggleType(type)"
+              :class="[
+                'flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-bold uppercase tracking-wide transition cursor-pointer',
+                selectedTypes.includes(type)
+                  ? 'ring-2 ring-white dark:ring-indigo-300 scale-[1.03] shadow-md'
+                  : selectedTypes.length === 2
+                    ? 'opacity-45 hover:opacity-90'
+                    : 'opacity-85 hover:opacity-100',
+              ]"
+              :style="{ backgroundColor: TYPE_COLORS[type].bg, color: TYPE_COLORS[type].text }"
+            >
+              <Check v-if="selectedTypes.includes(type)" class="h-3 w-3 shrink-0" />
+              <span class="truncate">{{ t.types[type] }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign Stage filter (Free Mode — Custom Dropdown) -->
+      <div v-if="mode === 'free'" ref="stageMenuRef" class="relative">
+        <button
+          type="button"
+          :aria-expanded="stageMenuOpen"
+          aria-haspopup="listbox"
+          @click="toggleStageMenu"
+          :class="[
+            'flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer',
+            stageFilter !== 'all' || stageMenuOpen
+              ? 'border-indigo-500/60 bg-indigo-500/5 dark:bg-indigo-500/10 text-slate-900 dark:text-white'
+              : 'border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600',
+          ]"
+        >
+          <span class="truncate">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">{{ t.filters.stageLabel }}: </span>
+            <span>{{ stageFilter === 'all' ? t.filters.allStages : t.stages[stageFilter] }}</span>
+          </span>
+          <ChevronDown
+            class="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150"
+            :class="{ 'rotate-180': stageMenuOpen }"
+          />
+        </button>
+
+        <div
+          v-if="stageMenuOpen"
+          role="listbox"
+          class="absolute left-0 right-0 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0f1626] p-1.5 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 z-40"
+        >
+          <button
+            type="button"
+            role="option"
+            :aria-selected="stageFilter === 'all'"
+            @click="selectStageFilter('all')"
+            :class="[
+              'flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-semibold transition cursor-pointer',
+              stageFilter === 'all'
+                ? 'bg-indigo-600 text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80',
+            ]"
+          >
+            <span>{{ t.filters.allStages }}</span>
+            <Check v-if="stageFilter === 'all'" class="h-3.5 w-3.5" />
+          </button>
+          <button
+            v-for="stage in CAMPAIGN_STAGES"
+            :key="stage"
+            type="button"
+            role="option"
+            :aria-selected="stageFilter === stage"
+            @click="selectStageFilter(stage)"
+            :class="[
+              'flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs font-semibold transition cursor-pointer',
+              stageFilter === stage
+                ? 'bg-indigo-600 text-white'
+                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80',
+            ]"
+          >
+            <span class="truncate">{{ t.stages[stage] }}</span>
+            <Check v-if="stageFilter === stage" class="h-3.5 w-3.5 shrink-0" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Post-game / exclusives styled switch -->
+      <button
+        type="button"
+        role="switch"
+        :aria-checked="showPostGame"
+        @click="emit('togglePostGame')"
+        class="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer select-none"
+      >
+        <span class="truncate">{{ t.filters.showPostGame }}</span>
+        <span
+          :class="[
+            'relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors',
+            showPostGame ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700',
+          ]"
+        >
+          <span
+            :class="[
+              'inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform',
+              showPostGame ? 'translate-x-3.5' : 'translate-x-0.5',
+            ]"
+          />
+        </span>
+      </button>
 
       <!-- Smart Suggestion Button -->
       <button

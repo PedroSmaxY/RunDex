@@ -1,6 +1,34 @@
-import type { SavedStateV1 } from '../types';
+import type { SavedStateV1, SavedVersionData } from '../types';
 
 const STORAGE_KEY = 'pokeroute-planner:state:v1';
+
+export function normalizeSavedVersions(state: SavedStateV1 | null): Record<string, SavedVersionData> {
+  if (!state) return {};
+  const map: Record<string, SavedVersionData> = {};
+  if (state.versions && typeof state.versions === 'object') {
+    for (const [verId, data] of Object.entries(state.versions)) {
+      if (!data || !Array.isArray(data.team)) continue;
+      map[verId] = {
+        team: data.team
+          .slice(0, 6)
+          .filter((item) => item && typeof item.pokemonId === 'number')
+          .map((item) => ({
+            pokemonId: item.pokemonId,
+            moveSlugs: Array.isArray(item.moveSlugs) ? item.moveSlugs : [],
+          })),
+        currentStage: data.currentStage,
+      };
+    }
+  }
+  // Backward-compatible migration: ensure the active version's team is present in the map
+  if (!map[state.versionId] && Array.isArray(state.team) && state.team.length > 0) {
+    map[state.versionId] = {
+      team: state.team.slice(0, 6).filter((item) => item && typeof item.pokemonId === 'number'),
+      currentStage: state.currentStage,
+    };
+  }
+  return map;
+}
 
 export function loadSavedState(): SavedStateV1 | null {
   try {
@@ -10,7 +38,10 @@ export function loadSavedState(): SavedStateV1 | null {
     if (!parsed || typeof parsed.versionId !== 'string' || !Array.isArray(parsed.team)) {
       return null;
     }
-    return parsed;
+    return {
+      ...parsed,
+      versions: normalizeSavedVersions(parsed),
+    };
   } catch {
     return null;
   }

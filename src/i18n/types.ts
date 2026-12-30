@@ -28,6 +28,10 @@ export interface TranslationDictionary {
     type1: string;
     type2: string;
     allTypes: string;
+    typesFilterLabel: string;
+    typesFilterHint: string;
+    typesFilterAny: string;
+    journeyCompactTag: string;
     stageLabel: string;
     allStages: string;
     showPostGame: string;
