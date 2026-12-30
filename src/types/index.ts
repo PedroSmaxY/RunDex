@@ -262,5 +262,5 @@ export interface SavedStateV1 {
   team: SavedTeamMember[];
   versions?: Record<string, SavedVersionData>;
   theme: 'dark' | 'light';
-  locale: 'pt-BR';
+  locale: 'pt-BR' | 'en';
 }

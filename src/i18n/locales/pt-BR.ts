@@ -21,6 +21,28 @@ export const ptBR: TranslationDictionary = {
     currentMilestoneLabel: 'Momento Atual',
     levelCapLabel: 'Level Cap',
     footerNote: 'Dados via PokéAPI • Cache local em IndexedDB • Projeto aberto para a comunidade',
+    backToGames: 'Jogos',
+  },
+  home: {
+    heroTitle: 'Planeje o time perfeito para a sua campanha Pokémon',
+    heroSubtitle: 'Escolha sua versão abaixo para montar seu time com rotas exatas, Level Caps, cobertura de 18 tipos, HMs e times prontos.',
+    pillJourney: 'Modo Jornada ao Vivo',
+    pillPresets: 'Times Prontos Rank S',
+    pillRoutes: 'Mapas & Rotas Curadas',
+    savedTeamsTitle: 'Continuar seus times salvos',
+    savedTeamsContinue: 'Continuar',
+    chooseGameTitle: 'Escolha a versão do jogo',
+    chooseGameSubtitle: 'Todos os jogos abaixo contam com rotas curadas, líderes verificados, mapas e times prontos.',
+    presetsCount: '{count} times prontos',
+    openPlanner: 'Abrir planejador',
+  },
+  seo: {
+    homeTitle: 'PokéRoute Planner — Planejador de Times para Campanha Pokémon',
+    homeDescription:
+      'Monte seu time ideal de Pokémon para a campanha, versão por versão — com rotas exatas, Level Caps, cobertura de 18 tipos, HMs e times prontos.',
+    plannerTitle: 'Pokémon {version} — PokéRoute Planner',
+    plannerDescription:
+      'Planeje seu time de campanha em Pokémon {version} ({generation}) com rotas curadas, Level Caps, cobertura de 18 tipos, HMs e times prontos.',
   },
   filters: {
     title: 'Catálogo & Filtros',
@@ -579,3 +601,5 @@ export const ptBR: TranslationDictionary = {
     },
   },
 };
+
+export default ptBR;

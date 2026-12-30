@@ -21,6 +21,26 @@ export interface TranslationDictionary {
     currentMilestoneLabel: string;
     levelCapLabel: string;
     footerNote: string;
+    backToGames: string;
+  };
+  home: {
+    heroTitle: string;
+    heroSubtitle: string;
+    pillJourney: string;
+    pillPresets: string;
+    pillRoutes: string;
+    savedTeamsTitle: string;
+    savedTeamsContinue: string;
+    chooseGameTitle: string;
+    chooseGameSubtitle: string;
+    presetsCount: string;
+    openPlanner: string;
+  };
+  seo: {
+    homeTitle: string;
+    homeDescription: string;
+    plannerTitle: string;
+    plannerDescription: string;
   };
   filters: {
     title: string;

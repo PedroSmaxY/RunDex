@@ -29,6 +29,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+const localePath = useLocalePath();
 const fileInputRef = ref<HTMLInputElement | null>(null);
 const versionMenuOpen = ref(false);
 const versionMenuRef = ref<HTMLElement | null>(null);
@@ -102,10 +103,10 @@ function onFileChange(event: Event) {
 <template>
   <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-[#0b0f19]/85 backdrop-blur-md">
     <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <!-- Brand -->
-      <div class="flex items-center gap-3">
+      <!-- Brand (links back to Home Hub) -->
+      <NuxtLink :to="localePath('/')" class="group flex items-center gap-3 focus:outline-none">
         <div
-          class="relative flex h-10 w-10 items-center justify-center rounded-xl shadow-md ring-1 ring-white/20"
+          class="relative flex h-10 w-10 items-center justify-center rounded-xl shadow-md ring-1 ring-white/20 transition group-hover:scale-105"
           :style="{ background: `linear-gradient(135deg, ${selectedVersion.accentColor}, #1e293b)` }"
         >
           <svg viewBox="0 0 24 24" class="h-6 w-6 text-white" fill="none" stroke="currentColor" stroke-width="2">
@@ -116,7 +117,7 @@ function onFileChange(event: Event) {
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
               {{ t.app.title }}
             </h1>
             <span
@@ -132,7 +133,7 @@ function onFileChange(event: Event) {
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400">{{ t.app.subtitle }}</p>
         </div>
-      </div>
+      </NuxtLink>
 
       <!-- Mode Switcher + Version Selector + Actions -->
       <div class="flex flex-wrap items-center gap-2">
@@ -370,6 +371,8 @@ function onFileChange(event: Event) {
         >
           <Trash2 class="h-3.5 w-3.5" />
         </button>
+
+        <LanguageSwitcher />
 
         <button
           type="button"
