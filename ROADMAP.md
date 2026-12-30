@@ -29,8 +29,8 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | Gen 3 | Ruby / Sapphire | **Curated** | Full Hoenn routes, exclusives, gifts/statics, Steven Champion, SVG map & presets |
 | Gen 3 | FireRed / LeafGreen | **Curated** | Routes, caves, Safari Zone, gifts, post-game |
 | Gen 3 | Emerald | **Curated** | Full Hoenn routes, Emerald-absent list, Juan/Wallace bosses, SVG map & presets |
-| Gen 4 | Diamond / Pearl | Pending | Similar base to Platinum |
-| Gen 4 | Platinum | **Curated** | Routes, Mt. Coronet, Great Marsh, post-game |
+| Gen 4 | Diamond / Pearl | **Curated** | Full Sinnoh routes (DP gym order), exclusives, gifts/statics, bosses, SVG map & presets |
+| Gen 4 | Platinum | **Curated** | Full Sinnoh routes (Pt gym order), expanded Dex gifts, bosses, SVG map & presets |
 | Gen 4 | HeartGold / SoulSilver | Pending | High community priority |
 | Gen 5 | Black / White | Pending | High community priority |
 | Gen 5 | Black 2 / White 2 | **Curated** | Full Unova routes, exclusives, gifts/statics, bosses, SVG map & presets |

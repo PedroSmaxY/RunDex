@@ -18,7 +18,16 @@ import {
   LEAFGREEN_EXCLUSIVES_EXCLUDED,
 } from './kantoFrlg';
 import { getKantoFrlgSupplementalEncounters } from './kantoFrlgEncounters';
-import { PLATINUM_PROGRESSION, PLATINUM_STARTERS } from './platinum';
+import {
+  DIAMOND_EXCLUSIVES_EXCLUDED,
+  getSinnohExclusivityOwner,
+  PEARL_EXCLUSIVES_EXCLUDED,
+  PLATINUM_EXCLUSIVES_EXCLUDED,
+  SINNOH_DP_PROGRESSION,
+  SINNOH_PLATINUM_PROGRESSION,
+  SINNOH_STARTERS,
+} from './sinnohDpPt';
+import { getSinnohDpPtSupplementalEncounters } from './sinnohDpPtEncounters';
 import {
   BLACK2_EXCLUSIVES_EXCLUDED,
   getB2W2ExclusivityOwner,
@@ -111,12 +120,39 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       waterfall: 'before-league',
     },
   },
-  platinum: {
-    rules: PLATINUM_PROGRESSION,
-    starters: PLATINUM_STARTERS,
+  diamond: {
+    rules: SINNOH_DP_PROGRESSION,
+    starters: SINNOH_STARTERS,
     starterFamily: new Set([387, 388, 389, 390, 391, 392, 393, 394, 395]),
+    excludedExclusives: DIAMOND_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
-      'old-rod': 'before-gym-2',
+      'old-rod': 'before-gym-1',
+      'rock-smash': 'before-gym-2',
+      'good-rod': 'before-gym-3',
+      surf: 'before-gym-6',
+      'super-rod': 'post-game',
+    },
+  },
+  pearl: {
+    rules: SINNOH_DP_PROGRESSION,
+    starters: SINNOH_STARTERS,
+    starterFamily: new Set([387, 388, 389, 390, 391, 392, 393, 394, 395]),
+    excludedExclusives: PEARL_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-1',
+      'rock-smash': 'before-gym-2',
+      'good-rod': 'before-gym-3',
+      surf: 'before-gym-6',
+      'super-rod': 'post-game',
+    },
+  },
+  platinum: {
+    rules: SINNOH_PLATINUM_PROGRESSION,
+    starters: SINNOH_STARTERS,
+    starterFamily: new Set([387, 388, 389, 390, 391, 392, 393, 394, 395]),
+    excludedExclusives: PLATINUM_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-1',
       'rock-smash': 'before-gym-2',
       'good-rod': 'before-gym-4',
       surf: 'before-gym-6',
@@ -240,6 +276,9 @@ const SUPPLEMENTAL_ENCOUNTERS_BY_VERSION: Record<
   ruby: (id) => getHoennRseSupplementalEncounters(id, 'ruby'),
   sapphire: (id) => getHoennRseSupplementalEncounters(id, 'sapphire'),
   emerald: (id) => getHoennRseSupplementalEncounters(id, 'emerald'),
+  diamond: (id) => getSinnohDpPtSupplementalEncounters(id, 'diamond'),
+  pearl: (id) => getSinnohDpPtSupplementalEncounters(id, 'pearl'),
+  platinum: (id) => getSinnohDpPtSupplementalEncounters(id, 'platinum'),
   'black-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'black-2'),
   'white-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'white-2'),
 };
@@ -257,6 +296,9 @@ const EXCLUSIVITY_OWNER_BY_VERSION: Record<string, (pokemonId: number) => string
   ruby: (id) => getHoennExclusivityOwner('ruby', id),
   sapphire: (id) => getHoennExclusivityOwner('sapphire', id),
   emerald: (id) => getHoennExclusivityOwner('emerald', id),
+  diamond: (id) => getSinnohExclusivityOwner('diamond', id),
+  pearl: (id) => getSinnohExclusivityOwner('pearl', id),
+  platinum: (id) => getSinnohExclusivityOwner('platinum', id),
   'black-2': (id) => (getB2W2ExclusivityOwner(id) === 'White 2' ? 'White 2' : null),
   'white-2': (id) => (getB2W2ExclusivityOwner(id) === 'Black 2' ? 'Black 2' : null),
 };

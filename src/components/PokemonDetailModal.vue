@@ -18,6 +18,7 @@ import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
 import { getRecommendedNatures } from '../utils/natures';
 import HoennMap from './maps/HoennMap.vue';
 import KantoMap from './maps/KantoMap.vue';
+import SinnohMap from './maps/SinnohMap.vue';
 import UnovaMap from './maps/UnovaMap.vue';
 import TypeBadge from './TypeBadge.vue';
 
@@ -63,6 +64,9 @@ const isKantoVersion = computed(() =>
 );
 const isHoennVersion = computed(() =>
   ['ruby', 'sapphire', 'emerald', 'omega-ruby', 'alpha-sapphire'].includes(props.version.id),
+);
+const isSinnohVersion = computed(() =>
+  ['diamond', 'pearl', 'platinum', 'brilliant-diamond', 'shining-pearl'].includes(props.version.id),
 );
 const isUnovaVersion = computed(() =>
   ['black-2', 'white-2', 'black', 'white'].includes(props.version.id),
@@ -245,6 +249,13 @@ function formatCondition(cond: string): string {
             />
             <HoennMap
               v-else-if="isHoennVersion"
+              :encounters="encounters"
+              :active-slug="activeSlug"
+              :loading="loading"
+              @select-location="selectMapLocation"
+            />
+            <SinnohMap
+              v-else-if="isSinnohVersion"
               :encounters="encounters"
               :active-slug="activeSlug"
               :loading="loading"
