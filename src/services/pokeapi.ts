@@ -3,6 +3,7 @@ import {
   isVersionExclusiveExcluded,
   resolveLocationStage,
 } from '../data/progression';
+import { getKantoFrlgSupplementalEncounters } from '../data/progression/kantoFrlgEncounters';
 import type {
   CampaignStageId,
   EncounterEntry,
@@ -251,9 +252,38 @@ export async function fetchPokemonEncountersForVersion(
         stageLabelKey: resolved.stageId,
         note: resolved.note,
         isPostGame: resolved.isPostGame,
-        isGiftOrSpecial: method === 'gift' || method === 'gift-egg' || method === 'only-one',
+        isGiftOrSpecial:
+          method === 'gift' ||
+          method === 'gift-egg' ||
+          method === 'only-one' ||
+          method === 'static' ||
+          method === 'pokeflute',
         conditions: Array.from(agg.conditions),
       });
+    }
+  }
+
+  // Merge curated supplemental encounters for FireRed & LeafGreen (gifts, fossils, Game Corner, trades, statics)
+  if (version.id === 'firered' || version.id === 'leafgreen') {
+    const supplemental = getKantoFrlgSupplementalEncounters(pokemonId, version.id);
+    for (const supp of supplemental) {
+      const suppPrefix = supp.locationAreaSlug.replace(/-area$|-b\d+f$|-summit$|-7f$/, '');
+      const existingIdx = entries.findIndex((e) => {
+        if (e.locationAreaSlug === supp.locationAreaSlug) {
+          return e.method === supp.method || (e.isGiftOrSpecial && supp.isGiftOrSpecial);
+        }
+        // Also replace PokéAPI static/gift/special entries for the same landmark (e.g. power-plant vs power-plant-area)
+        return Boolean(
+          e.isGiftOrSpecial &&
+            supp.isGiftOrSpecial &&
+            e.locationAreaSlug.startsWith(suppPrefix),
+        );
+      });
+      if (existingIdx >= 0) {
+        entries[existingIdx] = supp;
+      } else {
+        entries.push(supp);
+      }
     }
   }
 
@@ -444,8 +474,13 @@ interface RawEvolutionChainNode {
     min_level: number | null;
     trigger?: { name: string };
     item?: { name: string } | null;
+    held_item?: { name: string } | null;
     min_happiness?: number | null;
+    min_affection?: number | null;
     time_of_day?: string;
+    location?: { name: string } | null;
+    known_move?: { name: string } | null;
+    known_move_type?: { name: string } | null;
   }>;
   evolves_to: RawEvolutionChainNode[];
 }
@@ -479,11 +514,17 @@ export async function fetchEvolutionProfile(pokemonId: number): Promise<Evolutio
           id,
           name: formatPokemonName(node.species.name),
           minLevel,
+          explicitMinLevel: detailLevel ?? undefined,
           nextIds,
           trigger: detail?.trigger?.name,
           item: detail?.item?.name ?? undefined,
+          heldItem: detail?.held_item?.name ?? undefined,
           minHappiness: detail?.min_happiness ?? undefined,
+          minAffection: detail?.min_affection ?? undefined,
           timeOfDay: detail?.time_of_day || undefined,
+          location: detail?.location?.name ?? undefined,
+          knownMove: detail?.known_move?.name ?? undefined,
+          knownMoveType: detail?.known_move_type?.name ?? undefined,
         });
       }
       for (const child of node.evolves_to ?? []) {
@@ -516,9 +557,13 @@ export async function fetchCampaignEncountersWithPreEvolutions(
   stageOrder: number;
   obtainedFromName?: string;
 }> {
-  const direct = await fetchPokemonEncountersForVersion(pokemonId, version);
+  const [direct, evo] = await Promise.all([
+    fetchPokemonEncountersForVersion(pokemonId, version),
+    fetchEvolutionProfile(pokemonId),
+  ]);
   const directEarliest = getEarliestStage(pokemonId, direct, version.id);
-  if (direct.length > 0 || directEarliest.stageId === 'starter') {
+
+  if (!evo) {
     return {
       encounters: direct,
       stageId: directEarliest.stageId,
@@ -526,47 +571,75 @@ export async function fetchCampaignEncountersWithPreEvolutions(
     };
   }
 
-  // Walk pre-evolutions in the evolutionary chain to find where the player obtains this line
-  const evo = await fetchEvolutionProfile(pokemonId);
-  if (!evo) {
-    return { encounters: [], stageId: directEarliest.stageId, stageOrder: directEarliest.stageOrder };
-  }
-
   const idx = evo.members.findIndex((m) => m.id === pokemonId);
-  const preIds = evo.members
+  const selfName = idx > -1 ? evo.members[idx].name : undefined;
+  const preMembers = evo.members
     .slice(0, idx > -1 ? idx : evo.members.length)
-    .map((m) => m.id)
     .reverse();
 
-  let bestResult: {
-    encounters: EncounterEntry[];
-    stageId: CampaignStageId;
-    stageOrder: number;
-    obtainedFromName?: string;
-  } | null = null;
+  // Base forms or single-stage Pokémon only have direct encounters
+  if (preMembers.length === 0) {
+    return {
+      encounters: direct,
+      stageId: directEarliest.stageId,
+      stageOrder: directEarliest.stageOrder,
+    };
+  }
 
-  for (const preId of preIds) {
-    const preEnc = await fetchPokemonEncountersForVersion(preId, version);
-    if (preEnc.length === 0 && !isStarterInVersion(version.id, preId)) continue;
-    const preEarliest = getEarliestStage(preId, preEnc, version.id);
-    if (!bestResult || preEarliest.stageOrder < bestResult.stageOrder) {
-      const preSummary = await fetchPokemonSummary(preId, version.generation);
-      bestResult = {
-        encounters: preEnc,
-        stageId: preEarliest.stageId,
-        stageOrder: preEarliest.stageOrder,
-        obtainedFromName: preSummary.displayName,
-      };
+  const mergedEncounters: EncounterEntry[] = direct.map((enc) => ({
+    ...enc,
+    obtainedPokemonId: pokemonId,
+    obtainedPokemonName: selfName,
+  }));
+
+  let earliestStageId: CampaignStageId = directEarliest.stageId;
+  let earliestStageOrder = directEarliest.stageOrder;
+  let earliestObtainedName: string | undefined =
+    direct.length > 0 ? undefined : undefined;
+
+  for (const member of preMembers) {
+    const preEnc = await fetchPokemonEncountersForVersion(member.id, version);
+    const isStarter = isStarterInVersion(version.id, member.id);
+    if (preEnc.length === 0 && !isStarter) continue;
+
+    const preEarliest = getEarliestStage(member.id, preEnc, version.id);
+    if (
+      preEarliest.stageOrder < earliestStageOrder ||
+      (direct.length === 0 && !earliestObtainedName)
+    ) {
+      earliestStageId = preEarliest.stageId;
+      earliestStageOrder = preEarliest.stageOrder;
+      earliestObtainedName = member.name;
+    }
+
+    for (const enc of preEnc) {
+      mergedEncounters.push({
+        ...enc,
+        obtainedPokemonId: member.id,
+        obtainedPokemonName: member.name,
+      });
     }
   }
 
-  return (
-    bestResult ?? {
-      encounters: [],
-      stageId: directEarliest.stageId,
-      stageOrder: directEarliest.stageOrder,
-    }
-  );
+  mergedEncounters.sort((a, b) => {
+    if (a.stageOrder !== b.stageOrder) return a.stageOrder - b.stageOrder;
+    return b.chance - a.chance;
+  });
+
+  if (mergedEncounters.length > 0 || earliestObtainedName) {
+    return {
+      encounters: mergedEncounters,
+      stageId: earliestStageId,
+      stageOrder: earliestStageOrder,
+      obtainedFromName: earliestObtainedName,
+    };
+  }
+
+  return {
+    encounters: [],
+    stageId: directEarliest.stageId,
+    stageOrder: directEarliest.stageOrder,
+  };
 }
 
 // Re-export helper for type chart convenience

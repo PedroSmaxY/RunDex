@@ -4,6 +4,7 @@ import { EMERALD_PROGRESSION, EMERALD_STARTERS } from './emerald';
 import {
   FIRERED_EXCLUSIVES_EXCLUDED,
   FIRERED_STARTERS,
+  getFRLGExclusivityOwner,
   KANTO_FRLG_PROGRESSION,
   LEAFGREEN_EXCLUSIVES_EXCLUDED,
 } from './kantoFrlg';
@@ -130,6 +131,18 @@ export function getStarterFamilyIds(versionId: string): Set<number> {
 
 export function isVersionExclusiveExcluded(versionId: string, pokemonId: number): boolean {
   return PROGRESSION_BY_VERSION[versionId]?.excludedExclusives?.has(pokemonId) ?? false;
+}
+
+export function getVersionExclusivityOwner(
+  versionId: string,
+  pokemonId: number,
+): 'FireRed' | 'LeafGreen' | null {
+  if (versionId !== 'firered' && versionId !== 'leafgreen') return null;
+  const owner = getFRLGExclusivityOwner(pokemonId);
+  if (!owner) return null;
+  if (versionId === 'firered' && owner === 'LeafGreen') return 'LeafGreen';
+  if (versionId === 'leafgreen' && owner === 'FireRed') return 'FireRed';
+  return null;
 }
 
 export function isCuratedVersion(versionId: string): boolean {

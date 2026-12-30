@@ -32,16 +32,26 @@ export const KANTO_FRLG_PROGRESSION: Array<{ pattern: RegExp; stage: CampaignSta
   // Post-game
   {
     pattern:
-      /cerulean-cave|four-island|five-island|six-island|seven-island|icefall-cave|lost-cave|water-labyrinth|resort-gorgeous|memorial-pillar|water-path|ruin-valley|dotted-hole|pattern-bush|altering-cave|outcast-island|tanoby|sevault-canyon|canyon-entrance|trainer-tower|green-path/i,
+      /cerulean-cave|four-island|five-island|five-isle|six-island|seven-island|icefall-cave|lost-cave|water-labyrinth|resort-gorgeous|memorial-pillar|water-path|ruin-valley|dotted-hole|pattern-bush|altering-cave|outcast-island|tanoby|sevault-canyon|canyon-entrance|trainer-tower|green-path/i,
     stage: 'post-game',
   },
 ];
 
 // Only base starter forms are obtainable at Prof. Oak's Lab
 export const FIRERED_STARTERS = new Set([1, 4, 7]);
+
+// LeafGreen-exclusive Pokémon (unavailable in FireRed without trading)
 export const FIRERED_EXCLUSIVES_EXCLUDED = new Set([
-  27, 28, 37, 38, 69, 70, 71, 79, 80, 120, 121, 126, 127, 186, 199, 200, 215, 223, 224, 226,
+  27, 28, 37, 38, 69, 70, 71, 79, 80, 120, 121, 126, 127, 199, 200, 215, 223, 224, 226,
 ]);
+
+// FireRed-exclusive Pokémon (unavailable in LeafGreen without trading)
 export const LEAFGREEN_EXCLUSIVES_EXCLUDED = new Set([
-  23, 24, 43, 44, 45, 54, 55, 58, 59, 90, 91, 123, 125, 182, 195, 198, 211, 212, 225, 227,
+  23, 24, 43, 44, 45, 54, 55, 58, 59, 90, 91, 123, 125, 182, 194, 195, 198, 211, 212, 225, 227,
 ]);
+
+export function getFRLGExclusivityOwner(pokemonId: number): 'FireRed' | 'LeafGreen' | null {
+  if (LEAFGREEN_EXCLUSIVES_EXCLUDED.has(pokemonId)) return 'FireRed';
+  if (FIRERED_EXCLUSIVES_EXCLUDED.has(pokemonId)) return 'LeafGreen';
+  return null;
+}

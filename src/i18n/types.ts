@@ -111,6 +111,7 @@ export interface TranslationDictionary {
     loadingEncounter: string;
     postGameTag: string;
     giftTag: string;
+    exclusiveTag: string;
     moreLocations: string;
     hideLocations: string;
     obtainViaLabel: string;
@@ -132,6 +133,9 @@ export interface TranslationDictionary {
     evoBase: string;
     evoTrade: string;
     evoHappiness: string;
+    exclusiveTitle: string;
+    exclusiveDescription: string;
+    unavailableMythicalNote: string;
     close: string;
     inspectBtn: string;
   };

@@ -146,6 +146,7 @@ const suggestions = computed(() => {
     pool,
     6,
     {
+      generation: selectedVersion.value.generation,
       currentStageOrder: mode.value === 'journey' ? currentStageOrder.value : undefined,
       levelCap: mode.value === 'journey' ? activeLevelCap.value : undefined,
       stageByPokemonId: mode.value === 'journey' ? stageByPokemonId.value : undefined,
@@ -163,6 +164,7 @@ watch(
       ? catalog.value
       : catalog.value.filter((m) => !excludedIds.value.has(m.id));
     const prelim = suggestNextMembers(team.value, pool, 24, {
+      generation: selectedVersion.value.generation,
       starterFamilyIds: getStarterFamilyIds(selectedVersion.value.id),
     });
     const idsToFetch = [
@@ -458,6 +460,16 @@ function handleExport() {
   });
 }
 
+async function handleInspectPokemonById(pokemonId: number) {
+  const fromCatalog = catalogById.value.get(pokemonId);
+  if (fromCatalog) {
+    inspectingPokemon.value = fromCatalog;
+    return;
+  }
+  const fetched = await fetchPokemonSummary(pokemonId, selectedVersion.value.generation);
+  inspectingPokemon.value = fetched;
+}
+
 async function handleImport(file: File) {
   try {
     const text = await file.text();
@@ -608,6 +620,7 @@ async function handleShare() {
       :in-team="teamIds.has(inspectingPokemon.id)"
       :team-full="team.length >= 6"
       @add-to-team="handleAddPokemon"
+      @select-pokemon="handleInspectPokemonById"
       @close="inspectingPokemon = null"
     />
   </div>

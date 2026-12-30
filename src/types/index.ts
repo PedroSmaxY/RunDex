@@ -96,6 +96,8 @@ export interface EncounterEntry {
   note?: string;
   isPostGame: boolean;
   isGiftOrSpecial?: boolean;
+  obtainedPokemonId?: number;
+  obtainedPokemonName?: string;
   conditions: string[]; // e.g. 'time-day', 'time-night', 'swarm-yes'
 }
 
@@ -154,11 +156,17 @@ export interface EvolutionProfile {
     id: number;
     name: string;
     minLevel: number;
+    explicitMinLevel?: number;
     nextIds: number[];
     trigger?: string;
     item?: string;
+    heldItem?: string;
     minHappiness?: number;
+    minAffection?: number;
     timeOfDay?: string;
+    location?: string;
+    knownMove?: string;
+    knownMoveType?: string;
   }>;
 }
 

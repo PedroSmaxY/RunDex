@@ -86,7 +86,7 @@ const LOCATION_RULES: Array<{ pattern: RegExp; x: number; y: number; label: stri
   { pattern: /two-island|cape-brink/i, x: 516, y: 88, label: 'Two Island' },
   { pattern: /three-island|bond-bridge|berry-forest/i, x: 482, y: 128, label: 'Three Island' },
   { pattern: /four-island|icefall-cave/i, x: 474, y: 178, label: 'Four Island' },
-  { pattern: /five-island|water-labyrinth|resort-gorgeous|lost-cave|memorial-pillar/i, x: 516, y: 208, label: 'Five Island' },
+  { pattern: /five-island|five-isle|water-labyrinth|resort-gorgeous|lost-cave|memorial-pillar/i, x: 516, y: 208, label: 'Five Island' },
   { pattern: /six-island|water-path|ruin-valley|dotted-hole|pattern-bush|altering-cave|outcast-island|green-path/i, x: 474, y: 256, label: 'Six Island' },
   { pattern: /seven-island|sevault-canyon|canyon-entrance|tanoby|trainer-tower/i, x: 516, y: 300, label: 'Seven Island' },
 ];

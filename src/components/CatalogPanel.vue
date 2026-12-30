@@ -332,6 +332,12 @@ function onQueryInput(e: Event) {
               </div>
               <div class="mt-1 flex flex-wrap items-center gap-1">
                 <TypeBadge v-for="type in mon.types" :key="type" :type="type" size="xs" />
+                <span
+                  v-if="excludedIds.has(mon.id)"
+                  class="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:text-amber-300"
+                >
+                  {{ t.routes.exclusiveTag }}
+                </span>
               </div>
             </div>
             <button

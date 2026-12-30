@@ -7,13 +7,14 @@ import type {
   TeamSlot,
 } from '../types';
 import {
-  ALL_TYPES,
   calculateDefensiveCoverage,
   calculateOffensiveCoverage,
+  getActiveTypesForGeneration,
   getTypeMultiplier,
 } from './typeChart';
 
 interface SuggestionOptions {
+  generation?: number;
   currentStageOrder?: number;
   levelCap?: number;
   stageByPokemonId?: Record<number, { stageId: CampaignStageId; stageOrder: number }>;
@@ -40,9 +41,19 @@ export function suggestNextMembers(
   const starterSet = options?.starterFamilyIds ?? new Set<number>();
   const hasStarterInTeam = team.some((s) => starterSet.has(s.pokemon.id));
 
+  const teamTypeCounts = new Map<PokemonTypeName, number>();
+  const teamTypeCombos = new Set<string>();
+  for (const s of team) {
+    teamTypeCombos.add([...s.pokemon.types].sort().join('/'));
+    for (const t of s.pokemon.types) {
+      teamTypeCounts.set(t, (teamTypeCounts.get(t) ?? 0) + 1);
+    }
+  }
+
+  const activeTypes = getActiveTypesForGeneration(options?.generation ?? 9);
   const candidateById = new Map(candidates.map((c) => [c.id, c]));
-  const defRows = calculateDefensiveCoverage(team);
-  const offRows = calculateOffensiveCoverage(team);
+  const defRows = calculateDefensiveCoverage(team, activeTypes);
+  const offRows = calculateOffensiveCoverage(team, activeTypes);
 
   const urgentWeaknesses = defRows
     .filter((r) => r.totalWeak >= 2)
@@ -70,6 +81,20 @@ export function suggestNextMembers(
     const coversWeaknesses: PokemonTypeName[] = [];
     const addsOffensiveCoverage: PokemonTypeName[] = [];
 
+    // Reward new STAB types and strongly penalize redundant / stacked types (e.g. Flareon with Arcanine)
+    const monCombo = [...mon.types].sort().join('/');
+    if (teamTypeCombos.has(monCombo)) {
+      score -= 7;
+    }
+    for (const t of mon.types) {
+      const existingCount = teamTypeCounts.get(t) ?? 0;
+      if (existingCount === 0) {
+        score += 2;
+      } else {
+        score -= 1.5 * existingCount;
+      }
+    }
+
     for (const weak of urgentWeaknesses) {
       const mult = getTypeMultiplier(weak.type, mon.types);
       if (mult === 0) {
@@ -78,12 +103,14 @@ export function suggestNextMembers(
       } else if (mult <= 0.5) {
         score += weak.isAlert ? 4 : 2.5;
         coversWeaknesses.push(weak.type);
+      } else if (mult >= 4) {
+        score -= 5;
       } else if (mult >= 2) {
-        score -= weak.isAlert ? 4 : 1.5;
+        score -= weak.isAlert ? 4.5 : 3.5;
       }
     }
 
-    for (const defType of ALL_TYPES) {
+    for (const defType of activeTypes) {
       if (!uncoveredOffense.has(defType)) continue;
       if (mon.types.some((t) => getTypeMultiplier(t, [defType]) >= 2)) {
         score += 1.4;
@@ -124,9 +151,11 @@ export function suggestNextMembers(
   rawResults.sort((a, b) => b.score - a.score);
 
   // Deduplicate by evolutionary chain: keep only 1 representative per family,
-  // preferring the highest stage allowed by levelCap (or final stage in Free Mode).
+  // preferring the highest-scoring eligible stage within levelCap (so branched
+  // evolutions like Eevee pick Vaporeon/Jolteon instead of Flareon by ID).
   const picked: SuggestionResult[] = [];
   const usedChains = new Set<number>();
+  const rawById = new Map(rawResults.map((r) => [r.pokemon.id, r]));
 
   for (const item of rawResults) {
     const evo = evoMap[item.pokemon.id];
@@ -139,21 +168,24 @@ export function suggestNextMembers(
     if (usedChains.has(evo.chainId)) continue;
     usedChains.add(evo.chainId);
 
-    // Pick the best stage in this family within levelCap that exists in candidates
     const eligibleMembers = evo.members
       .filter((m) => {
         if (!candidateById.has(m.id) || teamIds.has(m.id)) return false;
         if (options?.levelCap !== undefined && m.minLevel > options.levelCap) return false;
         return true;
       })
-      .sort((a, b) => b.minLevel - a.minLevel || b.id - a.id);
+      .sort((a, b) => {
+        const scoreDiff = (rawById.get(b.id)?.score ?? -999) - (rawById.get(a.id)?.score ?? -999);
+        if (Math.abs(scoreDiff) > 0.01) return scoreDiff;
+        return b.minLevel - a.minLevel;
+      });
 
     const chosenMember = eligibleMembers[0]
       ? candidateById.get(eligibleMembers[0].id) ?? item.pokemon
       : item.pokemon;
 
     const chosenItem =
-      rawResults.find((r) => r.pokemon.id === chosenMember.id) ?? {
+      rawById.get(chosenMember.id) ?? {
         ...item,
         pokemon: chosenMember,
       };

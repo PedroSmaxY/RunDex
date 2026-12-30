@@ -44,11 +44,12 @@ onMounted(async () => {
 
 const filteredMoves = computed(() => {
   const q = query.value.trim().toLowerCase();
-  return availableMoves.value.filter((m) => {
+  const list = availableMoves.value.filter((m) => {
     if (!includeTms.value && m.learnMethod === 'machine') return false;
     if (!q) return true;
     return m.name.toLowerCase().includes(q) || m.type.includes(q);
   });
+  return [...list].sort((a, b) => Number(isSelected(b.slug)) - Number(isSelected(a.slug)));
 });
 
 function isSelected(slug: string): boolean {
@@ -119,6 +120,24 @@ function toggleMove(move: PokemonMoveOption) {
         <span class="rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
           {{ t.team.selectedMovesCount.replace('{count}', String(selected.length)) }}
         </span>
+      </div>
+
+      <!-- Selected Moves Pinned Bar -->
+      <div
+        v-if="selected.length > 0"
+        class="flex flex-wrap items-center gap-1.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 px-5 py-2.5"
+      >
+        <button
+          v-for="move in selected"
+          :key="move.slug"
+          type="button"
+          @click="toggleMove(move)"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-2 py-1 text-xs font-semibold text-indigo-800 dark:text-indigo-200 transition hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
+        >
+          <TypeBadge :type="move.type" size="xs" />
+          <span>{{ move.name }}</span>
+          <X class="h-3 w-3 opacity-70" />
+        </button>
       </div>
 
       <!-- Move list -->

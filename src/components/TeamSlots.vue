@@ -3,6 +3,7 @@ import { ArrowUpCircle, Loader2, Plus, Sparkles, Swords, X } from 'lucide-vue-ne
 import { computed } from 'vue';
 import { useI18n } from '../i18n';
 import type { PokemonSummary, TeamSlot } from '../types';
+import { TYPE_COLORS } from '../utils/typeChart';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
@@ -91,19 +92,23 @@ const slots = computed(() => Array.from({ length: 6 }, (_, i) => props.team[i] ?
             </div>
           </div>
 
-          <div class="mt-3 min-h-[42px] rounded-lg bg-slate-100/80 dark:bg-slate-950/60 p-2">
-            <p v-if="slot.selectedMoves.length === 0" class="text-[11px] text-slate-500 dark:text-slate-400 italic">
+          <div
+            @click="emit('openMoves', slot)"
+            class="mt-3 min-h-[62px] rounded-lg bg-slate-100/80 dark:bg-slate-950/60 p-2 flex flex-col justify-center cursor-pointer transition hover:ring-1 hover:ring-indigo-500/40"
+          >
+            <p v-if="slot.selectedMoves.length === 0" class="text-[11px] text-slate-500 dark:text-slate-400 italic text-center">
               {{ t.team.noMovesSelected }}
             </p>
-            <div v-else class="flex flex-wrap gap-1">
-              <span
+            <div v-else class="grid grid-cols-2 gap-1.5">
+              <div
                 v-for="move in slot.selectedMoves"
                 :key="move.slug"
-                class="inline-flex items-center gap-1 rounded-md bg-white dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-slate-200/80 dark:ring-slate-700"
+                :title="`${move.name} (${t.types[move.type]}${move.power ? ` · ${move.power}` : ''})`"
+                class="flex min-w-0 items-center gap-1.5 rounded-md bg-white dark:bg-slate-800/90 px-2 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-100 ring-1 ring-slate-200/80 dark:ring-slate-700/80"
+                :style="{ borderLeft: `3px solid ${TYPE_COLORS[move.type].bg}` }"
               >
-                <TypeBadge :type="move.type" size="xs" />
-                <span>{{ move.name }}</span>
-              </span>
+                <span class="truncate">{{ move.name }}</span>
+              </div>
             </div>
           </div>
 
