@@ -38,6 +38,14 @@ export interface TranslationDictionary {
     suggestionsSubtitle: string;
     availableNowTag: string;
     upcomingTag: string;
+    suggestionsNowHeader: string;
+    suggestionsUpcomingHeader: string;
+    suggestionsGymHeader: string;
+    resistsPrefix: string;
+    coversPrefix: string;
+    helpsBossPrefix: string;
+    idealForCurrentGym: string;
+    noTradeEvosToggle: string;
     noSuggestions: string;
     journeyFilterActive: string;
     hydratingRoutes: string;
@@ -46,6 +54,7 @@ export interface TranslationDictionary {
     emptyCatalog: string;
     resultsCount: string;
     loadMore: string;
+    showLess: string;
     addToTeam: string;
     inTeam: string;
     teamFull: string;
@@ -78,10 +87,16 @@ export interface TranslationDictionary {
     title: string;
     defensiveTab: string;
     offensiveTab: string;
+    defensiveExplainer: string;
+    offensiveExplainer: string;
     emptyState: string;
     alertBanner: string;
     alertHint: string;
+    warningBanner: string;
     noAlerts: string;
+    nobodyResists: string;
+    filterAllTypes: string;
+    filterOnlyWeak: string;
     colType: string;
     colWeak: string;
     colNeutral: string;
@@ -89,8 +104,12 @@ export interface TranslationDictionary {
     colImmune: string;
     colStatus: string;
     weakBadge: string;
+    warningBadge: string;
+    strongBadge: string;
     safeBadge: string;
     offensiveSummary: string;
+    missingCoverageTitle: string;
+    fullCoverageBanner: string;
     coveredStab: string;
     coveredMove: string;
     uncovered: string;
@@ -117,6 +136,7 @@ export interface TranslationDictionary {
     obtainViaLabel: string;
   };
   stages: Record<CampaignStageId, string>;
+  bossRoles: Record<string, string>;
   types: Record<PokemonTypeName, string>;
   methods: Record<string, string>;
   conditions: Record<string, string>;
@@ -138,5 +158,22 @@ export interface TranslationDictionary {
     unavailableMythicalNote: string;
     close: string;
     inspectBtn: string;
+  };
+  presets: {
+    openBtn: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    filterAll: string;
+    filterCampaign: string;
+    filterNoTrade: string;
+    filterLegendary: string;
+    noTradeBadge: string;
+    withTradeBadge: string;
+    legendaryBadge: string;
+    applyBtn: string;
+    loadingBtn: string;
+    emptyVersionNote: string;
+    titles: Record<string, string>;
+    descriptions: Record<string, string>;
   };
 }

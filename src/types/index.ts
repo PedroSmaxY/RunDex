@@ -135,6 +135,9 @@ export interface DefensiveCoverageRow {
   totalWeak: number;
   totalResistOrImmune: number;
   isAlert: boolean; // true when 3+ members are weak
+  isWarning: boolean; // true when 2 members are weak and none resist/immune
+  weakMembers: Array<{ id: number; name: string; sprite: string; mult: 2 | 4 }>;
+  resistMembers: Array<{ id: number; name: string; sprite: string; mult: 0 | 0.25 | 0.5 }>;
 }
 
 export interface OffensiveCoverageRow {
@@ -142,7 +145,9 @@ export interface OffensiveCoverageRow {
   coveredByStab: boolean;
   coveredByMoves: boolean;
   coveredBy: Array<{
+    pokemonId: number;
     pokemonName: string;
+    sprite: string;
     source: string;
     kind: 'stab' | 'move';
   }>;
@@ -157,6 +162,7 @@ export interface EvolutionProfile {
     name: string;
     minLevel: number;
     explicitMinLevel?: number;
+    parentId?: number;
     nextIds: number[];
     trigger?: string;
     item?: string;
@@ -175,8 +181,29 @@ export interface SuggestionResult {
   score: number;
   coversWeaknesses: PokemonTypeName[];
   addsOffensiveCoverage: PokemonTypeName[];
+  helpsAgainstBosses?: Array<{
+    name: string;
+    role: string;
+    isCurrentGym?: boolean;
+  }>;
   earliestStage?: CampaignStageId;
   availabilityDelta?: number; // 0 = available now, >0 = upcoming stages away
+}
+
+export interface PresetTeamMember {
+  pokemonId: number;
+  moves?: string[];
+}
+
+export interface PresetTeam {
+  id: string;
+  versionIds: string[];
+  titleKey: string;
+  descriptionKey: string;
+  starterId?: number;
+  noTrade: boolean;
+  hasLegendary?: boolean;
+  members: PresetTeamMember[];
 }
 
 export interface SavedStateV1 {

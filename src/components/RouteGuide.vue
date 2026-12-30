@@ -176,6 +176,12 @@ function toggleExpand(id: number) {
                     </span>
                   </div>
                 </div>
+                <p
+                  v-if="slot.encounters[0].note"
+                  class="mt-1.5 text-[10px] font-medium text-slate-600 dark:text-slate-300"
+                >
+                  {{ slot.encounters[0].note }}
+                </p>
               </div>
 
               <div v-if="slot.encounters.slice(1, 8).length > 0">

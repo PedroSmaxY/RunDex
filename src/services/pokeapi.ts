@@ -1,9 +1,9 @@
 import {
+  getSupplementalEncounters,
   isStarterInVersion,
   isVersionExclusiveExcluded,
   resolveLocationStage,
 } from '../data/progression';
-import { getKantoFrlgSupplementalEncounters } from '../data/progression/kantoFrlgEncounters';
 import type {
   CampaignStageId,
   EncounterEntry,
@@ -15,7 +15,7 @@ import type {
   PokemonTypeName,
 } from '../types';
 import { extractIdFromUrl, formatPokemonName, formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
-import { getTypeMultiplier, STAGE_ORDER } from '../utils/typeChart';
+import { getEffectiveDamageClass, getTypeMultiplier, STAGE_ORDER } from '../utils/typeChart';
 import { getCached, setCached } from './cache';
 
 const BASE_URL = 'https://pokeapi.co/api/v2';
@@ -257,33 +257,31 @@ export async function fetchPokemonEncountersForVersion(
           method === 'gift-egg' ||
           method === 'only-one' ||
           method === 'static' ||
-          method === 'pokeflute',
+          method === 'pokeflute' ||
+          method === 'trade',
         conditions: Array.from(agg.conditions),
       });
     }
   }
 
-  // Merge curated supplemental encounters for FireRed & LeafGreen (gifts, fossils, Game Corner, trades, statics)
-  if (version.id === 'firered' || version.id === 'leafgreen') {
-    const supplemental = getKantoFrlgSupplementalEncounters(pokemonId, version.id);
-    for (const supp of supplemental) {
-      const suppPrefix = supp.locationAreaSlug.replace(/-area$|-b\d+f$|-summit$|-7f$/, '');
-      const existingIdx = entries.findIndex((e) => {
-        if (e.locationAreaSlug === supp.locationAreaSlug) {
-          return e.method === supp.method || (e.isGiftOrSpecial && supp.isGiftOrSpecial);
-        }
-        // Also replace PokéAPI static/gift/special entries for the same landmark (e.g. power-plant vs power-plant-area)
-        return Boolean(
-          e.isGiftOrSpecial &&
-            supp.isGiftOrSpecial &&
-            e.locationAreaSlug.startsWith(suppPrefix),
-        );
-      });
-      if (existingIdx >= 0) {
-        entries[existingIdx] = supp;
-      } else {
-        entries.push(supp);
+  // Merge curated supplemental encounters for this version (gifts, fossils, Game Corner, trades, statics)
+  const supplemental = getSupplementalEncounters(pokemonId, version.id);
+  for (const supp of supplemental) {
+    const suppPrefix = supp.locationAreaSlug.replace(/-area$|-b\d+f$|-summit$|-7f$/, '');
+    const existingIdx = entries.findIndex((e) => {
+      if (e.locationAreaSlug === supp.locationAreaSlug) {
+        return e.method === supp.method || (e.isGiftOrSpecial && supp.isGiftOrSpecial);
       }
+      return Boolean(
+        e.isGiftOrSpecial &&
+          supp.isGiftOrSpecial &&
+          e.locationAreaSlug.startsWith(suppPrefix),
+      );
+    });
+    if (existingIdx >= 0) {
+      entries[existingIdx] = supp;
+    } else {
+      entries.push(supp);
     }
   }
 
@@ -325,7 +323,7 @@ export async function fetchPokemonDetailForVersion(
     fetchPokemonEncountersForVersion(pokemonId, version),
   ]);
 
-  const summary = await fetchPokemonSummary(pokemonId);
+  const summary = await fetchPokemonSummary(pokemonId, version.generation);
   const earliest = getEarliestStage(pokemonId, encounters, version.id);
 
   // Extract moves learned in this version_group (level-up & machine prioritized)
@@ -390,6 +388,7 @@ export async function fetchMoveDetailsBatch(
     levelLearnedAt: number;
   }>,
   concurrency = 10,
+  generation = 9,
 ): Promise<PokemonMoveOption[]> {
   const result: PokemonMoveOption[] = [];
   for (let i = 0; i < moves.length; i += concurrency) {
@@ -403,7 +402,7 @@ export async function fetchMoveDetailsBatch(
           type: raw.type.name,
           power: raw.power,
           accuracy: raw.accuracy,
-          damageClass: raw.damage_class.name,
+          damageClass: getEffectiveDamageClass(raw.type.name, raw.damage_class.name, generation),
           learnMethod: m.learnMethod,
           levelLearnedAt: m.levelLearnedAt,
         } satisfies PokemonMoveOption;
@@ -415,6 +414,29 @@ export async function fetchMoveDetailsBatch(
   }
   return result;
 }
+
+const CAMPAIGN_MOVE_PENALTIES: Record<string, number> = {
+  explosion: -220,
+  'self-destruct': -220,
+  'focus-punch': -140,
+  'dream-eater': -140,
+  'last-resort': -140,
+  'hyper-beam': -110,
+  'giga-impact': -110,
+  'frenzy-plant': -110,
+  'blast-burn': -110,
+  'hydro-cannon': -110,
+  'solar-beam': -75,
+  'sky-attack': -90,
+  'skull-bash': -80,
+  'razor-wind': -90,
+  'double-edge': -25,
+  submission: -30,
+  'take-down': -25,
+  overheat: -25,
+  'leaf-storm': -25,
+  'draco-meteor': -25,
+};
 
 export async function autoSuggestBestMoves(
   pokemon: PokemonSummary,
@@ -432,25 +454,30 @@ export async function autoSuggestBestMoves(
       }
       return false;
     })
-    .slice(0, 45); // Limit requests for fast UX
+    .slice(0, 120);
 
-  const moveOptions = await fetchMoveDetailsBatch(candidates, 12);
+  const moveOptions = await fetchMoveDetailsBatch(candidates, 16, version.generation);
   const damaging = moveOptions.filter(
     (m) => m.damageClass !== 'status' && (m.power ?? 0) >= 40,
   );
 
-  // Score moves prioritizing STAB, power, accuracy, and type diversity
+  // Score moves prioritizing STAB, ATK/SPA stat alignment (Gen 1-3 aware), accuracy, and type diversity
   const picked: PokemonMoveOption[] = [];
   const usedTypes = new Set<PokemonTypeName>();
+  const maxOffense = Math.max(pokemon.stats.attack, pokemon.stats.specialAttack, 1);
 
   const scoreMove = (m: PokemonMoveOption) => {
     const isStab = pokemon.types.includes(m.type);
     const power = m.power ?? 0;
     const acc = (m.accuracy ?? 100) / 100;
-    const effective = power * (isStab ? 1.5 : 1) * acc;
-    const diversityBonus = usedTypes.has(m.type) ? -45 : 20;
-    const methodBonus = m.learnMethod === 'level-up' ? 8 : 0;
-    return effective + diversityBonus + methodBonus;
+    const offensiveStat =
+      m.damageClass === 'physical' ? pokemon.stats.attack : pokemon.stats.specialAttack;
+    const statFit = 0.55 + 0.45 * (offensiveStat / maxOffense);
+    const effective = power * (isStab ? 1.5 : 1) * acc * statFit;
+    const penalty = CAMPAIGN_MOVE_PENALTIES[m.slug] ?? 0;
+    const diversityBonus = usedTypes.has(m.type) ? -85 : 22;
+    const methodBonus = m.learnMethod === 'level-up' ? 6 : 0;
+    return effective + penalty + diversityBonus + methodBonus;
   };
 
   while (picked.length < 4 && damaging.length > 0) {
@@ -498,7 +525,7 @@ export async function fetchEvolutionProfile(pokemonId: number): Promise<Evolutio
     const chain = await fetchJsonCached<RawEvolutionChainResponse>(species.evolution_chain.url);
 
     const members: EvolutionProfile['members'] = [];
-    const walk = (node: RawEvolutionChainNode, inheritedMinLevel: number) => {
+    const walk = (node: RawEvolutionChainNode, inheritedMinLevel: number, parentId?: number) => {
       const id = extractIdFromUrl(node.species.url);
       const detail = node.evolution_details?.[0];
       const detailLevel = detail?.min_level;
@@ -515,6 +542,7 @@ export async function fetchEvolutionProfile(pokemonId: number): Promise<Evolutio
           name: formatPokemonName(node.species.name),
           minLevel,
           explicitMinLevel: detailLevel ?? undefined,
+          parentId,
           nextIds,
           trigger: detail?.trigger?.name,
           item: detail?.item?.name ?? undefined,
@@ -528,14 +556,15 @@ export async function fetchEvolutionProfile(pokemonId: number): Promise<Evolutio
         });
       }
       for (const child of node.evolves_to ?? []) {
-        // Trade/stone/happiness evolutions without min_level are treated as mid/late (>= 25) when evolving from a base stage
+        const childDetail = child.evolution_details?.[0];
+        const fallbackLevel = childDetail?.item?.name === 'moon-stone' ? 16 : 25;
         const nextInherited =
-          child.evolution_details?.[0]?.min_level ?? Math.max(minLevel, 25);
-        walk(child, nextInherited);
+          childDetail?.min_level ?? Math.max(minLevel, fallbackLevel);
+        walk(child, nextInherited, id);
       }
     };
 
-    walk(chain.chain, 1);
+    walk(chain.chain, 1, undefined);
     const self = members.find((m) => m.id === pokemonId);
     return {
       chainId: chain.id,
@@ -571,11 +600,17 @@ export async function fetchCampaignEncountersWithPreEvolutions(
     };
   }
 
-  const idx = evo.members.findIndex((m) => m.id === pokemonId);
-  const selfName = idx > -1 ? evo.members[idx].name : undefined;
-  const preMembers = evo.members
-    .slice(0, idx > -1 ? idx : evo.members.length)
-    .reverse();
+  const byId = new Map(evo.members.map((m) => [m.id, m]));
+  const selfNode = byId.get(pokemonId);
+  const selfName = selfNode?.name;
+
+  // Walk true ancestors only (prevents branched siblings like Vaporeon/Jolteon from cross-contaminating)
+  const preMembers: EvolutionProfile['members'] = [];
+  let cursor = selfNode?.parentId ? byId.get(selfNode.parentId) : undefined;
+  while (cursor) {
+    preMembers.push(cursor);
+    cursor = cursor.parentId ? byId.get(cursor.parentId) : undefined;
+  }
 
   // Base forms or single-stage Pokémon only have direct encounters
   if (preMembers.length === 0) {

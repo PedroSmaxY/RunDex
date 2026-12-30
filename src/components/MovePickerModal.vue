@@ -33,10 +33,14 @@ onMounted(async () => {
         if (m.learnMethod === 'level-up') {
           return props.levelCap === undefined || m.levelLearnedAt <= props.levelCap;
         }
-        return m.learnMethod === 'machine';
+        return m.learnMethod === 'machine' || m.learnMethod === 'tutor';
       })
-      .slice(0, 75);
-    availableMoves.value = await fetchMoveDetailsBatch(filtered, 15);
+      .slice(0, 150);
+    const fetched = await fetchMoveDetailsBatch(filtered, 15, props.version.generation);
+    // Ensure pre-evolution or preset moves already selected are always visible in the grid
+    const fetchedSlugs = new Set(fetched.map((m) => m.slug));
+    const missingSelected = props.slot.selectedMoves.filter((m) => !fetchedSlugs.has(m.slug));
+    availableMoves.value = [...missingSelected, ...fetched];
   } finally {
     loading.value = false;
   }
@@ -45,7 +49,10 @@ onMounted(async () => {
 const filteredMoves = computed(() => {
   const q = query.value.trim().toLowerCase();
   const list = availableMoves.value.filter((m) => {
-    if (!includeTms.value && m.learnMethod === 'machine') return false;
+    if (isSelected(m.slug)) return true;
+    if (!includeTms.value && (m.learnMethod === 'machine' || m.learnMethod === 'tutor')) {
+      return false;
+    }
     if (!q) return true;
     return m.name.toLowerCase().includes(q) || m.type.includes(q);
   });

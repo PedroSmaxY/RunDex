@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AlertTriangle, ChevronRight, Clock, CloudSun, Loader2, MapPin, Plus, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { getVersionExclusivityOwner } from '../data/progression';
+import { EVENT_ONLY_MYTHICAL_IDS, getVersionExclusivityOwner } from '../data/progression';
 import { useI18n } from '../i18n';
 import {
   fetchCampaignEncountersWithPreEvolutions,
@@ -63,10 +63,8 @@ const exclusiveOwner = computed(() =>
   getVersionExclusivityOwner(props.version.id, props.pokemon.id),
 );
 
-const isMythicalUnavailable = computed(
-  () =>
-    (props.version.id === 'firered' || props.version.id === 'leafgreen') &&
-    props.pokemon.id === 151,
+const isMythicalUnavailable = computed(() =>
+  EVENT_ONLY_MYTHICAL_IDS.has(props.pokemon.id),
 );
 
 const visibleEvolutionMembers = computed(() => {

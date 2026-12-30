@@ -28,10 +28,33 @@ export const ALL_TYPES: PokemonTypeName[] = [
 ];
 
 export function getActiveTypesForGeneration(generation: number): PokemonTypeName[] {
+  if (generation === 1) {
+    return ALL_TYPES.filter((t) => t !== 'dark' && t !== 'steel' && t !== 'fairy');
+  }
   if (generation < 6) {
     return ALL_TYPES.filter((t) => t !== 'fairy');
   }
   return ALL_TYPES;
+}
+
+const GEN1_TO_3_SPECIAL_TYPES = new Set<PokemonTypeName>([
+  'fire',
+  'water',
+  'grass',
+  'electric',
+  'ice',
+  'psychic',
+  'dragon',
+  'dark',
+]);
+
+export function getEffectiveDamageClass(
+  moveType: PokemonTypeName,
+  damageClass: 'physical' | 'special' | 'status',
+  generation: number,
+): 'physical' | 'special' | 'status' {
+  if (damageClass === 'status' || generation >= 4) return damageClass;
+  return GEN1_TO_3_SPECIAL_TYPES.has(moveType) ? 'special' : 'physical';
 }
 
 export const TYPE_COLORS: Record<PokemonTypeName, { bg: string; text: string; ring: string }> = {
@@ -114,9 +137,21 @@ const CHART: Record<PokemonTypeName, Partial<Record<PokemonTypeName, number>>> =
 export function getTypeMultiplier(
   attacking: PokemonTypeName,
   defendingTypes: PokemonTypeName[],
+  generation = 9,
 ): number {
   return defendingTypes.reduce((acc, defType) => {
-    const mod = CHART[attacking][defType];
+    let mod = CHART[attacking][defType];
+    // Historical Gen 2–5: Steel resisted Ghost and Dark
+    if (generation >= 2 && generation <= 5 && defType === 'steel' && (attacking === 'ghost' || attacking === 'dark')) {
+      mod = 0.5;
+    }
+    // Historical Gen 1 quirks
+    if (generation === 1) {
+      if (attacking === 'ghost' && defType === 'psychic') mod = 0;
+      else if (attacking === 'ice' && defType === 'fire') mod = 1;
+      else if (attacking === 'bug' && defType === 'poison') mod = 2;
+      else if (attacking === 'poison' && defType === 'bug') mod = 2;
+    }
     return acc * (mod === undefined ? 1 : mod);
   }, 1);
 }
@@ -138,6 +173,7 @@ export function getDefensiveProfile(types: PokemonTypeName[]) {
 export function calculateDefensiveCoverage(
   team: TeamSlot[],
   types: PokemonTypeName[] = ALL_TYPES,
+  generation = 9,
 ): DefensiveCoverageRow[] {
   return types.map((atkType) => {
     let weak4x = 0;
@@ -146,15 +182,34 @@ export function calculateDefensiveCoverage(
     let resistHalf = 0;
     let resistQuarter = 0;
     let immune = 0;
+    const weakMembers: DefensiveCoverageRow['weakMembers'] = [];
+    const resistMembers: DefensiveCoverageRow['resistMembers'] = [];
 
     for (const slot of team) {
-      const mult = getTypeMultiplier(atkType, slot.pokemon.types);
-      if (mult === 0) immune++;
-      else if (mult === 0.25) resistQuarter++;
-      else if (mult === 0.5) resistHalf++;
-      else if (mult === 2) weak2x++;
-      else if (mult === 4) weak4x++;
-      else neutral++;
+      const mult = getTypeMultiplier(atkType, slot.pokemon.types, generation);
+      const memberBase = {
+        id: slot.pokemon.id,
+        name: slot.pokemon.displayName,
+        sprite: slot.pokemon.sprite,
+      };
+      if (mult === 0) {
+        immune++;
+        resistMembers.push({ ...memberBase, mult: 0 });
+      } else if (mult === 0.25) {
+        resistQuarter++;
+        resistMembers.push({ ...memberBase, mult: 0.25 });
+      } else if (mult === 0.5) {
+        resistHalf++;
+        resistMembers.push({ ...memberBase, mult: 0.5 });
+      } else if (mult === 2) {
+        weak2x++;
+        weakMembers.push({ ...memberBase, mult: 2 });
+      } else if (mult === 4) {
+        weak4x++;
+        weakMembers.push({ ...memberBase, mult: 4 });
+      } else {
+        neutral++;
+      }
     }
 
     const totalWeak = weak2x + weak4x;
@@ -170,6 +225,9 @@ export function calculateDefensiveCoverage(
       totalWeak,
       totalResistOrImmune,
       isAlert: totalWeak >= 3,
+      isWarning: totalWeak === 2 && totalResistOrImmune === 0,
+      weakMembers,
+      resistMembers,
     };
   });
 }
@@ -177,6 +235,7 @@ export function calculateDefensiveCoverage(
 export function calculateOffensiveCoverage(
   team: TeamSlot[],
   types: PokemonTypeName[] = ALL_TYPES,
+  generation = 9,
 ): OffensiveCoverageRow[] {
   return types.map((defType) => {
     const coveredBy: OffensiveCoverageRow['coveredBy'] = [];
@@ -186,10 +245,12 @@ export function calculateOffensiveCoverage(
     for (const slot of team) {
       // Check STAB types
       for (const stabType of slot.pokemon.types) {
-        if (getTypeMultiplier(stabType, [defType]) >= 2) {
+        if (getTypeMultiplier(stabType, [defType], generation) >= 2) {
           coveredByStab = true;
           coveredBy.push({
+            pokemonId: slot.pokemon.id,
             pokemonName: slot.pokemon.displayName,
+            sprite: slot.pokemon.sprite,
             source: stabType,
             kind: 'stab',
           });
@@ -200,10 +261,12 @@ export function calculateOffensiveCoverage(
       // Check selected damaging moves
       for (const move of slot.selectedMoves) {
         if (move.damageClass === 'status') continue;
-        if (getTypeMultiplier(move.type, [defType]) >= 2) {
+        if (getTypeMultiplier(move.type, [defType], generation) >= 2) {
           coveredByMoves = true;
           coveredBy.push({
+            pokemonId: slot.pokemon.id,
             pokemonName: slot.pokemon.displayName,
+            sprite: slot.pokemon.sprite,
             source: move.name,
             kind: 'move',
           });

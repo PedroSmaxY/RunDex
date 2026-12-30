@@ -44,5 +44,5 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 - [ ] **Nuzlocke** mode (track caught/lost encounters per route)
 - [ ] Team comparator & multiple saved team slots/folders
 - [ ] Regional forms (Alola, Galar, Hisui, Paldea) support
-- [ ] Unit tests (Vitest) for `typeChart`, `suggestions`, and `progression`
-- [ ] CI/CD with GitHub Actions (typecheck + build + deploy)
+- [x] Unit tests (Vitest) for `typeChart`, `suggestions`, `progression`, `presets`, and `pokeapi`
+- [x] CI/CD with GitHub Actions (`npm test` + `npm run build`)

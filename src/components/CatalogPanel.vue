@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, Plus, RotateCcw, Search, Sparkles } from 'lucide-vue-next';
+import { Loader2, RotateCcw, Search, Sparkles } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useI18n } from '../i18n';
 import type {
@@ -7,7 +7,6 @@ import type {
   PlannerMode,
   PokemonSummary,
   PokemonTypeName,
-  SuggestionResult,
 } from '../types';
 import { CAMPAIGN_STAGES, getActiveTypesForGeneration } from '../utils/typeChart';
 import TypeBadge from './TypeBadge.vue';
@@ -27,7 +26,6 @@ const props = defineProps<{
   showPostGame: boolean;
   stageFilter: CampaignStageId | 'all';
   stageByPokemonId: Record<number, { stageId: CampaignStageId; stageOrder: number; isPostGameOnly: boolean }>;
-  suggestions: SuggestionResult[];
   showSuggestions: boolean;
   isCurated: boolean;
 }>();
@@ -230,65 +228,6 @@ function onQueryInput(e: Event) {
       <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
         {{ t.filters.resultsCount.replace('{count}', String(filtered.length)) }}
       </p>
-    </div>
-
-    <!-- Suggestions Drawer -->
-    <div v-if="showSuggestions" class="border-b border-indigo-500/20 bg-indigo-50/70 dark:bg-indigo-950/25 p-3">
-      <p class="text-xs font-bold text-indigo-900 dark:text-indigo-200">
-        {{ t.filters.suggestionsTitle }}
-      </p>
-      <p class="mb-2 text-[10px] text-indigo-700/80 dark:text-indigo-300/80">
-        {{ t.filters.suggestionsSubtitle }}
-      </p>
-      <p v-if="suggestions.length === 0" class="text-[11px] text-slate-600 dark:text-slate-400">
-        {{ t.filters.noSuggestions }}
-      </p>
-      <div v-else class="space-y-1.5">
-        <button
-          v-for="s in suggestions.slice(0, 4)"
-          :key="s.pokemon.id"
-          type="button"
-          @click="emit('addPokemon', s.pokemon)"
-          class="flex w-full items-center gap-2 rounded-lg border border-indigo-200/80 dark:border-indigo-800/60 bg-white dark:bg-slate-900 p-2 text-left transition hover:border-indigo-400 cursor-pointer"
-        >
-          <img
-            :src="s.pokemon.sprite"
-            :alt="s.pokemon.displayName"
-            class="h-10 w-10 object-contain shrink-0"
-          />
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="truncate text-xs font-bold text-slate-900 dark:text-white">
-                {{ s.pokemon.displayName }}
-              </span>
-              <span
-                v-if="s.availabilityDelta !== undefined"
-                :class="[
-                  'rounded px-1.5 py-0.5 text-[9px] font-bold shrink-0',
-                  s.availabilityDelta === 0
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-                ]"
-              >
-                {{
-                  s.availabilityDelta === 0
-                    ? t.filters.availableNowTag
-                    : t.filters.upcomingTag.replace('{steps}', String(s.availabilityDelta))
-                }}
-              </span>
-              <Plus v-else class="h-3.5 w-3.5 text-indigo-500 shrink-0" />
-            </div>
-            <div class="mt-0.5 flex flex-wrap gap-1">
-              <TypeBadge
-                v-for="w in s.coversWeaknesses.slice(0, 3)"
-                :key="w"
-                :type="w"
-                size="xs"
-              />
-            </div>
-          </div>
-        </button>
-      </div>
     </div>
 
     <!-- Catalog List -->

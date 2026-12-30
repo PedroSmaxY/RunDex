@@ -5,10 +5,19 @@ import CoverageMatrix from './components/CoverageMatrix.vue';
 import HeaderBar from './components/HeaderBar.vue';
 import MovePickerModal from './components/MovePickerModal.vue';
 import PokemonDetailModal from './components/PokemonDetailModal.vue';
+import PresetTeamsModal from './components/PresetTeamsModal.vue';
 import RouteGuide from './components/RouteGuide.vue';
+import SuggestionsPanel from './components/SuggestionsPanel.vue';
 import TeamSlots from './components/TeamSlots.vue';
-import { getStarterFamilyIds, isVersionExclusiveExcluded } from './data/progression';
-import { getMilestoneInfo } from './data/progression/milestones';
+import { getPresetsForVersion } from './data/presets';
+import {
+  EVENT_ONLY_MYTHICAL_IDS,
+  getStarterFamilyIds,
+  isVersionExclusiveExcluded,
+  TRADE_EVOLUTION_IDS,
+} from './data/progression';
+import { getKeyBattlesForVersion } from './data/progression/bosses';
+import { getMilestoneInfo, getMilestonesForVersion } from './data/progression/milestones';
 import { DEFAULT_VERSION_ID, getVersionById } from './data/versions';
 import { useI18n } from './i18n';
 import {
@@ -29,9 +38,11 @@ import type {
   PlannerMode,
   PokemonMoveOption,
   PokemonSummary,
+  PresetTeam,
   SavedStateV1,
   TeamSlot,
 } from './types';
+import { formatSlugTitle } from './utils/format';
 import {
   decodeStateFromHash,
   downloadTeamJson,
@@ -39,7 +50,7 @@ import {
   loadSavedState,
   saveState,
 } from './utils/storage';
-import { suggestNextMembers } from './utils/suggestions';
+import { suggestGymCounters, suggestNextMembers } from './utils/suggestions';
 import { STAGE_ORDER } from './utils/typeChart';
 
 const { t, locale } = useI18n();
@@ -61,6 +72,10 @@ const inspectingPokemon = ref<PokemonSummary | null>(null);
 const showPostGame = ref(false);
 const stageFilter = ref<CampaignStageId | 'all'>('all');
 const showSuggestions = ref(false);
+const noTradeEvos = ref(false);
+const showPresetsModal = ref(false);
+const loadingPresetId = ref<string | null>(null);
+const versionPresets = computed(() => getPresetsForVersion(selectedVersion.value.id));
 const copiedLink = ref(false);
 const stageByPokemonId = ref<
   Record<number, { stageId: CampaignStageId; stageOrder: number; isPostGameOnly: boolean }>
@@ -136,36 +151,69 @@ watch(
   { immediate: true },
 );
 
+const suggestionPool = computed(() => {
+  return catalog.value.filter((m) => {
+    if (EVENT_ONLY_MYTHICAL_IDS.has(m.id)) return false;
+    if (noTradeEvos.value && TRADE_EVOLUTION_IDS.has(m.id)) return false;
+    if (!showPostGame.value) {
+      if (excludedIds.value.has(m.id)) return false;
+      const stageInfo = stageByPokemonId.value[m.id];
+      if (stageInfo?.isPostGameOnly) return false;
+      if (selectedVersion.value.curated && stageInfo?.stageId === 'unmapped') return false;
+    }
+    return true;
+  });
+});
+
+const currentGymBattle = computed(() => {
+  if (mode.value !== 'journey') return null;
+  return (
+    getKeyBattlesForVersion(selectedVersion.value.id).find(
+      (b) => b.stageId === currentStage.value && !b.isLeague,
+    ) ?? null
+  );
+});
+
+const gymSuggestions = computed(() => {
+  if (!showSuggestions.value || !currentGymBattle.value) return [];
+  return suggestGymCounters(team.value, suggestionPool.value, currentGymBattle.value, 3, {
+    generation: selectedVersion.value.generation,
+    currentStageOrder: currentStageOrder.value,
+    levelCap: activeLevelCap.value,
+    stageByPokemonId: stageByPokemonId.value,
+    evolutionByPokemonId: evolutionByPokemonId.value,
+    starterFamilyIds: getStarterFamilyIds(selectedVersion.value.id),
+  });
+});
+
 const suggestions = computed(() => {
   if (!showSuggestions.value) return [];
-  const pool = showPostGame.value
-    ? catalog.value
-    : catalog.value.filter((m) => !excludedIds.value.has(m.id));
   return suggestNextMembers(
     team.value,
-    pool,
-    6,
+    suggestionPool.value,
+    mode.value === 'journey' ? 18 : 12,
     {
       generation: selectedVersion.value.generation,
+      mode: mode.value,
       currentStageOrder: mode.value === 'journey' ? currentStageOrder.value : undefined,
       levelCap: mode.value === 'journey' ? activeLevelCap.value : undefined,
       stageByPokemonId: mode.value === 'journey' ? stageByPokemonId.value : undefined,
       evolutionByPokemonId: evolutionByPokemonId.value,
       starterFamilyIds: getStarterFamilyIds(selectedVersion.value.id),
+      keyBattles: getKeyBattlesForVersion(selectedVersion.value.id),
     },
   );
 });
 
 watch(
-  [showSuggestions, team, catalog],
+  [showSuggestions, team, catalog, noTradeEvos],
   async ([isOpen]) => {
     if (!isOpen || team.value.length === 0 || catalog.value.length === 0) return;
-    const pool = showPostGame.value
-      ? catalog.value
-      : catalog.value.filter((m) => !excludedIds.value.has(m.id));
-    const prelim = suggestNextMembers(team.value, pool, 24, {
+    const prelim = suggestNextMembers(team.value, suggestionPool.value, 36, {
       generation: selectedVersion.value.generation,
+      mode: mode.value,
       starterFamilyIds: getStarterFamilyIds(selectedVersion.value.id),
+      keyBattles: getKeyBattlesForVersion(selectedVersion.value.id),
     });
     const idsToFetch = [
       ...team.value.map((s) => s.pokemon.id),
@@ -211,6 +259,7 @@ async function hydrateCatalogStages(
 
   hydrationProgress.value = { done: 0, total: list.length };
   const batchSize = 12;
+  const milestones = getMilestonesForVersion(ver.id);
   for (let i = 0; i < list.length; i += batchSize) {
     if (token !== catalogRequestToken) return;
     const slice = list.slice(i, i + batchSize);
@@ -218,7 +267,33 @@ async function hydrateCatalogStages(
       slice.map(async (mon) => {
         const encounters = await fetchPokemonEncountersForVersion(mon.id, ver);
         const earliest = getEarliestStage(mon.id, encounters, ver.id);
-        return { id: mon.id, ...earliest };
+        if (earliest.stageId !== 'unmapped' || EVENT_ONLY_MYTHICAL_IDS.has(mon.id)) {
+          return { id: mon.id, ...earliest };
+        }
+        // Inherit pre-evolution stage for evolved forms without wild encounters, gated by evolution minLevel
+        const [resolved, evo] = await Promise.all([
+          fetchCampaignEncountersWithPreEvolutions(mon.id, ver),
+          fetchEvolutionProfile(mon.id),
+        ]);
+        if (resolved.stageId === 'unmapped') {
+          return { id: mon.id, ...earliest };
+        }
+        let finalStageId: CampaignStageId = resolved.stageId;
+        let finalStageOrder = resolved.stageOrder;
+        const minEvoLevel = evo?.minLevel ?? 1;
+        if (minEvoLevel > 1) {
+          const levelMilestone = milestones.find((m) => m.levelCap >= minEvoLevel);
+          if (levelMilestone && STAGE_ORDER[levelMilestone.stageId] > finalStageOrder) {
+            finalStageId = levelMilestone.stageId;
+            finalStageOrder = STAGE_ORDER[levelMilestone.stageId];
+          }
+        }
+        return {
+          id: mon.id,
+          stageId: finalStageId,
+          stageOrder: finalStageOrder,
+          isPostGameOnly: finalStageId === 'post-game',
+        };
       }),
     );
 
@@ -315,14 +390,17 @@ async function hydrateEncounter(pokemonId: number) {
       directEncounters,
       selectedVersion.value.id,
     );
-    stageByPokemonId.value = {
-      ...stageByPokemonId.value,
-      [pokemonId]: {
-        stageId: directEarliest.stageId,
-        stageOrder: directEarliest.stageOrder,
-        isPostGameOnly: directEarliest.isPostGameOnly,
-      },
-    };
+    // Preserve hydrated pre-evolution stage for evolved Pokémon without direct wild encounters
+    if (directEarliest.stageId !== 'unmapped' || !stageByPokemonId.value[pokemonId]) {
+      stageByPokemonId.value = {
+        ...stageByPokemonId.value,
+        [pokemonId]: {
+          stageId: directEarliest.stageId,
+          stageOrder: directEarliest.stageOrder,
+          isPostGameOnly: directEarliest.isPostGameOnly,
+        },
+      };
+    }
   } finally {
     const doneSet = new Set(loadingEncounters.value);
     doneSet.delete(pokemonId);
@@ -351,7 +429,11 @@ onMounted(async () => {
           selectedVersion.value,
         );
         const matching = detail.moves.filter((m) => refItem.moveSlugs.includes(m.slug));
-        selectedMoves = await fetchMoveDetailsBatch(matching, 8);
+        selectedMoves = await fetchMoveDetailsBatch(
+          matching,
+          8,
+          selectedVersion.value.generation,
+        );
       }
       return {
         pokemon: summary,
@@ -458,6 +540,53 @@ function handleExport() {
     theme: theme.value,
     locale: locale.value,
   });
+}
+
+async function handleApplyPreset(preset: PresetTeam) {
+  loadingPresetId.value = preset.id;
+  try {
+    const ver = selectedVersion.value;
+    const settled = await Promise.allSettled(
+      preset.members.slice(0, 6).map(async (member): Promise<TeamSlot> => {
+        const [summary, resolved] = await Promise.all([
+          fetchPokemonSummary(member.pokemonId, ver.generation),
+          fetchCampaignEncountersWithPreEvolutions(member.pokemonId, ver),
+        ]);
+        let selectedMoves: PokemonMoveOption[] = [];
+        if (member.moves && member.moves.length > 0) {
+          selectedMoves = await fetchMoveDetailsBatch(
+            member.moves.map((slug) => ({
+              slug,
+              name: formatSlugTitle(slug),
+              learnMethod: 'machine' as const,
+              levelLearnedAt: 0,
+            })),
+            8,
+            ver.generation,
+          );
+        } else {
+          selectedMoves = await autoSuggestBestMoves(summary, ver);
+        }
+        return {
+          pokemon: summary,
+          selectedMoves,
+          encounters: resolved.encounters,
+          earliestStage: resolved.stageId,
+          earliestStageOrder: resolved.stageOrder,
+          obtainedFromName: resolved.obtainedFromName,
+        };
+      }),
+    );
+    const loaded = settled
+      .filter((r): r is PromiseFulfilledResult<TeamSlot> => r.status === 'fulfilled')
+      .map((r) => r.value);
+    if (loaded.length > 0) {
+      team.value = loaded;
+      showPresetsModal.value = false;
+    }
+  } finally {
+    loadingPresetId.value = null;
+  }
 }
 
 async function handleInspectPokemonById(pokemonId: number) {
@@ -567,7 +696,6 @@ async function handleShare() {
           :show-post-game="showPostGame"
           :stage-filter="stageFilter"
           :stage-by-pokemon-id="stageByPokemonId"
-          :suggestions="suggestions"
           :show-suggestions="showSuggestions"
           :is-curated="selectedVersion.curated"
           @toggle-post-game="showPostGame = !showPostGame"
@@ -582,11 +710,28 @@ async function handleShare() {
             :team="team"
             :loading-auto-moves-id="loadingAutoMovesId"
             :evolve-target-by-pokemon-id="evolveTargetByPokemonId"
+            :has-presets="versionPresets.length > 0"
             @remove="handleRemovePokemon"
             @open-moves="editingMovesSlot = $event"
             @auto-moves="handleAutoMoves"
             @inspect-pokemon="inspectingPokemon = $event"
             @evolve-slot="handleEvolveSlot"
+            @open-presets="showPresetsModal = true"
+          />
+
+          <SuggestionsPanel
+            v-if="showSuggestions"
+            :suggestions="suggestions"
+            :gym-suggestions="gymSuggestions"
+            :current-gym-battle="currentGymBattle"
+            :mode="mode"
+            :team-ids="teamIds"
+            :team-full="team.length >= 6"
+            :no-trade-evos="noTradeEvos"
+            @add-pokemon="handleAddPokemon"
+            @inspect-pokemon="inspectingPokemon = $event"
+            @toggle-no-trade-evos="noTradeEvos = !noTradeEvos"
+            @close="showSuggestions = false"
           />
 
           <CoverageMatrix :team="team" :generation="selectedVersion.generation" />
@@ -622,6 +767,15 @@ async function handleShare() {
       @add-to-team="handleAddPokemon"
       @select-pokemon="handleInspectPokemonById"
       @close="inspectingPokemon = null"
+    />
+
+    <PresetTeamsModal
+      v-if="showPresetsModal"
+      :version="selectedVersion"
+      :presets="versionPresets"
+      :loading-preset-id="loadingPresetId"
+      @apply="handleApplyPreset"
+      @close="showPresetsModal = false"
     />
   </div>
 </template>

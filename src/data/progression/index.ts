@@ -1,4 +1,4 @@
-import type { CampaignStageId } from '../../types';
+import type { CampaignStageId, EncounterEntry } from '../../types';
 import { STAGE_ORDER } from '../../utils/typeChart';
 import { EMERALD_PROGRESSION, EMERALD_STARTERS } from './emerald';
 import {
@@ -8,6 +8,7 @@ import {
   KANTO_FRLG_PROGRESSION,
   LEAFGREEN_EXCLUSIVES_EXCLUDED,
 } from './kantoFrlg';
+import { getKantoFrlgSupplementalEncounters } from './kantoFrlgEncounters';
 import { PLATINUM_PROGRESSION, PLATINUM_STARTERS } from './platinum';
 
 interface VersionProgressionRule {
@@ -133,16 +134,51 @@ export function isVersionExclusiveExcluded(versionId: string, pokemonId: number)
   return PROGRESSION_BY_VERSION[versionId]?.excludedExclusives?.has(pokemonId) ?? false;
 }
 
+// Event-only mythical Pokémon that are not obtainable through normal campaign gameplay
+export const EVENT_ONLY_MYTHICAL_IDS = new Set([
+  151, 251, 385, 386, 489, 490, 491, 492, 493, 494, 647, 648, 649, 719, 720, 721, 801, 802, 807,
+  893, 1025,
+]);
+
+// Pokémon whose final evolution is locked behind Link/Online Trade
+// (includes pre-evolutions for linear trade lines like Abra, Machop, Geodude, Gastly,
+// while excluding branched lines that have non-trade finals like Poliwrath/Slowbro)
+export const TRADE_EVOLUTION_IDS = new Set([
+  63, 64, 65, // Abra -> Kadabra -> Alakazam
+  66, 67, 68, // Machop -> Machoke -> Machamp
+  74, 75, 76, // Geodude -> Graveler -> Golem
+  92, 93, 94, // Gastly -> Haunter -> Gengar
+  186, 199, 208, 212, 230, 233, 367, 368, 464, 466, 467, 474, 477,
+  524, 525, 526, // Roggenrola -> Boldore -> Gigalith
+  532, 533, 534, // Timburr -> Gurdurr -> Conkeldurr
+  588, 589, 616, 617, 682, 683, 684, 685, 708, 709, 710, 711,
+]);
+
+const SUPPLEMENTAL_ENCOUNTERS_BY_VERSION: Record<
+  string,
+  (pokemonId: number) => EncounterEntry[]
+> = {
+  firered: (id) => getKantoFrlgSupplementalEncounters(id, 'firered'),
+  leafgreen: (id) => getKantoFrlgSupplementalEncounters(id, 'leafgreen'),
+};
+
+export function getSupplementalEncounters(
+  pokemonId: number,
+  versionId: string,
+): EncounterEntry[] {
+  return SUPPLEMENTAL_ENCOUNTERS_BY_VERSION[versionId]?.(pokemonId) ?? [];
+}
+
+const EXCLUSIVITY_OWNER_BY_VERSION: Record<string, (pokemonId: number) => string | null> = {
+  firered: (id) => (getFRLGExclusivityOwner(id) === 'LeafGreen' ? 'LeafGreen' : null),
+  leafgreen: (id) => (getFRLGExclusivityOwner(id) === 'FireRed' ? 'FireRed' : null),
+};
+
 export function getVersionExclusivityOwner(
   versionId: string,
   pokemonId: number,
-): 'FireRed' | 'LeafGreen' | null {
-  if (versionId !== 'firered' && versionId !== 'leafgreen') return null;
-  const owner = getFRLGExclusivityOwner(pokemonId);
-  if (!owner) return null;
-  if (versionId === 'firered' && owner === 'LeafGreen') return 'LeafGreen';
-  if (versionId === 'leafgreen' && owner === 'FireRed') return 'FireRed';
-  return null;
+): string | null {
+  return EXCLUSIVITY_OWNER_BY_VERSION[versionId]?.(pokemonId) ?? null;
 }
 
 export function isCuratedVersion(versionId: string): boolean {
