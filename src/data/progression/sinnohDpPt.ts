@@ -24,14 +24,14 @@ export const SINNOH_DP_PROGRESSION: Array<{
   // Before Gym 2 (Gardenia - Grass)
   {
     pattern:
-      /ravaged-path|floaroma|valley-windworks|sinnoh-route-205-|eterna-forest|eterna-city|sinnoh-route-211-|old-chateau/i,
+      /ravaged-path|floaroma|valley-windworks|sinnoh-route-205-|eterna-forest|eterna-city|sinnoh-route-211-/i,
     stage: 'before-gym-2',
   },
 
-  // Before Gym 3 (Maylene - Fighting in Diamond & Pearl)
+  // Before Gym 3 (Maylene - Fighting in Diamond & Pearl; Old Chateau requires HM01 Cut)
   {
     pattern:
-      /sinnoh-route-206-|wayward-cave|sinnoh-route-208-|mt-coronet-1f-route-207|hearthome|amity-square|sinnoh-route-209-|lost-tower|solaceon|sinnoh-route-210-|sinnoh-route-215-|veilstone/i,
+      /old-chateau|sinnoh-route-206-|wayward-cave|sinnoh-route-208-|mt-coronet-1f-route-207|hearthome|amity-square|sinnoh-route-209-|lost-tower|solaceon|sinnoh-route-210-|sinnoh-route-215-|veilstone/i,
     stage: 'before-gym-3',
   },
 
@@ -93,14 +93,14 @@ export const SINNOH_PLATINUM_PROGRESSION: Array<{
   // Before Gym 2 (Gardenia - Grass)
   {
     pattern:
-      /ravaged-path|floaroma|valley-windworks|sinnoh-route-205-|eterna-forest|eterna-city|sinnoh-route-211-|old-chateau/i,
+      /ravaged-path|floaroma|valley-windworks|sinnoh-route-205-|eterna-forest|eterna-city|sinnoh-route-211-/i,
     stage: 'before-gym-2',
   },
 
-  // Before Gym 3 (Fantina - Ghost in Platinum)
+  // Before Gym 3 (Fantina - Ghost in Platinum; Old Chateau requires HM01 Cut)
   {
     pattern:
-      /sinnoh-route-206-|wayward-cave|sinnoh-route-208-|mt-coronet-1f-route-207|hearthome|amity-square/i,
+      /old-chateau|sinnoh-route-206-|wayward-cave|sinnoh-route-208-|mt-coronet-1f-route-207|hearthome|amity-square/i,
     stage: 'before-gym-3',
   },
 

@@ -82,7 +82,7 @@ const SINNOH_DPPT_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     minLevel: 20,
     maxLevel: 20,
     stageId: 'before-gym-2',
-    note: 'Revive Skull Fossil mined in the Sinnoh Underground',
+    note: 'Revive Skull Fossil mined in the Sinnoh Underground (in Platinum, requires an odd Trainer ID)',
   },
   {
     pokemonId: 410,
@@ -93,7 +93,7 @@ const SINNOH_DPPT_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     minLevel: 20,
     maxLevel: 20,
     stageId: 'before-gym-2',
-    note: 'Revive Armor Fossil mined in the Sinnoh Underground',
+    note: 'Revive Armor Fossil mined in the Sinnoh Underground (in Platinum, requires an even Trainer ID)',
   },
 
   // Eterna City — Togepi Egg from Cynthia (Platinum only)
@@ -223,7 +223,7 @@ const SINNOH_DPPT_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
     locationAreaSlug: 'snowpoint-city-area',
     locationName: 'Snowpoint City (In-Game Trade)',
     method: 'trade',
-    minLevel: 35,
+    minLevel: 32,
     maxLevel: 35,
     stageId: 'before-gym-7',
     note: 'Trade a Medicham to Mindy (holds an Everstone — does NOT evolve into Gengar)',

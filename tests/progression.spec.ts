@@ -146,9 +146,11 @@ describe('progression — Diamond / Pearl / Platinum Sinnoh curation', () => {
   });
 
   it('distinguishes Diamond/Pearl vs Platinum middle-gym order and method gates', () => {
-    // Starters at Lake Verity
+    // Starters at Lake Verity & Old Chateau gated by HM01 Cut (before-gym-3)
     expect(resolveLocationStage('diamond', 'lake-verity-area', 'gift').stageId).toBe('starter');
     expect(resolveLocationStage('platinum', 'lake-verity-area', 'gift').stageId).toBe('starter');
+    expect(resolveLocationStage('diamond', 'old-chateau-entrance', 'walk').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('platinum', 'old-chateau-entrance', 'walk').stageId).toBe('before-gym-3');
 
     // Veilstone & Route 209 are before-gym-3 (Maylene) in DP, but before-gym-4 (Maylene) in Platinum
     expect(resolveLocationStage('diamond', 'veilstone-city-area', 'walk').stageId).toBe('before-gym-3');

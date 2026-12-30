@@ -114,7 +114,7 @@ export const SINNOH_DPPT_PRESETS: PresetTeam[] = [
     style: 'early-pace',
     noTrade: true,
     members: [
-      { pokemonId: 392, moves: ['close-combat', 'flamethrower', 'mach-punch', 'calm-mind'] },
+      { pokemonId: 392, moves: ['close-combat', 'flamethrower', 'mach-punch', 'grass-knot'] },
       { pokemonId: 398, moves: ['brave-bird', 'fly', 'u-turn', 'quick-attack'] },
       { pokemonId: 405, moves: ['spark', 'crunch', 'thunder-fang', 'return'] },
       { pokemonId: 407, moves: ['petal-dance', 'sludge-bomb', 'shadow-ball', 'leech-seed'] },
@@ -268,7 +268,7 @@ export const SINNOH_DPPT_PRESETS: PresetTeam[] = [
     hasLegendary: true,
     members: [
       { pokemonId: 482, moves: ['psychic', 'flamethrower', 'nasty-plot', 'thunderbolt'] },
-      { pokemonId: 480, moves: ['extrasensory', 'yawn', 'thunderbolt', 'energy-ball'] },
+      { pokemonId: 480, moves: ['extrasensory', 'yawn', 'thunderbolt', 'grass-knot'] },
       { pokemonId: 481, moves: ['ice-beam', 'shadow-ball', 'thunderbolt', 'charm'] },
       { pokemonId: 445, moves: ['earthquake', 'dragon-claw', 'crunch', 'swords-dance'] },
       { pokemonId: 130, moves: ['waterfall', 'surf', 'dragon-dance', 'ice-fang'] },
