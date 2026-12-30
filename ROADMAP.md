@@ -31,7 +31,7 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | Gen 3 | Emerald | **Curated** | Routes, caves, Surf/Fishing, post-game |
 | Gen 4 | Diamond / Pearl | Pending | Similar base to Platinum |
 | Gen 4 | Platinum | **Curated** | Routes, Mt. Coronet, Great Marsh, post-game |
-| Gen 4 | HeartGold / SoulSilver | Pending | High community priority |
+| Gen 4 | HeartGold / SoulSilver | **Curated** | Full Johto/Kanto routes, exclusives, gifts/statics, bosses, SVG map, HM helpers & presets |
 | Gen 5 | Black / White | Pending | High community priority |
 | Gen 5 | Black 2 / White 2 | **Curated** | Full Unova routes, exclusives, gifts/statics, bosses, SVG map & presets |
 | Gen 6 | X / Y / Omega Ruby / Alpha Sapphire | Pending | Encounters available on PokéAPI |

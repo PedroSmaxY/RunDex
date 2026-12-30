@@ -1,8 +1,13 @@
 import type { PresetTeam } from '../../types';
+import { JOHTO_HGSS_PRESETS } from './johtoHgss';
 import { KANTO_FRLG_PRESETS } from './kantoFrlg';
 import { UNOVA_B2W2_PRESETS } from './unovaB2w2';
 
-export const ALL_PRESETS: PresetTeam[] = [...KANTO_FRLG_PRESETS, ...UNOVA_B2W2_PRESETS];
+export const ALL_PRESETS: PresetTeam[] = [
+  ...KANTO_FRLG_PRESETS,
+  ...JOHTO_HGSS_PRESETS,
+  ...UNOVA_B2W2_PRESETS,
+];
 
 export function getPresetsForVersion(versionId: string): PresetTeam[] {
   return ALL_PRESETS.filter((p) => p.versionIds.includes(versionId));

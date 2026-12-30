@@ -120,3 +120,80 @@ describe('progression — Black 2 / White 2 Unova curation', () => {
     expect(getSupplementalEncounters(637, 'black-2')[0]?.stageId).toBe('before-gym-6');
   });
 });
+
+describe('progression — HeartGold / SoulSilver Johto curation', () => {
+  it('classifies Kanto post-game areas, Mt. Silver, and opposite-version box legendary chambers as post-game', () => {
+    const postGameSlugs = [
+      'pallet-town-area',
+      'kanto-route-1-area',
+      'kanto-route-25-area',
+      'kanto-route-28-area',
+      'cerulean-cave-b1f',
+      'seafoam-islands-b4f',
+      'mt-silver-cave-area',
+      'embedded-tower-area',
+      'roaming-kanto-area',
+    ];
+    for (const slug of postGameSlugs) {
+      const res = resolveLocationStage('heartgold', slug, 'walk');
+      expect(res.stageId, `Expected ${slug} to be post-game`).toBe('post-game');
+      expect(res.isPostGame).toBe(true);
+    }
+
+    // Ho-Oh (Bell Tower) is pre-League in HeartGold and post-game in SoulSilver
+    expect(resolveLocationStage('heartgold', 'bell-tower-roof', 'static').stageId).toBe('before-league');
+    expect(resolveLocationStage('soulsilver', 'bell-tower-roof', 'static').stageId).toBe('post-game');
+
+    // Lugia (Whirl Islands B3F) is pre-League in SoulSilver and post-game in HeartGold
+    expect(resolveLocationStage('soulsilver', 'whirl-islands-b3f', 'static').stageId).toBe('before-league');
+    expect(resolveLocationStage('heartgold', 'whirl-islands-b3f', 'static').stageId).toBe('post-game');
+  });
+
+  it('enforces HGSS starter gifts, route progression, and HM/Rod method gates', () => {
+    expect(resolveLocationStage('heartgold', 'new-bark-town-area', 'gift').stageId).toBe('starter');
+    expect(resolveLocationStage('heartgold', 'sprout-tower-2f', 'walk').stageId).toBe('before-gym-1');
+    expect(resolveLocationStage('heartgold', 'union-cave-1f', 'walk').stageId).toBe('before-gym-2');
+    expect(resolveLocationStage('heartgold', 'union-cave-b2f', 'static').stageId).toBe('before-gym-5');
+    expect(resolveLocationStage('heartgold', 'ilex-forest-area', 'walk').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('heartgold', 'burned-tower-1f', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('heartgold', 'johto-safari-zone-savannah', 'walk').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('heartgold', 'lake-of-rage-area', 'walk').stageId).toBe('before-gym-7');
+    expect(resolveLocationStage('heartgold', 'ice-path-1f', 'walk').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('heartgold', 'kanto-route-26-area', 'walk').stageId).toBe('before-league');
+    expect(resolveLocationStage('heartgold', 'kanto-victory-road-2-1f', 'walk').stageId).toBe('before-league');
+
+    // Method gates on starting town
+    expect(resolveLocationStage('heartgold', 'new-bark-town-area', 'old-rod').stageId).toBe('before-gym-2');
+    expect(resolveLocationStage('heartgold', 'new-bark-town-area', 'headbutt').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('heartgold', 'new-bark-town-area', 'surf').stageId).toBe('before-gym-5');
+    expect(resolveLocationStage('heartgold', 'new-bark-town-area', 'super-rod').stageId).toBe('post-game');
+  });
+
+  it('maps HeartGold vs SoulSilver exclusives and supplemental encounters accurately', () => {
+    expect(isStarterInVersion('heartgold', 152)).toBe(true);
+    expect(isStarterInVersion('heartgold', 155)).toBe(true);
+    expect(isStarterInVersion('soulsilver', 158)).toBe(true);
+    expect(isStarterInVersion('heartgold', 153)).toBe(false);
+
+    // Growlithe (#58) & Phanpy (#231) are HeartGold-exclusive; Vulpix (#37) & Skarmory (#227) are SoulSilver-exclusive
+    expect(isVersionExclusiveExcluded('heartgold', 37)).toBe(true);
+    expect(getVersionExclusivityOwner('heartgold', 37)).toBe('SoulSilver');
+    expect(isVersionExclusiveExcluded('heartgold', 227)).toBe(true);
+    expect(isVersionExclusiveExcluded('heartgold', 58)).toBe(false);
+
+    expect(isVersionExclusiveExcluded('soulsilver', 58)).toBe(true);
+    expect(getVersionExclusivityOwner('soulsilver', 58)).toBe('HeartGold');
+    expect(isVersionExclusiveExcluded('soulsilver', 231)).toBe(true);
+    expect(isVersionExclusiveExcluded('soulsilver', 227)).toBe(false);
+
+    // Box legendaries stage differences & Game Corner version splits
+    expect(getSupplementalEncounters(250, 'heartgold')[0]?.stageId).toBe('before-league');
+    expect(getSupplementalEncounters(250, 'soulsilver')[0]?.stageId).toBe('post-game');
+    expect(getSupplementalEncounters(249, 'soulsilver')[0]?.stageId).toBe('before-league');
+    expect(getSupplementalEncounters(249, 'heartgold')[0]?.stageId).toBe('post-game');
+    expect(getSupplementalEncounters(23, 'heartgold')).toHaveLength(1);
+    expect(getSupplementalEncounters(23, 'soulsilver')).toHaveLength(0);
+    expect(getSupplementalEncounters(27, 'soulsilver')).toHaveLength(1);
+    expect(getSupplementalEncounters(27, 'heartgold')).toHaveLength(0);
+  });
+});

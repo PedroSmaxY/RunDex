@@ -2,6 +2,15 @@ import type { CampaignStageId, EncounterEntry } from '../../types';
 import { STAGE_ORDER } from '../../utils/typeChart';
 import { EMERALD_PROGRESSION, EMERALD_STARTERS } from './emerald';
 import {
+  getHGSSExclusivityOwner,
+  HEARTGOLD_EXCLUSIVES_EXCLUDED,
+  JOHTO_HG_PROGRESSION,
+  JOHTO_HGSS_STARTERS,
+  JOHTO_SS_PROGRESSION,
+  SOULSILVER_EXCLUSIVES_EXCLUDED,
+} from './johtoHgss';
+import { getJohtoHgssSupplementalEncounters } from './johtoHgssEncounters';
+import {
   FIRERED_EXCLUSIVES_EXCLUDED,
   FIRERED_STARTERS,
   getFRLGExclusivityOwner,
@@ -78,6 +87,36 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'super-rod': 'post-game',
     },
   },
+  heartgold: {
+    rules: JOHTO_HG_PROGRESSION,
+    starters: JOHTO_HGSS_STARTERS,
+    starterFamily: new Set([152, 153, 154, 155, 156, 157, 158, 159, 160]),
+    excludedExclusives: HEARTGOLD_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-2',
+      headbutt: 'before-gym-3',
+      'rock-smash': 'before-gym-4',
+      'good-rod': 'before-gym-5',
+      surf: 'before-gym-5',
+      whirlpool: 'before-gym-8',
+      'super-rod': 'post-game',
+    },
+  },
+  soulsilver: {
+    rules: JOHTO_SS_PROGRESSION,
+    starters: JOHTO_HGSS_STARTERS,
+    starterFamily: new Set([152, 153, 154, 155, 156, 157, 158, 159, 160]),
+    excludedExclusives: SOULSILVER_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-2',
+      headbutt: 'before-gym-3',
+      'rock-smash': 'before-gym-4',
+      'good-rod': 'before-gym-5',
+      surf: 'before-gym-5',
+      whirlpool: 'before-gym-8',
+      'super-rod': 'post-game',
+    },
+  },
   'black-2': {
     rules: UNOVA_B2W2_PROGRESSION,
     starters: UNOVA_B2W2_STARTERS,
@@ -117,7 +156,7 @@ export function resolveLocationStage(
   // Starter gift encounters in starting towns happen at the very beginning
   if (
     method === 'gift' &&
-    /pallet-town|littleroot-town|twinleaf|lake-verity|aspertia-city/i.test(locationAreaSlug)
+    /pallet-town|littleroot-town|twinleaf|lake-verity|aspertia-city|new-bark-town/i.test(locationAreaSlug)
   ) {
     return { stageId: 'starter', stageOrder: STAGE_ORDER.starter, isPostGame: false };
   }
@@ -192,6 +231,8 @@ const SUPPLEMENTAL_ENCOUNTERS_BY_VERSION: Record<
 > = {
   firered: (id) => getKantoFrlgSupplementalEncounters(id, 'firered'),
   leafgreen: (id) => getKantoFrlgSupplementalEncounters(id, 'leafgreen'),
+  heartgold: (id) => getJohtoHgssSupplementalEncounters(id, 'heartgold'),
+  soulsilver: (id) => getJohtoHgssSupplementalEncounters(id, 'soulsilver'),
   'black-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'black-2'),
   'white-2': (id) => getUnovaB2w2SupplementalEncounters(id, 'white-2'),
 };
@@ -206,6 +247,8 @@ export function getSupplementalEncounters(
 const EXCLUSIVITY_OWNER_BY_VERSION: Record<string, (pokemonId: number) => string | null> = {
   firered: (id) => (getFRLGExclusivityOwner(id) === 'LeafGreen' ? 'LeafGreen' : null),
   leafgreen: (id) => (getFRLGExclusivityOwner(id) === 'FireRed' ? 'FireRed' : null),
+  heartgold: (id) => (getHGSSExclusivityOwner(id) === 'SoulSilver' ? 'SoulSilver' : null),
+  soulsilver: (id) => (getHGSSExclusivityOwner(id) === 'HeartGold' ? 'HeartGold' : null),
   'black-2': (id) => (getB2W2ExclusivityOwner(id) === 'White 2' ? 'White 2' : null),
   'white-2': (id) => (getB2W2ExclusivityOwner(id) === 'Black 2' ? 'Black 2' : null),
 };
