@@ -1,6 +1,12 @@
 import tailwindcss from '@tailwindcss/vite';
 import { GAME_VERSIONS } from './src/data/versions';
 
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+  ?.env;
+const vercelHost = env?.VERCEL_PROJECT_PRODUCTION_URL || env?.VERCEL_URL;
+const siteBaseUrl =
+  env?.NUXT_PUBLIC_I18N_BASE_URL || (vercelHost ? `https://${vercelHost}` : 'http://localhost:3000');
+
 const curatedGameIds = GAME_VERSIONS.filter((v) => v.curated).map((v) => v.id);
 const curatedPrerenderRoutes = [
   '/',
@@ -15,7 +21,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ['@nuxtjs/i18n'],
   i18n: {
-    baseUrl: 'https://pokeroute-planner.vercel.app',
+    baseUrl: siteBaseUrl,
     defaultLocale: 'pt-BR',
     strategy: 'prefix_except_default',
     restructureDir: 'src/i18n',
