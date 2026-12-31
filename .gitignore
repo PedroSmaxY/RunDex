@@ -21,5 +21,9 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
+# Local AI agent skills/hooks
+.agent/
+.agents/
+
 # Script local nao versionado
 iniciar-pokeroute.bat
