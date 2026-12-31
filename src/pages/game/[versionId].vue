@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Layers, MapPin, Shield, Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import CatalogPanel from '../../components/CatalogPanel.vue';
 import CoverageMatrix from '../../components/CoverageMatrix.vue';
@@ -11,6 +12,7 @@ import SuggestionsPanel from '../../components/SuggestionsPanel.vue';
 import TeamSlots from '../../components/TeamSlots.vue';
 import { DEFAULT_VERSION_ID, GAME_VERSIONS, getVersionById } from '../../data/versions';
 import { useI18n } from '../../i18n';
+import { getContrastTextForHex, getSafeVersionAccent } from '../../utils/format';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -24,6 +26,8 @@ const versionId = computed(() => {
 });
 
 const versionInfo = computed(() => getVersionById(versionId.value));
+const safeAccent = computed(() => getSafeVersionAccent(versionInfo.value.accentColor, theme.value));
+const safeAccentFg = computed(() => getContrastTextForHex(safeAccent.value));
 
 const seoTitle = computed(() =>
   t.value.seo.plannerTitle.replace('{version}', versionInfo.value.name),
@@ -37,8 +41,10 @@ const seoDescription = computed(() =>
 useSeoMeta({
   title: seoTitle,
   ogTitle: seoTitle,
+  twitterTitle: seoTitle,
   description: seoDescription,
   ogDescription: seoDescription,
+  twitterDescription: seoDescription,
 });
 
 const {
@@ -99,10 +105,19 @@ function onImportTeam(file: File) {
     void navigateTo(localePath(`/game/${targetVerId}`));
   });
 }
+
+function scrollToSection(id: string) {
+  if (!import.meta.client) return;
+  const el = document.getElementById(id);
+  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0b0f19] text-slate-900 dark:text-slate-100">
+  <div
+    class="min-h-screen flex flex-col rd-canvas"
+    :style="{ '--rd-accent': safeAccent, '--rd-accent-fg': safeAccentFg }"
+  >
     <HeaderBar
       :selected-version="selectedVersion"
       :mode="mode"
@@ -122,52 +137,57 @@ function onImportTeam(file: File) {
       @clear-team="team = []"
     />
 
-    <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6">
+    <main class="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 pb-24 sm:px-6 sm:py-5 lg:pb-6">
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-[360px_1fr]">
-        <CatalogPanel
-          :catalog="catalog"
-          :loading="loadingCatalog"
-          :generation="selectedVersion.generation"
-          :team-ids="teamIds"
-          :team-full="team.length >= 6"
-          :excluded-ids="excludedIds"
-          :mode="mode"
-          :current-stage="currentStage"
-          :current-stage-order="currentStageOrder"
-          :active-level-cap="activeLevelCap"
-          :hydration-progress="hydrationProgress"
-          :show-post-game="showPostGame"
-          :stage-filter="stageFilter"
-          :stage-by-pokemon-id="stageByPokemonId"
-          :show-suggestions="showSuggestions"
-          :is-curated="selectedVersion.curated"
-          @toggle-post-game="showPostGame = !showPostGame"
-          @change-stage-filter="stageFilter = $event"
-          @toggle-suggestions="showSuggestions = !showSuggestions"
-          @add-pokemon="handleAddPokemon"
-          @inspect-pokemon="inspectingPokemon = $event"
-        />
+        <div id="section-catalog" class="scroll-mt-4">
+          <CatalogPanel
+            :catalog="catalog"
+            :loading="loadingCatalog"
+            :generation="selectedVersion.generation"
+            :team-ids="teamIds"
+            :team-full="team.length >= 6"
+            :excluded-ids="excludedIds"
+            :mode="mode"
+            :current-stage="currentStage"
+            :current-stage-order="currentStageOrder"
+            :active-level-cap="activeLevelCap"
+            :hydration-progress="hydrationProgress"
+            :show-post-game="showPostGame"
+            :stage-filter="stageFilter"
+            :stage-by-pokemon-id="stageByPokemonId"
+            :is-curated="selectedVersion.curated"
+            @toggle-post-game="showPostGame = !showPostGame"
+            @change-stage-filter="stageFilter = $event"
+            @add-pokemon="handleAddPokemon"
+            @inspect-pokemon="inspectingPokemon = $event"
+          />
+        </div>
 
         <div class="space-y-5 min-w-0">
-          <TeamSlots
-            :team="team"
-            :generation="selectedVersion.generation"
-            :loading-auto-moves-id="loadingAutoMovesId"
-            :evolve-target-by-pokemon-id="evolveTargetByPokemonId"
-            :has-presets="versionPresets.length > 0"
-            :rating="teamRating"
-            :has-hms="hmProfile.hasHms"
-            :consider-hms="considerHms"
-            :hm-coverage="hmCoverage"
-            :hm-helpers="hmProfile.helpers"
-            @remove="handleRemovePokemon"
-            @open-moves="editingMovesSlot = $event"
-            @auto-moves="handleAutoMoves"
-            @inspect-pokemon="inspectingPokemon = $event"
-            @evolve-slot="handleEvolveSlot"
-            @open-presets="showPresetsModal = true"
-            @toggle-consider-hms="considerHms = !considerHms"
-          />
+          <div id="section-team" class="scroll-mt-4">
+            <TeamSlots
+              :team="team"
+              :version-id="selectedVersion.id"
+              :generation="selectedVersion.generation"
+              :loading-auto-moves-id="loadingAutoMovesId"
+              :evolve-target-by-pokemon-id="evolveTargetByPokemonId"
+              :has-presets="versionPresets.length > 0"
+              :rating="teamRating"
+              :has-hms="hmProfile.hasHms"
+              :consider-hms="considerHms"
+              :hm-coverage="hmCoverage"
+              :hm-helpers="hmProfile.helpers"
+              :show-suggestions="showSuggestions"
+              @remove="handleRemovePokemon"
+              @open-moves="editingMovesSlot = $event"
+              @auto-moves="handleAutoMoves"
+              @inspect-pokemon="inspectingPokemon = $event"
+              @evolve-slot="handleEvolveSlot"
+              @open-presets="showPresetsModal = true"
+              @toggle-consider-hms="considerHms = !considerHms"
+              @toggle-suggestions="showSuggestions = !showSuggestions"
+            />
+          </div>
 
           <SuggestionsPanel
             v-if="showSuggestions"
@@ -186,19 +206,69 @@ function onImportTeam(file: File) {
             @close="showSuggestions = false"
           />
 
-          <CoverageMatrix :team="team" :generation="selectedVersion.generation" />
+          <div id="section-coverage" class="scroll-mt-4">
+            <CoverageMatrix :team="team" :generation="selectedVersion.generation" />
+          </div>
 
-          <RouteGuide
-            :team="team"
-            :loading-ids="loadingEncounters"
-            @inspect-pokemon="inspectingPokemon = $event"
-          />
+          <div id="section-routes" class="scroll-mt-4">
+            <RouteGuide
+              :team="team"
+              :loading-ids="loadingEncounters"
+              @inspect-pokemon="inspectingPokemon = $event"
+            />
+          </div>
         </div>
       </div>
     </main>
 
-    <footer class="border-t border-slate-200/70 dark:border-slate-800/70 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-      {{ t.app.footerNote }}
+    <!-- Mobile Thumb-Zone Quick Nav Bar (hidden on desktop) -->
+    <nav
+      aria-label="Mobile section navigation"
+      class="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[var(--rd-border)] bg-[var(--rd-surface)]/95 backdrop-blur-md lg:hidden"
+    >
+      <div class="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-1.5">
+        <button
+          type="button"
+          @click="scrollToSection('section-catalog')"
+          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
+        >
+          <Layers class="h-4 w-4 text-[var(--rd-accent)]" />
+          <span class="truncate max-w-full">{{ t.filters.title.split(' ')[0] }}</span>
+        </button>
+        <button
+          type="button"
+          @click="scrollToSection('section-team')"
+          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
+        >
+          <Users class="h-4 w-4 text-[var(--rd-accent)]" />
+          <span class="font-mono-data">{{ team.length }}/6</span>
+        </button>
+        <button
+          type="button"
+          @click="scrollToSection('section-coverage')"
+          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
+        >
+          <Shield class="h-4 w-4 text-[var(--rd-accent)]" />
+          <span class="truncate max-w-full">{{ t.coverage.defensiveTab.split(' ')[0] }}</span>
+        </button>
+        <button
+          type="button"
+          @click="scrollToSection('section-routes')"
+          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
+        >
+          <MapPin class="h-4 w-4 text-[var(--rd-accent)]" />
+          <span class="truncate max-w-full">{{ t.routes.stageLabel }}</span>
+        </button>
+      </div>
+    </nav>
+
+    <footer class="border-t border-[var(--rd-border-soft)] bg-[var(--rd-surface)]/80 py-5">
+      <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-[var(--rd-muted)] sm:px-6">
+        <span class="font-display font-bold text-[var(--rd-ink)]">
+          Run<span class="text-[var(--rd-accent)]">Dex</span>
+        </span>
+        <span>{{ t.app.footerNote }}</span>
+      </div>
     </footer>
 
     <MovePickerModal

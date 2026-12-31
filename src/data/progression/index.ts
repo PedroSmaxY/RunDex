@@ -506,3 +506,8 @@ export function getVersionExclusivityOwner(
 export function isCuratedVersion(versionId: string): boolean {
   return Boolean(PROGRESSION_BY_VERSION[versionId]);
 }
+
+export function getStarterIdsForVersion(versionId: string): number[] {
+  const starters = PROGRESSION_BY_VERSION[versionId]?.starters;
+  return starters ? Array.from(starters) : [];
+}

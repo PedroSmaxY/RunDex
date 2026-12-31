@@ -53,26 +53,26 @@ const coveredCount = computed(
 </script>
 
 <template>
-  <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 sm:p-5 shadow-sm">
+  <section class="rd-card rounded-2xl p-4 sm:p-5">
     <!-- Header & Tabs -->
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ t.coverage.title }}</h2>
-      <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[var(--rd-border-soft)]">
+      <h2 class="font-display text-base font-extrabold text-[var(--rd-ink)]">{{ t.coverage.title }}</h2>
+      <div class="inline-flex rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] p-0.5">
         <button
           type="button"
           @click="tab = 'defensive'"
           :class="[
-            'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
+            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer',
             tab === 'defensive'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
+              ? 'bg-[var(--rd-surface)] text-[var(--rd-ink)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           <Shield class="h-3.5 w-3.5" />
           {{ t.coverage.defensiveTab }}
           <span
             v-if="alertRows.length > 0"
-            class="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] leading-none text-white"
+            class="rounded-full bg-rose-500 px-1.5 py-0.5 font-mono-data text-[10px] leading-none text-white"
           >
             {{ alertRows.length }}
           </span>
@@ -81,17 +81,17 @@ const coveredCount = computed(
           type="button"
           @click="tab = 'offensive'"
           :class="[
-            'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer',
+            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer',
             tab === 'offensive'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200',
+              ? 'bg-[var(--rd-surface)] text-[var(--rd-ink)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           <Swords class="h-3.5 w-3.5" />
           {{ t.coverage.offensiveTab }}
           <span
             v-if="team.length > 0"
-            class="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] leading-none text-emerald-700 dark:text-emerald-300"
+            class="rounded-full bg-emerald-500/20 px-1.5 py-0.5 font-mono-data text-[10px] leading-none text-emerald-700 dark:text-emerald-300"
           >
             {{ coveredCount }}/{{ activeTypes.length }}
           </span>
@@ -101,21 +101,21 @@ const coveredCount = computed(
 
     <div
       v-if="team.length === 0"
-      class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 py-10 text-center text-xs text-slate-500 dark:text-slate-400"
+      class="rounded-xl border-2 border-dashed border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/50 py-10 text-center text-xs text-[var(--rd-muted)]"
     >
       {{ t.coverage.emptyState }}
     </div>
 
     <!-- DEFENSIVE TAB -->
     <div v-else-if="tab === 'defensive'" class="space-y-3">
-      <p class="text-xs text-slate-500 dark:text-slate-400">
+      <p class="text-xs text-[var(--rd-muted)]">
         {{ t.coverage.defensiveExplainer }}
       </p>
 
       <!-- Critical Threats Summary (shows exact types & weak Pokémon sprites) -->
       <div
         v-if="alertRows.length > 0"
-        class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 space-y-2.5"
+        class="rounded-xl border-2 border-rose-500/45 bg-rose-500/10 p-3 space-y-2.5"
       >
         <div class="flex items-start gap-2 text-rose-700 dark:text-rose-300">
           <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" />
@@ -129,7 +129,7 @@ const coveredCount = computed(
           <div
             v-for="alert in alertRows"
             :key="alert.type"
-            class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/30 bg-white/80 dark:bg-slate-950/60 px-2.5 py-2"
+            class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/35 bg-[var(--rd-surface)] px-2.5 py-2"
           >
             <div class="flex items-center gap-2">
               <TypeBadge :type="alert.type" size="xs" />
@@ -196,10 +196,10 @@ const coveredCount = computed(
           type="button"
           @click="onlyWeakFilter = false"
           :class="[
-            'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer',
+            'rounded-lg border-2 px-2.5 py-1 font-mono-data text-[11px] font-bold transition cursor-pointer',
             !onlyWeakFilter
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700',
+              ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
+              : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           {{ t.coverage.filterAllTypes }} ({{ activeTypes.length }})
@@ -208,10 +208,10 @@ const coveredCount = computed(
           type="button"
           @click="onlyWeakFilter = true"
           :class="[
-            'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer',
+            'rounded-lg border-2 px-2.5 py-1 font-mono-data text-[11px] font-bold transition cursor-pointer',
             onlyWeakFilter
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700',
+              ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
+              : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           {{ t.coverage.filterOnlyWeak }}
@@ -219,9 +219,9 @@ const coveredCount = computed(
       </div>
 
       <!-- Visual Defensive Table (sorted by most dangerous first) -->
-      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+      <div class="overflow-x-auto rounded-xl border-2 border-[var(--rd-border-soft)]">
         <table class="w-full min-w-[480px] text-left text-xs">
-          <thead class="bg-slate-50 dark:bg-slate-950/70 text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <thead class="bg-[var(--rd-inset)] font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
             <tr>
               <th class="px-3 py-2">{{ t.coverage.colType }}</th>
               <th class="px-3 py-2">{{ t.coverage.colWeak }}</th>
@@ -229,16 +229,16 @@ const coveredCount = computed(
               <th class="px-3 py-2 text-right">{{ t.coverage.colStatus }}</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+          <tbody class="divide-y divide-[var(--rd-border-soft)] bg-[var(--rd-surface)]">
             <tr
               v-for="row in sortedDefensiveRows"
               :key="row.type"
               :class="
                 row.isAlert
-                  ? 'bg-rose-500/10 dark:bg-rose-950/35'
+                  ? 'bg-rose-500/10'
                   : row.isWarning
-                    ? 'bg-amber-500/5 dark:bg-amber-950/20'
-                    : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
+                    ? 'bg-amber-500/10'
+                    : 'hover:bg-[var(--rd-inset)]/60'
               "
             >
               <td class="px-3 py-2">
@@ -252,12 +252,12 @@ const coveredCount = computed(
                     v-for="m in row.weakMembers"
                     :key="m.id"
                     :title="`${m.name} (${m.mult}×)`"
-                    class="relative inline-flex items-center rounded-lg bg-rose-500/10 px-1 py-0.5 ring-1 ring-rose-500/25"
+                    class="relative inline-flex items-center rounded-lg border border-rose-500/35 bg-rose-500/10 px-1 py-0.5"
                   >
                     <img :src="m.sprite" :alt="m.name" class="h-6 w-6 object-contain" />
                     <span
                       :class="[
-                        'text-[9px] font-extrabold pr-0.5',
+                        'font-mono-data text-[10px] font-extrabold pr-0.5',
                         m.mult === 4 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-700 dark:text-amber-300',
                       ]"
                     >
@@ -265,7 +265,7 @@ const coveredCount = computed(
                     </span>
                   </div>
                 </div>
-                <span v-else class="text-[11px] text-slate-400 dark:text-slate-600">—</span>
+                <span v-else class="font-mono-data text-[11px] text-[var(--rd-muted)]/50">—</span>
               </td>
 
               <!-- Resisting / Immune Members with sprites -->
@@ -276,16 +276,16 @@ const coveredCount = computed(
                     :key="r.id"
                     :title="`${r.name} (${r.mult === 0 ? t.coverage.colImmune : `${r.mult}×`})`"
                     :class="[
-                      'relative inline-flex items-center rounded-lg px-1 py-0.5 ring-1',
+                      'relative inline-flex items-center rounded-lg border px-1 py-0.5',
                       r.mult === 0
-                        ? 'bg-sky-500/10 ring-sky-500/30'
-                        : 'bg-emerald-500/10 ring-emerald-500/25',
+                        ? 'bg-sky-500/10 border-sky-500/35'
+                        : 'bg-emerald-500/10 border-emerald-500/35',
                     ]"
                   >
                     <img :src="r.sprite" :alt="r.name" class="h-6 w-6 object-contain" />
                     <span
                       :class="[
-                        'text-[9px] font-bold pr-0.5',
+                        'font-mono-data text-[10px] font-bold pr-0.5',
                         r.mult === 0
                           ? 'text-sky-600 dark:text-sky-400'
                           : 'text-emerald-700 dark:text-emerald-400',
@@ -295,32 +295,32 @@ const coveredCount = computed(
                     </span>
                   </div>
                 </div>
-                <span v-else class="text-[11px] text-slate-400 dark:text-slate-600">—</span>
+                <span v-else class="font-mono-data text-[11px] text-[var(--rd-muted)]/50">—</span>
               </td>
 
               <!-- Status pill -->
               <td class="px-3 py-2 text-right">
                 <span
                   v-if="row.isAlert"
-                  class="inline-flex items-center rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white"
+                  class="inline-flex items-center rounded-md bg-rose-600 px-2 py-0.5 font-mono-data text-[11px] font-bold text-white"
                 >
                   {{ t.coverage.weakBadge }}
                 </span>
                 <span
                   v-else-if="row.isWarning"
-                  class="inline-flex items-center rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+                  class="inline-flex items-center rounded-md bg-amber-500/20 px-2 py-0.5 font-mono-data text-[11px] font-bold text-amber-800 dark:text-amber-300"
                 >
                   {{ t.coverage.warningBadge }}
                 </span>
                 <span
                   v-else-if="row.totalWeak === 0 && row.totalResistOrImmune >= 2"
-                  class="inline-flex items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400"
+                  class="inline-flex items-center rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono-data text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
                 >
                   {{ t.coverage.strongBadge }}
                 </span>
                 <span
                   v-else
-                  class="inline-flex rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400"
+                  class="inline-flex rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2 py-0.5 font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]"
                 >
                   {{ t.coverage.safeBadge }}
                 </span>
@@ -333,14 +333,27 @@ const coveredCount = computed(
 
     <!-- OFFENSIVE TAB -->
     <div v-else class="space-y-3">
-      <p class="text-xs text-slate-500 dark:text-slate-400">
-        {{ t.coverage.offensiveExplainer }}
-      </p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-[var(--rd-muted)]">
+          {{ t.coverage.offensiveExplainer }}
+        </p>
+        <div class="flex items-center gap-2">
+          <div class="h-2 w-24 overflow-hidden rounded-full bg-[var(--rd-inset)] border border-[var(--rd-border-soft)]">
+            <div
+              class="h-full rounded-full bg-emerald-500 transition-all"
+              :style="{ width: `${Math.round((coveredCount / Math.max(1, activeTypes.length)) * 100)}%` }"
+            />
+          </div>
+          <span class="font-mono-data text-xs font-bold text-[var(--rd-ink)]">
+            {{ coveredCount }}/{{ activeTypes.length }}
+          </span>
+        </div>
+      </div>
 
       <!-- Missing Coverage Spotlight -->
       <div
         v-if="uncoveredOffensiveRows.length > 0"
-        class="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 space-y-2"
+        class="rounded-xl border-2 border-amber-500/40 bg-amber-500/10 p-3 space-y-2"
       >
         <p class="text-xs font-bold text-amber-800 dark:text-amber-200">
           {{ t.coverage.missingCoverageTitle.replace('{count}', String(uncoveredOffensiveRows.length)) }}
@@ -351,22 +364,22 @@ const coveredCount = computed(
       </div>
       <div
         v-else
-        class="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+        class="flex items-center gap-2 rounded-xl border-2 border-emerald-500/40 bg-emerald-500/10 p-3 text-xs font-bold text-emerald-700 dark:text-emerald-300"
       >
         <CheckCircle2 class="h-4 w-4 shrink-0" />
         {{ t.coverage.fullCoverageBanner }}
       </div>
 
       <!-- Offensive Grid with Member Sprites -->
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         <div
           v-for="row in offensiveRows"
           :key="row.type"
           :class="[
-            'flex flex-col justify-between rounded-xl border p-2.5',
+            'flex flex-col justify-between rounded-xl border-2 p-2.5',
             row.coveredByStab || row.coveredByMoves
-              ? 'border-emerald-500/35 bg-emerald-500/5 dark:bg-emerald-950/20'
-              : 'border-amber-500/30 bg-amber-500/5 dark:bg-amber-950/15',
+              ? 'border-emerald-500/35 bg-[var(--rd-inset)]/70'
+              : 'border-amber-500/35 bg-amber-500/10',
           ]"
         >
           <div class="flex items-center justify-between gap-1">
@@ -390,10 +403,10 @@ const coveredCount = computed(
                     : `${hit.pokemonName} (${t.coverage.coveredStab})`
                 "
                 :class="[
-                  'relative inline-flex items-center justify-center rounded-md p-0.5 ring-1 transition',
+                  'relative inline-flex items-center justify-center rounded-md border p-0.5 transition',
                   hit.isStab
-                    ? 'bg-emerald-500/15 ring-emerald-400/80 dark:bg-emerald-500/15 dark:ring-emerald-400/75'
-                    : 'bg-white/60 ring-slate-300/60 dark:bg-slate-900/70 dark:ring-slate-700/80 opacity-85',
+                    ? 'bg-emerald-500/15 border-emerald-500/60'
+                    : 'bg-[var(--rd-surface)] border-[var(--rd-border-soft)] opacity-90',
                 ]"
               >
                 <img
@@ -403,13 +416,13 @@ const coveredCount = computed(
                 />
                 <span
                   v-if="hit.isStab"
-                  class="pointer-events-none absolute -bottom-1 -right-1 rounded bg-emerald-500 px-0.5 text-[7px] font-black leading-tight tracking-tighter text-slate-950 shadow-sm"
+                  class="pointer-events-none absolute -bottom-1 -right-1 rounded bg-emerald-500 px-0.5 font-mono-data text-[8px] font-black leading-tight tracking-tighter text-slate-950"
                 >
                   STAB
                 </span>
               </div>
             </div>
-            <p v-else class="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+            <p v-else class="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
               {{ t.coverage.uncovered }}
             </p>
           </div>

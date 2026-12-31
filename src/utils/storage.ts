@@ -16,6 +16,7 @@ export function normalizeSavedVersions(state: SavedStateV1 | null): Record<strin
             pokemonId: item.pokemonId,
             moveSlugs: Array.isArray(item.moveSlugs) ? item.moveSlugs : [],
           })),
+        mode: data.mode ?? (verId === state.versionId ? state.mode : undefined),
         currentStage: data.currentStage,
       };
     }
@@ -24,6 +25,7 @@ export function normalizeSavedVersions(state: SavedStateV1 | null): Record<strin
   if (!map[state.versionId] && Array.isArray(state.team) && state.team.length > 0) {
     map[state.versionId] = {
       team: state.team.slice(0, 6).filter((item) => item && typeof item.pokemonId === 'number'),
+      mode: state.mode,
       currentStage: state.currentStage,
     };
   }

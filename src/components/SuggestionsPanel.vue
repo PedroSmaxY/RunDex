@@ -120,15 +120,15 @@ const hasMoreSuggestions = computed(() => {
 </script>
 
 <template>
-  <section class="rounded-2xl border border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/25 p-4 sm:p-5 shadow-sm">
-    <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+  <section class="rd-card rounded-2xl p-4 sm:p-5">
+    <div class="mb-3 flex flex-wrap items-start justify-between gap-3 pb-2.5 border-b border-[var(--rd-border-soft)]">
       <div class="flex items-start gap-2">
-        <Sparkles class="mt-0.5 h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+        <Sparkles class="mt-0.5 h-4 w-4 text-[var(--rd-accent)] shrink-0" />
         <div>
-          <h2 class="text-sm font-bold text-indigo-950 dark:text-indigo-100">
+          <h2 class="font-display text-sm font-extrabold text-[var(--rd-ink)]">
             {{ t.filters.suggestionsTitle }}
           </h2>
-          <p class="text-xs text-indigo-700/80 dark:text-indigo-300/80">
+          <p class="text-xs text-[var(--rd-muted)]">
             {{ t.filters.suggestionsSubtitle }}
           </p>
         </div>
@@ -138,23 +138,23 @@ const hasMoreSuggestions = computed(() => {
           v-if="hasMoreSuggestions"
           type="button"
           @click="expanded = !expanded"
-          class="rounded-lg bg-indigo-500/15 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 transition hover:bg-indigo-500/25 cursor-pointer"
+          class="rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1 text-[11px] font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
         >
           {{ expanded ? t.filters.showLess : t.filters.loadMore }}
         </button>
-        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-indigo-800 dark:text-indigo-200 cursor-pointer select-none">
+        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--rd-ink)] cursor-pointer select-none">
           <input
             type="checkbox"
             :checked="noTradeEvos"
             @change="emit('toggleNoTradeEvos')"
-            class="h-3.5 w-3.5 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+            class="h-3.5 w-3.5 rounded border-[var(--rd-border-soft)] accent-[var(--rd-accent)]"
           />
           <span>{{ t.filters.noTradeEvosToggle }}</span>
         </label>
         <button
           type="button"
           @click="emit('close')"
-          class="rounded-lg p-1 text-slate-400 hover:bg-indigo-500/15 hover:text-slate-700 dark:hover:text-white cursor-pointer"
+          class="rounded-lg p-1 text-[var(--rd-muted)] hover:bg-[var(--rd-inset)] hover:text-[var(--rd-ink)] cursor-pointer"
           :aria-label="t.pokedexModal.close"
         >
           <X class="h-4 w-4" />

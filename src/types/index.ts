@@ -259,6 +259,7 @@ export interface SavedTeamMember {
 
 export interface SavedVersionData {
   team: SavedTeamMember[];
+  mode?: PlannerMode;
   currentStage?: CampaignStageId;
 }
 

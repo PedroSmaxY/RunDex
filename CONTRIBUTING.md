@@ -1,12 +1,23 @@
 # Contributing
 
-Thank you for helping improve **PokéRoute Planner**!
+Thank you for helping improve **RunDex**!
 
 ## Getting Started
 ```bash
 npm install
 npm run dev
 ```
+
+## Verification Scripts
+Before opening a pull request, make sure all checks pass:
+
+```bash
+npm test                              # Unit & data integrity tests (Vitest)
+npm run build                         # Typecheck + production build & prerender
+node scripts/verify-pokeapi-data.mjs  # Verify preset & HM moves against PokéAPI
+```
+
+> **Windows PowerShell note:** if execution policies block `npm`, run `npm.cmd` instead.
 
 ## Adding Curated Progression for a New Game Version
 1. Create region modules in `src/data/progression/` (route progression, supplemental encounters, map coordinates) and presets in `src/data/presets/` (e.g., `kantoRby.ts`, `johtoGsc.ts`, `unovaBw.ts`).

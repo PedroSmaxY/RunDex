@@ -16,8 +16,14 @@ import type {
   TeamSlot,
 } from '../types';
 import { getRecommendedAbilities } from '../utils/abilities';
-import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
+import {
+  formatSlugTitle,
+  getAnimatedVersionSpriteUrl,
+  getGenerationSpriteScaleClass,
+  getVersionSpriteUrl,
+} from '../utils/format';
 import { getRecommendedNatures } from '../utils/natures';
+import { TYPE_COLORS } from '../utils/typeChart';
 import HoennMap from './maps/HoennMap.vue';
 import JohtoMap from './maps/JohtoMap.vue';
 import KantoMap from './maps/KantoMap.vue';
@@ -161,40 +167,63 @@ function formatEvoMethod(member: EvolutionProfile['members'][number], isBase: bo
   return '—';
 }
 
+function onHeaderSpriteError(event: Event) {
+  const img = event.target as HTMLImageElement | null;
+  if (!img || img.dataset.fallbackApplied) return;
+  img.dataset.fallbackApplied = '1';
+  img.src = props.pokemon.sprite;
+}
+
 function formatCondition(cond: string): string {
   return t.value.conditions[cond] ?? formatSlugTitle(cond);
 }
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-4 backdrop-blur-sm">
-    <div class="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl">
-      <!-- Header -->
-      <div class="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-4 backdrop-blur-sm"
+    @click.self="emit('close')"
+  >
+    <div class="rd-card flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl">
+      <!-- Type-Colored Almanac Header Band (matches 6-slot Team cards) -->
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--rd-border)] px-4 py-3 sm:px-5 sm:py-3.5"
+        :style="{
+          backgroundColor: TYPE_COLORS[pokemon.types[0]].bg,
+          color: TYPE_COLORS[pokemon.types[0]].text,
+        }"
+      >
         <div class="flex items-center gap-3 min-w-0">
-          <img :src="pokemon.sprite" :alt="pokemon.displayName" class="h-14 w-14 object-contain drop-shadow-md shrink-0" />
+          <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--rd-border)] bg-[var(--rd-surface)] p-1.5 shadow-xs">
+            <img
+              :src="getAnimatedVersionSpriteUrl(pokemon.id, version.id)"
+              :alt="pokemon.displayName"
+              class="max-h-full max-w-full object-contain"
+              @error="onHeaderSpriteError"
+            />
+          </div>
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-bold text-slate-400">
+              <span class="font-mono-data text-xs font-bold opacity-85">
                 #{{ String(pokemon.id).padStart(3, '0') }}
               </span>
-              <h3 class="truncate text-lg font-extrabold text-slate-900 dark:text-white">
+              <h3 class="truncate font-display text-lg font-extrabold">
                 {{ pokemon.displayName }}
               </h3>
-              <span class="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+              <span class="rounded-md bg-black/20 px-2 py-0.5 text-[11px] font-bold">
                 {{ t.stages[earliestStage] }}
               </span>
               <span
                 v-if="obtainedFromName"
-                class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+                class="rounded-md bg-black/20 px-2 py-0.5 text-[11px] font-bold"
               >
                 {{ t.routes.obtainViaLabel.replace('{name}', obtainedFromName) }}
               </span>
             </div>
-            <div class="mt-1 flex flex-wrap items-center gap-1.5">
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
               <TypeBadge v-for="type in pokemon.types" :key="type" :type="type" size="xs" />
-              <span class="ml-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                {{ t.team.bstLabel }}: {{ pokemon.baseStatTotal }}
+              <span class="ml-1 font-mono-data text-[11px] font-bold opacity-90">
+                {{ t.team.bstLabel }} {{ pokemon.baseStatTotal }}
               </span>
             </div>
           </div>
@@ -205,7 +234,7 @@ function formatCondition(cond: string): string {
             type="button"
             :disabled="inTeam || teamFull"
             @click="emit('addToTeam', pokemon)"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-45 cursor-pointer"
+            class="rd-btn-tactile inline-flex items-center gap-1.5 rounded-lg bg-[var(--rd-surface)] px-3 py-2 text-xs font-bold text-[var(--rd-ink)] transition hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Plus v-if="!inTeam" class="h-3.5 w-3.5" />
             {{ inTeam ? t.filters.inTeam : teamFull ? t.filters.teamFull : t.filters.addToTeam }}
@@ -213,7 +242,7 @@ function formatCondition(cond: string): string {
           <button
             type="button"
             @click="emit('close')"
-            class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 cursor-pointer"
+            class="rounded-lg bg-black/15 p-1.5 transition hover:bg-black/25 cursor-pointer"
             :aria-label="t.pokedexModal.close"
           >
             <X class="h-5 w-5" />
@@ -253,7 +282,7 @@ function formatCondition(cond: string): string {
         <!-- Map + Stats Grid -->
         <div class="grid grid-cols-1 gap-4 md:grid-cols-[1.35fr_1fr]">
           <div>
-            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p class="mb-2 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
               {{ t.pokedexModal.mapTitle }} ({{ version.name }})
             </p>
             <KantoMap
@@ -303,14 +332,14 @@ function formatCondition(cond: string): string {
           </div>
 
           <div>
-            <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p class="mb-2 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
               {{ t.pokedexModal.statsTitle }}
             </p>
-            <div class="space-y-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-3">
+            <div class="space-y-2 rounded-xl rd-inset p-3">
               <div v-for="stat in statRows" :key="stat.label" class="flex items-center gap-2 text-xs">
-                <span class="w-8 font-bold text-slate-500 dark:text-slate-400">{{ stat.label }}</span>
-                <span class="w-7 text-right font-bold text-slate-800 dark:text-slate-200">{{ stat.value }}</span>
-                <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                <span class="w-8 font-mono-data font-bold text-[var(--rd-muted)]">{{ stat.label }}</span>
+                <span class="w-7 text-right font-mono-data font-bold text-[var(--rd-ink)]">{{ stat.value }}</span>
+                <div class="h-2 flex-1 overflow-hidden rounded-full bg-[var(--rd-surface)]">
                   <div
                     :class="`h-full rounded-full ${stat.color}`"
                     :style="{ width: `${Math.min(100, Math.round((stat.value / 160) * 100))}%` }"
@@ -321,17 +350,17 @@ function formatCondition(cond: string): string {
 
             <!-- Recommended Natures (Gen 3+ only) -->
             <div v-if="recommendedNatures.length > 0" class="mt-3">
-              <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p class="mb-1.5 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
                 {{ t.pokedexModal.recommendedNatures }}
               </p>
               <div class="flex flex-wrap gap-1.5">
                 <span
                   v-for="nat in recommendedNatures"
                   :key="nat.name"
-                  class="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300"
+                  class="inline-flex items-center gap-1 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2 py-1 text-[11px] font-bold text-[var(--rd-ink)]"
                 >
                   <span>{{ nat.name }}</span>
-                  <span class="text-[10px] font-semibold opacity-80">
+                  <span class="font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]">
                     (+{{ nat.plus }} / -{{ nat.minus }})
                   </span>
                 </span>
@@ -340,7 +369,7 @@ function formatCondition(cond: string): string {
 
             <!-- Abilities (Gen 3+ only; Hidden Abilities Gen 5+ only) -->
             <div v-if="recommendedAbilities.length > 0" class="mt-3">
-              <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              <p class="mb-1.5 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
                 {{ t.pokedexModal.abilitiesTitle }}
               </p>
               <div class="flex flex-wrap gap-1.5">
@@ -355,22 +384,22 @@ function formatCondition(cond: string): string {
                   :class="[
                     'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold',
                     ab.recommended
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
                       : ab.isHidden
-                        ? 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300'
-                        : 'border-slate-300/70 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300',
+                        ? 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                        : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-ink)]',
                   ]"
                 >
                   <span>{{ ab.name }}</span>
                   <span
                     v-if="ab.recommended"
-                    class="rounded bg-emerald-500/20 px-1 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300"
+                    class="rounded bg-emerald-500/20 px-1 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-800 dark:text-emerald-300"
                   >
                     {{ t.pokedexModal.abilityRecommended }}
                   </span>
                   <span
                     v-else-if="ab.isHidden"
-                    class="rounded bg-purple-500/20 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300"
+                    class="rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300"
                   >
                     {{ t.pokedexModal.abilityHidden }}
                   </span>
@@ -382,36 +411,41 @@ function formatCondition(cond: string): string {
 
         <!-- Evolutionary Line -->
         <div v-if="visibleEvolutionMembers.length > 0">
-          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p class="mb-2 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
             {{ t.pokedexModal.evolutionTitle }}
           </p>
-          <div class="flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-3.5">
+          <div class="flex flex-wrap items-center justify-center gap-2.5 rounded-xl rd-inset p-3.5">
             <template v-for="(member, idx) in visibleEvolutionMembers" :key="member.id">
               <ChevronRight
                 v-if="idx > 0 && visibleEvolutionMembers[idx - 1]?.nextIds.includes(member.id)"
-                class="h-4 w-4 text-slate-400 shrink-0"
+                class="h-4 w-4 text-[var(--rd-muted)] shrink-0"
               />
               <button
                 type="button"
                 @click="member.id !== pokemon.id && emit('selectPokemon', member.id)"
                 :class="[
-                  'flex min-w-[130px] items-center gap-2 rounded-xl border px-3 py-1.5 text-left transition',
+                  'flex min-w-[130px] items-center gap-2 rounded-xl border-2 px-3 py-1.5 text-left transition',
                   member.id === pokemon.id
-                    ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/30 cursor-default'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400 cursor-pointer',
+                    ? 'border-[var(--rd-border)] bg-[var(--rd-surface)] shadow-xs cursor-default'
+                    : 'border-[var(--rd-border-soft)] bg-[var(--rd-surface)]/80 hover:border-[var(--rd-border)] cursor-pointer',
                 ]"
               >
-                <img
-                  :src="getOfficialSpriteUrl(member.id)"
-                  :alt="member.name"
-                  class="h-9 w-9 object-contain shrink-0"
-                  loading="lazy"
-                />
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden">
+                  <img
+                    :src="getVersionSpriteUrl(member.id, version.id)"
+                    :alt="member.name"
+                    :class="[
+                      'h-full w-full object-contain',
+                      getGenerationSpriteScaleClass(version.generation),
+                    ]"
+                    loading="lazy"
+                  />
+                </span>
                 <div class="min-w-0">
-                  <p class="truncate text-xs font-bold text-slate-900 dark:text-white">
+                  <p class="truncate text-xs font-bold text-[var(--rd-ink)]">
                     {{ member.name }}
                   </p>
-                  <p class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+                  <p class="font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]">
                     {{ formatEvoMethod(member, idx === 0) }}
                   </p>
                 </div>
@@ -422,20 +456,20 @@ function formatCondition(cond: string): string {
 
         <!-- Encounters List -->
         <div>
-          <p class="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <p class="mb-2 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
             {{ t.pokedexModal.encountersTitle }}
           </p>
 
-          <div v-if="loading" class="flex items-center gap-2 py-6 text-xs text-slate-500 dark:text-slate-400">
+          <div v-if="loading" class="flex items-center gap-2 py-6 text-xs text-[var(--rd-muted)]">
             <Loader2 class="h-4 w-4 animate-spin" />
             {{ t.routes.loadingEncounter }}
           </div>
 
           <div
             v-else-if="encounters.length === 0"
-            class="rounded-xl bg-slate-100/80 dark:bg-slate-950/50 p-4 text-xs text-slate-500 dark:text-slate-400"
+            class="rounded-xl rd-inset p-4 text-xs text-[var(--rd-muted)]"
           >
-            <p class="font-semibold text-slate-700 dark:text-slate-300">{{ t.routes.noEncounterData }}</p>
+            <p class="font-semibold text-[var(--rd-ink)]">{{ t.routes.noEncounterData }}</p>
             <p class="mt-0.5">{{ t.routes.noEncounterHint }}</p>
           </div>
 
@@ -446,31 +480,31 @@ function formatCondition(cond: string): string {
               type="button"
               @click="selectEncounterCard(enc)"
               :class="[
-                'rounded-xl border p-3 text-left transition cursor-pointer',
+                'rounded-xl border-2 p-3 text-left transition cursor-pointer',
                 activeCardKey === encounterKey(enc)
-                  ? 'border-rose-500/70 bg-rose-500/5 ring-1 ring-rose-500/30'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 hover:border-slate-300 dark:hover:border-slate-700',
+                  ? 'border-[var(--rd-border)] bg-[var(--rd-surface)] shadow-xs'
+                  : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/70 hover:border-[var(--rd-border)]',
               ]"
             >
               <div class="flex items-start justify-between gap-2">
-                <span class="inline-flex items-center gap-1 text-xs font-bold text-slate-900 dark:text-white">
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-[var(--rd-ink)]">
                   <MapPin class="h-3.5 w-3.5 text-rose-500 shrink-0" />
                   {{ enc.locationName }}
                 </span>
                 <div class="flex items-center gap-1 shrink-0">
                   <span
                     v-if="enc.obtainedPokemonName"
-                    class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+                    class="rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300"
                   >
                     {{ enc.obtainedPokemonName }}
                   </span>
-                  <span class="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                  <span class="rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-2 py-0.5 text-[11px] font-bold text-[var(--rd-ink)]">
                     {{ t.stages[enc.stageId] }}
                   </span>
                 </div>
               </div>
 
-              <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+              <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-data text-[11px] text-[var(--rd-muted)]">
                 <span>{{ t.methods[enc.method] ?? formatSlugTitle(enc.method) }}</span>
                 <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ enc.chance }}%</span>
                 <span>
@@ -480,7 +514,7 @@ function formatCondition(cond: string): string {
 
               <p
                 v-if="enc.note"
-                class="mt-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300"
+                class="mt-1.5 text-[11px] font-medium text-[var(--rd-ink)]"
               >
                 {{ enc.note }}
               </p>
@@ -492,14 +526,14 @@ function formatCondition(cond: string): string {
               >
                 <span
                   v-if="enc.conditions.length === 0 && version.hasTimeOrWeatherEncounters"
-                  class="inline-flex items-center gap-1 rounded-md bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300"
+                  class="inline-flex items-center gap-1 rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-1.5 py-0.5 text-[11px] text-[var(--rd-muted)]"
                 >
                   <Clock class="h-2.5 w-2.5" />
                   {{ t.pokedexModal.timeAny }}
                 </span>
                 <span
                   v-if="enc.conditions.length === 0 && version.hasTimeOrWeatherEncounters"
-                  class="inline-flex items-center gap-1 rounded-md bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300"
+                  class="inline-flex items-center gap-1 rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-1.5 py-0.5 text-[11px] text-[var(--rd-muted)]"
                 >
                   <CloudSun class="h-2.5 w-2.5" />
                   {{ t.pokedexModal.weatherStandard }}
@@ -507,7 +541,7 @@ function formatCondition(cond: string): string {
                 <span
                   v-for="cond in enc.conditions"
                   :key="cond"
-                  class="inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300"
+                  class="inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300"
                 >
                   {{ formatCondition(cond) }}
                 </span>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Compass, Filter, Loader2, RotateCcw, Search, Sparkles, X } from 'lucide-vue-next';
+import { Check, ChevronDown, Compass, Filter, Loader2, RotateCcw, Search, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from '../i18n';
 import type {
@@ -9,6 +9,7 @@ import type {
   PokemonTypeName,
 } from '../types';
 import { CAMPAIGN_STAGES, getActiveTypesForGeneration, TYPE_COLORS } from '../utils/typeChart';
+import { getGenerationSpriteScaleClass } from '../utils/format';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
@@ -26,14 +27,12 @@ const props = defineProps<{
   showPostGame: boolean;
   stageFilter: CampaignStageId | 'all';
   stageByPokemonId: Record<number, { stageId: CampaignStageId; stageOrder: number; isPostGameOnly: boolean }>;
-  showSuggestions: boolean;
   isCurated: boolean;
 }>();
 
 const emit = defineEmits<{
   togglePostGame: [];
   changeStageFilter: [stage: CampaignStageId | 'all'];
-  toggleSuggestions: [];
   addPokemon: [pokemon: PokemonSummary];
   inspectPokemon: [pokemon: PokemonSummary];
 }>();
@@ -163,16 +162,16 @@ function onQueryInput(e: Event) {
 </script>
 
 <template>
-  <aside class="flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-sm lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-96px)]">
+  <aside class="rd-card flex flex-col rounded-2xl max-h-[400px] lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-96px)]">
     <!-- Header & Controls -->
-    <div class="space-y-3 border-b border-slate-200 dark:border-slate-800 p-4">
+    <div class="space-y-3 border-b border-[var(--rd-border-soft)] p-4">
       <div class="flex items-center justify-between gap-2">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ t.filters.title }}</h2>
+        <h2 class="font-display text-base font-extrabold text-[var(--rd-ink)]">{{ t.filters.title }}</h2>
         <button
           v-if="hasActiveFilters"
           type="button"
           @click="clearFilters"
-          class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+          class="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--rd-accent)] hover:underline cursor-pointer"
         >
           <RotateCcw class="h-3 w-3" />
           {{ t.filters.clearFilters }}
@@ -182,22 +181,24 @@ function onQueryInput(e: Event) {
       <!-- Compact Journey Mode Strip -->
       <div
         v-if="mode === 'journey'"
-        class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300"
+        class="rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-3 py-1.5 text-[11px] font-semibold text-[var(--rd-ink)]"
       >
         <div class="flex items-center justify-between gap-2">
           <span class="flex items-center gap-1.5 min-w-0">
-            <Compass class="h-3.5 w-3.5 shrink-0 text-indigo-500 dark:text-indigo-400" />
+            <Compass class="h-3.5 w-3.5 shrink-0 text-[var(--rd-accent)]" />
             <span class="truncate">
               {{ t.filters.journeyCompactTag.replace('{stage}', t.stages[currentStage]) }}
             </span>
           </span>
-          <span class="rounded-md bg-indigo-600/90 px-1.5 py-0.5 text-[10px] font-bold text-white shrink-0 tabular-nums">
+          <span
+            class="rounded bg-[var(--rd-accent)] px-1.5 py-0.5 font-mono-data text-[11px] font-bold text-[var(--rd-accent-fg)] shrink-0"
+          >
             {{ t.team.levelLabel }} {{ activeLevelCap }}
           </span>
         </div>
         <p
           v-if="hydrationProgress && hydrationProgress.done < hydrationProgress.total"
-          class="mt-1 text-[10px] opacity-80"
+          class="mt-1 text-[10px] text-[var(--rd-muted)]"
         >
           {{
             t.filters.hydratingRoutes
@@ -209,19 +210,19 @@ function onQueryInput(e: Event) {
 
       <!-- Search -->
       <div class="relative">
-        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--rd-muted)]" />
         <input
           :value="query"
           @input="onQueryInput"
           type="text"
           :placeholder="t.filters.searchPlaceholder"
-          class="w-full rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 py-2 pl-9 pr-8 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+          class="w-full rounded-xl border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] py-2 pl-9 pr-8 text-base sm:text-sm text-[var(--rd-ink)] placeholder:text-[var(--rd-muted)] focus:border-[var(--rd-border)] focus:outline-none"
         />
         <button
           v-if="query"
           type="button"
           @click="query = ''"
-          class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-[var(--rd-muted)] hover:bg-[var(--rd-surface)] hover:text-[var(--rd-ink)] cursor-pointer"
         >
           <X class="h-3.5 w-3.5" />
         </button>
@@ -376,20 +377,22 @@ function onQueryInput(e: Event) {
         </div>
       </div>
 
-      <!-- Post-game / exclusives styled switch -->
+      <!-- Post-game / exclusives styled switch (only relevant in Free Mode or Post-Game) -->
       <button
+        v-if="mode === 'free' || currentStage === 'post-game'"
         type="button"
         role="switch"
         :aria-checked="showPostGame"
         @click="emit('togglePostGame')"
-        class="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 transition hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer select-none"
+        class="flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-3 py-2 text-xs font-semibold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer select-none"
       >
         <span class="truncate">{{ t.filters.showPostGame }}</span>
         <span
           :class="[
             'relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors',
-            showPostGame ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700',
+            showPostGame ? '' : 'bg-slate-300 dark:bg-slate-700',
           ]"
+          :style="showPostGame ? { backgroundColor: 'var(--rd-accent)' } : undefined"
         >
           <span
             :class="[
@@ -400,36 +403,20 @@ function onQueryInput(e: Event) {
         </span>
       </button>
 
-      <!-- Smart Suggestion Button -->
-      <button
-        type="button"
-        :disabled="teamFull"
-        @click="emit('toggleSuggestions')"
-        :class="[
-          'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold shadow-sm transition cursor-pointer disabled:opacity-40',
-          showSuggestions
-            ? 'bg-indigo-600 text-white hover:bg-indigo-500'
-            : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/30 hover:bg-indigo-500/25',
-        ]"
-      >
-        <Sparkles class="h-3.5 w-3.5" />
-        {{ t.filters.suggestMember }}
-      </button>
-
       <!-- Results count -->
-      <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <p class="font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]">
         {{ t.filters.resultsCount.replace('{count}', String(filtered.length)) }}
       </p>
     </div>
 
     <!-- Catalog List -->
     <div class="flex-1 overflow-y-auto p-3">
-      <div v-if="loading && catalog.length === 0" class="flex flex-col items-center justify-center py-12 text-slate-500 dark:text-slate-400">
+      <div v-if="loading && catalog.length === 0" class="flex flex-col items-center justify-center py-12 text-[var(--rd-muted)]">
         <Loader2 class="h-6 w-6 animate-spin mb-2" />
         <p class="text-xs font-medium">{{ t.filters.loadingCatalog }}</p>
       </div>
 
-      <p v-else-if="filtered.length === 0" class="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
+      <p v-else-if="filtered.length === 0" class="py-10 text-center text-xs text-[var(--rd-muted)]">
         {{ t.filters.emptyCatalog }}
       </p>
 
@@ -442,22 +429,24 @@ function onQueryInput(e: Event) {
             :class="[
               'flex items-center gap-3 rounded-xl border p-2 text-left transition cursor-pointer',
               teamIds.has(mon.id)
-                ? 'border-emerald-500/40 bg-emerald-500/10'
-                : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 hover:border-indigo-400 dark:hover:border-indigo-500/60 hover:bg-white dark:hover:bg-slate-900',
+                ? 'border-emerald-500/50 bg-emerald-500/10'
+                : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/70 hover:border-[var(--rd-border)] hover:bg-[var(--rd-surface)]',
             ]"
           >
-            <img
-              :src="mon.sprite"
-              :alt="mon.displayName"
-              loading="lazy"
-              class="h-12 w-12 shrink-0 object-contain drop-shadow-sm"
-            />
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center">
+              <img
+                :src="mon.sprite"
+                :alt="mon.displayName"
+                loading="lazy"
+                class="max-h-full max-w-full object-contain"
+              />
+            </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="truncate text-sm font-bold text-slate-900 dark:text-white">
+                <span class="truncate text-sm font-bold text-[var(--rd-ink)]">
                   {{ mon.displayName }}
                 </span>
-                <span class="text-[10px] font-semibold text-slate-400 shrink-0">
+                <span class="font-mono-data text-[10px] font-semibold text-[var(--rd-muted)] shrink-0">
                   #{{ String(mon.id).padStart(3, '0') }}
                 </span>
               </div>
@@ -476,12 +465,12 @@ function onQueryInput(e: Event) {
               :disabled="teamIds.has(mon.id) || teamFull"
               @click.stop="emit('addPokemon', mon)"
               :class="[
-                'shrink-0 rounded-lg px-2.5 py-1.5 text-[10px] font-bold transition cursor-pointer disabled:cursor-default',
+                'shrink-0 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 rounded-lg border px-2.5 py-1.5 font-mono-data text-xs sm:text-[11px] font-bold transition cursor-pointer disabled:cursor-default',
                 teamIds.has(mon.id)
-                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                  ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                   : teamFull
-                    ? 'bg-slate-200 dark:bg-slate-800 text-slate-500'
-                    : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white',
+                    ? 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)]'
+                    : 'border-[var(--rd-border)] bg-[var(--rd-surface)] text-[var(--rd-ink)] hover:bg-[var(--rd-ink)] hover:text-[var(--rd-surface)]',
               ]"
             >
               {{ teamIds.has(mon.id) ? t.filters.inTeam : teamFull ? t.filters.teamFull : '+' }}
@@ -493,7 +482,7 @@ function onQueryInput(e: Event) {
           v-if="filtered.length > visibleCount"
           type="button"
           @click="visibleCount += 48"
-          class="mt-3 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          class="mt-3 w-full rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] py-2 text-xs font-bold text-[var(--rd-ink)] hover:border-[var(--rd-border)] cursor-pointer"
         >
           {{ t.filters.loadMore }} ({{ filtered.length - visibleCount }})
         </button>

@@ -31,8 +31,19 @@ export interface TranslationDictionary {
     pillRoutes: string;
     savedTeamsTitle: string;
     savedTeamsContinue: string;
+    savedMilestoneLabel: string;
+    savedShareCopied: string;
+    savedDeleteBtn: string;
+    savedDeleteConfirm: string;
+    quickStartTitle: string;
+    quickStartSubtitle: string;
+    quickStartPickStarter: string;
     chooseGameTitle: string;
     chooseGameSubtitle: string;
+    generationLabel: string;
+    regionAll: string;
+    searchGamePlaceholder: string;
+    noGamesFound: string;
     presetsCount: string;
     openPlanner: string;
   };
@@ -102,6 +113,7 @@ export interface TranslationDictionary {
     loadingMoves: string;
     noMovesFound: string;
     bstLabel: string;
+    abilityLabel: string;
     levelLabel: string;
     tmLabel: string;
     includeTmsLabel: string;
