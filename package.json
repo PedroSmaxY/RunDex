@@ -1,9 +1,9 @@
 {
-  "name": "pokeroute-planner",
+  "name": "rundex",
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Campaign-focused Pokémon team planner with 18-type coverage and version-specific encounter routes.",
+  "description": "Campaign team planner for Pokémon games (Gen 1–5) — real encounter routes, Gym Level Caps, type coverage, HMs, interactive SVG maps, and curated preset teams.",
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt typecheck && nuxt build",

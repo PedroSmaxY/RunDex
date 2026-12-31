@@ -1,6 +1,6 @@
-# ROADMAP — PokéRoute Planner
+# ROADMAP — RunDex
 
-Evolution plan for **PokéRoute Planner**, designed for community collaboration.
+Evolution plan for **RunDex**, designed for community collaboration.
 
 ## Phase 1 — Functional MVP (v0.2.0)
 - [x] Vite + Vue 3 + TypeScript + Tailwind CSS v4 architecture (mobile-first, Dark/Light Mode)
