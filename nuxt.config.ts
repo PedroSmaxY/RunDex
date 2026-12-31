@@ -19,7 +19,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   srcDir: 'src/',
   devtools: { enabled: true },
-  modules: ['@nuxtjs/i18n'],
+  modules: ['@nuxtjs/i18n', '@vercel/analytics'],
   i18n: {
     baseUrl: siteBaseUrl,
     defaultLocale: 'pt-BR',
