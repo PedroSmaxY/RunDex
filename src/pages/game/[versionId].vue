@@ -151,6 +151,7 @@ function onImportTeam(file: File) {
         <div class="space-y-5 min-w-0">
           <TeamSlots
             :team="team"
+            :generation="selectedVersion.generation"
             :loading-auto-moves-id="loadingAutoMovesId"
             :evolve-target-by-pokemon-id="evolveTargetByPokemonId"
             :has-presets="versionPresets.length > 0"
@@ -174,6 +175,8 @@ function onImportTeam(file: File) {
             :gym-suggestions="gymSuggestions"
             :current-gym-battle="currentGymBattle"
             :mode="mode"
+            :team="team"
+            :generation="selectedVersion.generation"
             :team-ids="teamIds"
             :team-full="team.length >= 6"
             :no-trade-evos="noTradeEvos"
@@ -211,6 +214,7 @@ function onImportTeam(file: File) {
       v-if="inspectingPokemon"
       :pokemon="inspectingPokemon"
       :version="selectedVersion"
+      :team="team"
       :in-team="teamIds.has(inspectingPokemon.id)"
       :team-full="team.length >= 6"
       @add-to-team="handleAddPokemon"

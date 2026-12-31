@@ -3,7 +3,8 @@ import { Plus, Sparkles, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import type { KeyBattle } from '../data/progression/bosses';
 import { useI18n } from '../i18n';
-import type { PlannerMode, PokemonSummary, PokemonTypeName, SuggestionResult } from '../types';
+import type { PlannerMode, PokemonSummary, PokemonTypeName, SuggestionResult, TeamSlot } from '../types';
+import { getTopRecommendedAbility } from '../utils/abilities';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
@@ -11,6 +12,8 @@ const props = defineProps<{
   gymSuggestions: SuggestionResult[];
   currentGymBattle: KeyBattle | null;
   mode: PlannerMode;
+  team?: TeamSlot[];
+  generation?: number;
   teamIds: Set<number>;
   teamFull: boolean;
   noTradeEvos: boolean;
@@ -30,6 +33,13 @@ const perSectionLimit = computed(() => (expanded.value ? 6 : 3));
 function formatBossLabel(boss: { name: string; role: string }): string {
   const roleLabel = t.value.bossRoles[boss.role] ?? boss.role;
   return `${roleLabel} (${boss.name})`;
+}
+
+function getSuggestedAbility(pokemon: PokemonSummary) {
+  return getTopRecommendedAbility(pokemon.abilities, props.generation ?? 9, {
+    team: props.team,
+    pokemonId: pokemon.id,
+  });
 }
 
 const nowSuggestions = computed(() =>
@@ -203,9 +213,27 @@ const hasMoreSuggestions = computed(() => {
             />
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="truncate text-xs font-bold text-slate-900 dark:text-white">
-                  {{ s.pokemon.displayName }}
-                </span>
+                <div class="flex min-w-0 items-center gap-1.5">
+                  <span class="truncate text-xs font-bold text-slate-900 dark:text-white">
+                    {{ s.pokemon.displayName }}
+                  </span>
+                  <span
+                    v-if="getSuggestedAbility(s.pokemon)"
+                    :title="
+                      getSuggestedAbility(s.pokemon)?.synergyKey
+                        ? `${getSuggestedAbility(s.pokemon)?.name} — ${t.pokedexModal.abilitySynergy[getSuggestedAbility(s.pokemon)!.synergyKey!]}`
+                        : `${t.pokedexModal.abilitiesTitle}: ${getSuggestedAbility(s.pokemon)?.name}`
+                    "
+                    :class="[
+                      'truncate rounded px-1 py-0.5 text-[9px] font-bold shrink-0',
+                      getSuggestedAbility(s.pokemon)?.synergyKey
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                        : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+                    ]"
+                  >
+                    {{ getSuggestedAbility(s.pokemon)?.name }}
+                  </span>
+                </div>
                 <span
                   v-if="s.availabilityDelta !== undefined && s.availabilityDelta > 0"
                   class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:text-amber-300 shrink-0"

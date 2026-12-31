@@ -10,12 +10,14 @@ import type {
   TeamRatingResult,
   TeamSlot,
 } from '../types';
+import { getTopRecommendedAbility } from '../utils/abilities';
 import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
 import { TYPE_COLORS } from '../utils/typeChart';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
   team: TeamSlot[];
+  generation?: number;
   loadingAutoMovesId: number | null;
   evolveTargetByPokemonId: Record<number, PokemonSummary>;
   hasPresets: boolean;
@@ -40,6 +42,14 @@ const { t } = useI18n();
 const showBreakdown = ref(false);
 const showHmHelpers = ref(false);
 const slots = computed(() => Array.from({ length: 6 }, (_, i) => props.team[i] ?? null));
+
+function getSlotAbility(slot: TeamSlot) {
+  return getTopRecommendedAbility(slot.pokemon.abilities, props.generation ?? 9, {
+    team: props.team,
+    selectedMoves: slot.selectedMoves,
+    pokemonId: slot.pokemon.id,
+  });
+}
 
 function rankBadgeClass(rank: TeamRank): string {
   if (rank === 'S') return 'bg-amber-500/20 text-amber-700 dark:text-amber-300 ring-amber-500/40';
@@ -270,10 +280,26 @@ const pillarRows = computed(() => {
               <div class="mt-1 flex flex-wrap gap-1">
                 <TypeBadge v-for="type in slot.pokemon.types" :key="type" :type="type" size="xs" />
               </div>
-              <div class="mt-1.5 flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
                 <span class="font-semibold">{{ t.team.bstLabel }}: {{ slot.pokemon.baseStatTotal }}</span>
                 <span class="truncate rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-medium">
                   {{ t.stages[slot.earliestStage] }}
+                </span>
+                <span
+                  v-if="getSlotAbility(slot)"
+                  :title="
+                    getSlotAbility(slot)?.synergyKey
+                      ? `${getSlotAbility(slot)?.name} — ${t.pokedexModal.abilitySynergy[getSlotAbility(slot)!.synergyKey!]}`
+                      : `${t.pokedexModal.abilitiesTitle}: ${getSlotAbility(slot)?.name}`
+                  "
+                  :class="[
+                    'truncate rounded px-1.5 py-0.5 font-bold',
+                    getSlotAbility(slot)?.synergyKey
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/30'
+                      : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
+                  ]"
+                >
+                  {{ getSlotAbility(slot)?.name }}
                 </span>
               </div>
             </div>

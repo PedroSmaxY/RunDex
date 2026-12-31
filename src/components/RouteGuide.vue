@@ -182,6 +182,18 @@ function toggleExpand(id: number) {
                 >
                   {{ slot.encounters[0].note }}
                 </p>
+                <div
+                  v-if="slot.encounters[0].conditions.length > 0"
+                  class="mt-1.5 flex flex-wrap items-center gap-1"
+                >
+                  <span
+                    v-for="cond in slot.encounters[0].conditions"
+                    :key="cond"
+                    class="inline-flex items-center rounded bg-sky-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-sky-700 dark:text-sky-300"
+                  >
+                    {{ t.conditions[cond] ?? formatSlugTitle(cond) }}
+                  </span>
+                </div>
               </div>
 
               <div v-if="slot.encounters.slice(1, 8).length > 0">

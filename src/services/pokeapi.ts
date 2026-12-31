@@ -9,6 +9,7 @@ import type {
   EncounterEntry,
   EvolutionProfile,
   GameVersion,
+  PokemonAbilitySummary,
   PokemonDetail,
   PokemonMoveOption,
   PokemonSummary,
@@ -60,6 +61,19 @@ interface RawPokemonResponse {
     types: Array<{ slot: number; type: { name: PokemonTypeName } }>;
   }>;
   stats: Array<{ base_stat: number; stat: { name: string } }>;
+  abilities?: Array<{
+    is_hidden: boolean;
+    slot: number;
+    ability: { name: string } | null;
+  }>;
+  past_abilities?: Array<{
+    generation: { name: string; url: string };
+    abilities: Array<{
+      is_hidden: boolean;
+      slot: number;
+      ability: { name: string } | null;
+    }>;
+  }>;
   sprites: {
     front_default: string | null;
     other?: {
@@ -137,6 +151,53 @@ function resolveTypesForGeneration(
   return raw.types.sort((a, b) => a.slot - b.slot).map((t) => t.type.name);
 }
 
+function resolveAbilitiesForGeneration(
+  raw: RawPokemonResponse,
+  generation?: number,
+): PokemonAbilitySummary[] {
+  const bySlot = new Map<number, { slug: string; isHidden: boolean }>();
+
+  for (const entry of raw.abilities ?? []) {
+    if (!entry.ability?.name) continue;
+    bySlot.set(entry.slot, { slug: entry.ability.name, isHidden: entry.is_hidden });
+  }
+
+  // Apply PokéAPI past_abilities overrides (e.g., Gengar had Levitate in Gen 3–6)
+  if (generation !== undefined && raw.past_abilities && raw.past_abilities.length > 0) {
+    const matchingPast = raw.past_abilities
+      .map((pa) => ({
+        genNum: extractIdFromUrl(pa.generation.url),
+        abilities: pa.abilities,
+      }))
+      .filter((pa) => pa.genNum >= generation)
+      .sort((a, b) => b.genNum - a.genNum);
+
+    for (const pa of matchingPast) {
+      for (const entry of pa.abilities) {
+        if (!entry.ability?.name) {
+          bySlot.delete(entry.slot);
+        } else {
+          bySlot.set(entry.slot, { slug: entry.ability.name, isHidden: entry.is_hidden });
+        }
+      }
+    }
+  }
+
+  const seen = new Set<string>();
+  return Array.from(bySlot.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([, val]) => ({
+      slug: val.slug,
+      name: formatSlugTitle(val.slug),
+      isHidden: val.isHidden,
+    }))
+    .filter((a) => {
+      if (seen.has(a.slug)) return false;
+      seen.add(a.slug);
+      return true;
+    });
+}
+
 export async function fetchPokemonSummary(
   idOrName: number | string,
   generation?: number,
@@ -160,6 +221,7 @@ export async function fetchPokemonSummary(
       raw.sprites.front_default ??
       getOfficialSpriteUrl(raw.id),
     types: resolveTypesForGeneration(raw, generation),
+    abilities: resolveAbilitiesForGeneration(raw, generation),
     stats,
     baseStatTotal:
       stats.hp + stats.attack + stats.defense + stats.specialAttack + stats.specialDefense + stats.speed,

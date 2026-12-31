@@ -13,7 +13,9 @@ import type {
   EvolutionProfile,
   GameVersion,
   PokemonSummary,
+  TeamSlot,
 } from '../types';
+import { getRecommendedAbilities } from '../utils/abilities';
 import { formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
 import { getRecommendedNatures } from '../utils/natures';
 import HoennMap from './maps/HoennMap.vue';
@@ -26,6 +28,7 @@ import TypeBadge from './TypeBadge.vue';
 const props = defineProps<{
   pokemon: PokemonSummary;
   version: GameVersion;
+  team?: TeamSlot[];
   inTeam: boolean;
   teamFull: boolean;
 }>();
@@ -103,6 +106,15 @@ const statRows = computed(() => [
 const recommendedNatures = computed(() =>
   getRecommendedNatures(props.pokemon.stats, props.version.generation),
 );
+
+const recommendedAbilities = computed(() => {
+  const slot = props.team?.find((s) => s.pokemon.id === props.pokemon.id);
+  return getRecommendedAbilities(props.pokemon.abilities, props.version.generation, {
+    team: props.team,
+    selectedMoves: slot?.selectedMoves,
+    pokemonId: props.pokemon.id,
+  });
+});
 
 async function loadPokemonData(pokemonId: number) {
   loading.value = true;
@@ -320,6 +332,46 @@ function formatCondition(cond: string): string {
                   <span>{{ nat.name }}</span>
                   <span class="text-[10px] font-semibold opacity-80">
                     (+{{ nat.plus }} / -{{ nat.minus }})
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Abilities (Gen 3+ only; Hidden Abilities Gen 5+ only) -->
+            <div v-if="recommendedAbilities.length > 0" class="mt-3">
+              <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {{ t.pokedexModal.abilitiesTitle }}
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  v-for="ab in recommendedAbilities"
+                  :key="ab.slug"
+                  :title="
+                    ab.synergyKey
+                      ? `${ab.name} — ${t.pokedexModal.abilitySynergy[ab.synergyKey]}`
+                      : undefined
+                  "
+                  :class="[
+                    'inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-bold',
+                    ab.recommended
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      : ab.isHidden
+                        ? 'border-purple-500/30 bg-purple-500/10 text-purple-700 dark:text-purple-300'
+                        : 'border-slate-300/70 bg-slate-100/80 text-slate-700 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300',
+                  ]"
+                >
+                  <span>{{ ab.name }}</span>
+                  <span
+                    v-if="ab.recommended"
+                    class="rounded bg-emerald-500/20 px-1 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300"
+                  >
+                    {{ t.pokedexModal.abilityRecommended }}
+                  </span>
+                  <span
+                    v-else-if="ab.isHidden"
+                    class="rounded bg-purple-500/20 px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300"
+                  >
+                    {{ t.pokedexModal.abilityHidden }}
                   </span>
                 </span>
               </div>

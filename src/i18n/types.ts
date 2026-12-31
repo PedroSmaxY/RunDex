@@ -189,6 +189,10 @@ export interface TranslationDictionary {
     encountersTitle: string;
     statsTitle: string;
     recommendedNatures: string;
+    abilitiesTitle: string;
+    abilityRecommended: string;
+    abilityHidden: string;
+    abilitySynergy: Record<string, string>;
     evolutionTitle: string;
     evoBase: string;
     evoTrade: string;

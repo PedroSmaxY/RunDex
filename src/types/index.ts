@@ -66,12 +66,19 @@ export interface PokemonMoveOption {
   levelLearnedAt: number;
 }
 
+export interface PokemonAbilitySummary {
+  slug: string;
+  name: string;
+  isHidden: boolean;
+}
+
 export interface PokemonSummary {
   id: number;
   name: string;
   displayName: string;
   sprite: string;
   types: PokemonTypeName[];
+  abilities?: PokemonAbilitySummary[];
   stats: {
     hp: number;
     attack: number;
