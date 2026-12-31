@@ -80,8 +80,8 @@ tests/                        # Vitest test suites
 
 ## Contributors
 
-<a href="https://github.com/PedroSmaxY/pokeroute-planner/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=PedroSmaxY/pokeroute-planner" alt="Contributors" />
+<a href="https://github.com/PedroSmaxY/RunDex/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=PedroSmaxY/RunDex" alt="Contributors" />
 </a>
 
 ## Credits
