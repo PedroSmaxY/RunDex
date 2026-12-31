@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Campaign team planner for Pokémon games (Gen 1–5) — real encounter routes, Gym Level Caps, type coverage, HMs, interactive SVG maps, and curated preset teams.",
+  "description": "Campaign team planner for Pokémon games. Plan your 6-slot party with real encounter routes, Gym Level Caps, type coverage, HMs, and interactive region maps.",
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt typecheck && nuxt build",
