@@ -54,12 +54,55 @@ function toggleExpand(id: number) {
     </div>
 
     <div v-else class="space-y-5">
-      <!-- Visual Journey Timeline (generous top padding so step numbers never clip) -->
-      <div class="rd-inset rounded-xl p-4">
+      <!-- Visual Journey Timeline -->
+      <div class="rd-inset rounded-xl p-3.5 sm:p-4">
         <p class="mb-3 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
           {{ t.routes.timelineTitle }}
         </p>
-        <div class="relative flex flex-wrap items-start gap-4 sm:flex-nowrap sm:justify-between sm:gap-2 overflow-x-auto pt-2 pb-1 px-2">
+
+        <!-- Mobile Vertical Connected Timeline (clean alignment, zero uneven wrapping) -->
+        <div class="relative space-y-2.5 sm:hidden">
+          <div
+            v-if="sortedTeam.length > 1"
+            class="pointer-events-none absolute left-[13px] top-4 bottom-4 w-0.5 opacity-35"
+            style="background-color: var(--rd-accent)"
+          />
+          <button
+            v-for="(slot, idx) in sortedTeam"
+            :key="`mob-tl-${slot.pokemon.id}`"
+            type="button"
+            @click="emit('inspectPokemon', slot.pokemon)"
+            class="relative z-10 flex w-full items-center gap-3 text-left cursor-pointer group"
+          >
+            <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-surface)] font-mono-data text-xs font-extrabold text-[var(--rd-ink)]">
+              {{ idx + 1 }}
+            </span>
+            <div class="flex flex-1 min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-2.5 py-2 transition group-active:border-[var(--rd-border)]">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] p-0.5">
+                  <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="max-h-full max-w-full object-contain" />
+                </div>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-bold text-[var(--rd-ink)]">
+                    {{ slot.pokemon.displayName }}
+                  </p>
+                  <p
+                    v-if="slot.obtainedFromName"
+                    class="truncate text-[11px] font-semibold text-amber-700 dark:text-amber-300"
+                  >
+                    {{ t.routes.obtainViaLabel.replace('{name}', slot.obtainedFromName) }}
+                  </p>
+                </div>
+              </div>
+              <span class="shrink-0 rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2 py-1 text-[10px] font-bold text-[var(--rd-muted)]">
+                {{ t.stages[slot.earliestStage] }}
+              </span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Desktop Horizontal Timeline (generous top padding so step numbers never clip) -->
+        <div class="relative hidden sm:flex sm:flex-nowrap sm:justify-between sm:gap-2 overflow-x-auto pt-2 pb-1 px-2">
           <div
             class="pointer-events-none hidden sm:block absolute left-8 right-8 top-9 h-0.5 opacity-35"
             style="background-color: var(--rd-accent)"
@@ -74,7 +117,7 @@ function toggleExpand(id: number) {
               {{ idx + 1 }}
             </span>
             <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[var(--rd-border)] bg-[var(--rd-surface)] shadow-xs transition group-hover:scale-105">
-              <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-10 w-10 object-contain pixelated" />
+              <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-10 w-10 object-contain" />
             </div>
             <p class="mt-1.5 max-w-[104px] truncate text-xs font-bold text-[var(--rd-ink)]">
               {{ slot.pokemon.displayName }}

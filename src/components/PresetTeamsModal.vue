@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Award, Layers, Loader2, Sparkles, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import { useBodyScrollLock } from '../composables/useBodyScrollLock';
 import { useI18n } from '../i18n';
 import type { GameVersion, PresetTeam, TeamRank, TeamRatingResult } from '../types';
 import { getGenerationSpriteScaleClass, getVersionSpriteUrl } from '../utils/format';
@@ -19,6 +20,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+useBodyScrollLock();
 const activeFilter = ref<'campaign' | 'no-trade' | 'legendary' | 'all'>('campaign');
 
 const starterIds = computed(() => {
@@ -102,19 +104,19 @@ const filteredPresets = computed(() => {
 
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-4 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4 backdrop-blur-sm"
     @click.self="emit('close')"
   >
-    <div class="rd-card flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl">
+    <div class="rd-card flex max-h-[92svh] sm:max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl max-sm:border-b-0 sm:rounded-2xl">
       <div class="h-1.5 w-full" :style="{ backgroundColor: version.accentColor }" />
       <!-- Header -->
-      <div class="flex items-center justify-between gap-3 border-b-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-5 py-4">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] text-[var(--rd-ink)]">
+      <div class="flex items-center justify-between gap-3 border-b-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-4 py-3.5 sm:px-5 sm:py-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] text-[var(--rd-ink)]">
             <Layers class="h-5 w-5" />
           </div>
-          <div>
-            <h3 class="font-display text-base font-extrabold text-[var(--rd-ink)]">
+          <div class="min-w-0">
+            <h3 class="truncate font-display text-base font-extrabold text-[var(--rd-ink)]">
               {{ t.presets.modalTitle }} — {{ version.name }}
             </h3>
             <p class="text-xs text-[var(--rd-muted)]">
@@ -125,20 +127,20 @@ const filteredPresets = computed(() => {
         <button
           type="button"
           @click="emit('close')"
-          class="rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-1.5 text-[var(--rd-muted)] hover:border-[var(--rd-border)] hover:text-[var(--rd-ink)] cursor-pointer"
+          class="inline-flex h-10 w-10 sm:h-auto sm:w-auto shrink-0 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-1.5 text-[var(--rd-muted)] hover:border-[var(--rd-border)] hover:text-[var(--rd-ink)] cursor-pointer"
           :aria-label="t.pokedexModal.close"
         >
           <X class="h-5 w-5" />
         </button>
       </div>
 
-      <!-- Filter Bar -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-[var(--rd-border-soft)] px-5 py-2.5">
+      <!-- Filter Bar (clean 2x2 grid on mobile, inline row on desktop — zero horizontal scroll) -->
+      <div class="grid grid-cols-2 gap-1.5 border-b border-[var(--rd-border-soft)] px-4 py-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2 sm:px-5 sm:py-2.5">
         <button
           type="button"
           @click="activeFilter = 'campaign'"
           :class="[
-            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-bold transition cursor-pointer truncate',
             activeFilter === 'campaign'
               ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
               : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
@@ -150,7 +152,7 @@ const filteredPresets = computed(() => {
           type="button"
           @click="activeFilter = 'no-trade'"
           :class="[
-            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-bold transition cursor-pointer truncate',
             activeFilter === 'no-trade'
               ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
               : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
@@ -163,7 +165,7 @@ const filteredPresets = computed(() => {
           type="button"
           @click="activeFilter = 'legendary'"
           :class="[
-            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-bold transition cursor-pointer truncate',
             activeFilter === 'legendary'
               ? 'border-amber-500 bg-amber-400 text-stone-950'
               : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20',
@@ -175,7 +177,7 @@ const filteredPresets = computed(() => {
           type="button"
           @click="activeFilter = 'all'"
           :class="[
-            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-bold transition cursor-pointer truncate',
             activeFilter === 'all'
               ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
               : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
@@ -185,19 +187,19 @@ const filteredPresets = computed(() => {
         </button>
       </div>
 
-      <!-- Starter Filter Bar (shows variations per starter) -->
+      <!-- Starter Filter Bar (fits cleanly in 1 row on mobile with sprite chips, zero scroll) -->
       <div
         v-if="starterIds.length > 0 && activeFilter !== 'legendary'"
-        class="flex flex-wrap items-center gap-2 border-b border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-5 py-2"
+        class="flex flex-wrap items-center gap-1.5 border-b border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-4 py-2 sm:gap-2 sm:px-5"
       >
-        <span class="text-[11px] font-bold text-[var(--rd-muted)]">
+        <span class="hidden sm:inline text-[11px] font-bold text-[var(--rd-muted)] shrink-0">
           {{ t.presets.starterFilterLabel }}
         </span>
         <button
           type="button"
           @click="selectedStarterId = null"
           :class="[
-            'rounded-lg border-2 px-2.5 py-1 text-[11px] font-bold transition cursor-pointer',
+            'flex-1 sm:flex-initial rounded-lg border-2 px-2.5 py-1.5 sm:py-1 text-[11px] font-bold transition cursor-pointer text-center',
             selectedStarterId === null
               ? 'border-[var(--rd-border)] bg-[var(--rd-surface)] text-[var(--rd-ink)]'
               : 'border-[var(--rd-border-soft)] bg-transparent text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
@@ -210,8 +212,10 @@ const filteredPresets = computed(() => {
           :key="sid"
           type="button"
           @click="selectedStarterId = selectedStarterId === sid ? null : sid"
+          :title="`#${String(sid).padStart(3, '0')}`"
+          :aria-label="`#${String(sid).padStart(3, '0')}`"
           :class="[
-            'inline-flex items-center gap-1.5 rounded-lg border-2 px-2 py-0.5 font-mono-data text-[11px] font-bold transition cursor-pointer',
+            'inline-flex items-center justify-center gap-1 rounded-lg border-2 px-2 py-0.5 font-mono-data text-[11px] font-bold transition cursor-pointer',
             selectedStarterId === sid
               ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
               : 'border-[var(--rd-border-soft)] bg-[var(--rd-surface)] text-[var(--rd-ink)] hover:border-[var(--rd-border)]',
@@ -220,14 +224,14 @@ const filteredPresets = computed(() => {
           <img
             :src="getVersionSpriteUrl(sid, version.id)"
             :alt="`#${sid}`"
-            class="h-6 w-6 object-contain pixelated"
+            class="h-7 w-7 sm:h-6 sm:w-6 object-contain"
           />
-          <span>#{{ String(sid).padStart(3, '0') }}</span>
+          <span class="hidden sm:inline">#{{ String(sid).padStart(3, '0') }}</span>
         </button>
       </div>
 
       <!-- Preset Cards -->
-      <div class="flex-1 overflow-y-auto p-5 space-y-3">
+      <div class="flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5 space-y-3">
         <p
           v-if="filteredPresets.length === 0"
           class="py-10 text-center text-xs text-[var(--rd-muted)]"
@@ -285,12 +289,12 @@ const filteredPresets = computed(() => {
                   {{ t.presets.hmReadyBadge }}
                 </span>
               </div>
-              <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              <p class="mt-1 text-xs text-[var(--rd-muted)]">
                 {{ t.presets.descriptions[preset.descriptionKey] ?? '' }}
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="flex w-full items-center gap-2 sm:w-auto shrink-0">
               <button
                 v-if="
                   selectedStarterId === null &&
@@ -300,7 +304,7 @@ const filteredPresets = computed(() => {
                 "
                 type="button"
                 @click="selectedStarterId = preset.starterId"
-                class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-2 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 transition hover:bg-indigo-500/20 cursor-pointer"
+                class="min-h-[38px] sm:min-h-0 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer shrink-0"
               >
                 {{
                   t.presets.moreVariationsBtn.replace(
@@ -313,7 +317,7 @@ const filteredPresets = computed(() => {
                 type="button"
                 :disabled="loadingPresetId !== null"
                 @click="emit('apply', preset)"
-                class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-500 disabled:opacity-50 cursor-pointer shrink-0"
+                class="rd-btn-tactile inline-flex flex-1 sm:flex-initial min-h-[38px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--rd-accent)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--rd-accent-fg)] transition hover:opacity-95 disabled:opacity-50 cursor-pointer shrink-0"
               >
                 <Loader2 v-if="loadingPresetId === preset.id" class="h-3.5 w-3.5 animate-spin" />
                 <Sparkles v-else class="h-3.5 w-3.5" />

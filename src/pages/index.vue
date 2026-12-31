@@ -756,27 +756,6 @@ onMounted(() => {
     </main>
 
     <!-- Tactile Editorial Footer -->
-    <footer class="mt-8 border-t-2 border-[var(--rd-border)] bg-[var(--rd-surface)]">
-      <div class="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <div class="flex items-center gap-3">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] text-[var(--rd-ink)]">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none">
-              <path d="M4 12a8 8 0 0 1 16 0" fill="var(--rd-accent)" />
-              <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2" />
-              <path d="M4 12h5.2m5.6 0H20" stroke="currentColor" stroke-width="2" />
-              <circle cx="12" cy="12" r="2.6" fill="var(--rd-surface)" stroke="currentColor" stroke-width="2" />
-            </svg>
-          </div>
-          <div>
-            <div class="font-display text-sm font-extrabold text-[var(--rd-ink)] leading-none">
-              Run<span class="text-[var(--rd-accent)]">Dex</span>
-            </div>
-            <p class="mt-0.5 text-xs text-[var(--rd-muted)]">{{ t.app.subtitle }}</p>
-          </div>
-        </div>
-
-        <p class="text-[11px] text-[var(--rd-muted)] md:text-right">{{ t.app.footerNote }}</p>
-      </div>
-    </footer>
+    <AppFooter />
   </div>
 </template>

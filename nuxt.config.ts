@@ -54,6 +54,7 @@ export default defineNuxtConfig({
         class: 'rd-canvas text-[var(--rd-ink)] antialiased',
       },
       meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#0B101B' },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'RunDex' },

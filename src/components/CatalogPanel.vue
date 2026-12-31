@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Compass, Filter, Loader2, RotateCcw, Search, X } from 'lucide-vue-next';
+import { Check, ChevronDown, Compass, Filter, Loader2, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useBodyScrollLock } from '../composables/useBodyScrollLock';
 import { useI18n } from '../i18n';
 import type {
   CampaignStageId,
   PlannerMode,
   PokemonSummary,
   PokemonTypeName,
+  TeamSlot,
 } from '../types';
 import { CAMPAIGN_STAGES, getActiveTypesForGeneration, TYPE_COLORS } from '../utils/typeChart';
-import { getGenerationSpriteScaleClass } from '../utils/format';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
   catalog: PokemonSummary[];
+  team?: TeamSlot[];
   loading: boolean;
   generation: number;
   teamIds: Set<number>;
@@ -34,7 +36,9 @@ const emit = defineEmits<{
   togglePostGame: [];
   changeStageFilter: [stage: CampaignStageId | 'all'];
   addPokemon: [pokemon: PokemonSummary];
+  removePokemon: [pokemonId: number];
   inspectPokemon: [pokemon: PokemonSummary];
+  openTeam: [];
 }>();
 
 const { t } = useI18n();
@@ -46,6 +50,16 @@ const typeMenuOpen = ref(false);
 const typeMenuRef = ref<HTMLElement | null>(null);
 const stageMenuOpen = ref(false);
 const stageMenuRef = ref<HTMLElement | null>(null);
+const mobileFiltersOpen = ref(false);
+
+useBodyScrollLock(mobileFiltersOpen);
+
+const activeFilterCount = computed(() => {
+  let count = selectedTypes.value.length;
+  if (props.mode === 'free' && props.stageFilter !== 'all') count += 1;
+  if ((props.mode === 'free' || props.currentStage === 'post-game') && props.showPostGame) count += 1;
+  return count;
+});
 
 watch(activeTypes, (types) => {
   const valid = new Set(types);
@@ -97,6 +111,7 @@ function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     typeMenuOpen.value = false;
     stageMenuOpen.value = false;
+    mobileFiltersOpen.value = false;
   }
 }
 
@@ -162,9 +177,9 @@ function onQueryInput(e: Event) {
 </script>
 
 <template>
-  <aside class="rd-card flex flex-col rounded-2xl max-h-[400px] lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-96px)]">
+  <aside class="rd-card flex flex-col rounded-2xl lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-96px)]">
     <!-- Header & Controls -->
-    <div class="space-y-3 border-b border-[var(--rd-border-soft)] p-4">
+    <div class="space-y-3 border-b border-[var(--rd-border-soft)] p-3.5 sm:p-4">
       <div class="flex items-center justify-between gap-2">
         <h2 class="font-display text-base font-extrabold text-[var(--rd-ink)]">{{ t.filters.title }}</h2>
         <button
@@ -175,6 +190,32 @@ function onQueryInput(e: Event) {
         >
           <RotateCcw class="h-3 w-3" />
           {{ t.filters.clearFilters }}
+        </button>
+      </div>
+
+      <!-- Mobile Compact Current Team Strip (lets users see their 6 slots while browsing) -->
+      <div
+        v-if="team && team.length > 0"
+        class="flex items-center justify-between gap-2 rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 lg:hidden"
+      >
+        <div class="flex items-center gap-1.5 overflow-x-auto">
+          <button
+            v-for="slot in team"
+            :key="slot.pokemon.id"
+            type="button"
+            @click="emit('inspectPokemon', slot.pokemon)"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-0.5 cursor-pointer"
+            :title="slot.pokemon.displayName"
+          >
+            <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="max-h-full max-w-full object-contain" />
+          </button>
+        </div>
+        <button
+          type="button"
+          @click="emit('openTeam')"
+          class="shrink-0 rounded-lg border border-[var(--rd-border)] bg-[var(--rd-surface)] px-2.5 py-1.5 font-mono-data text-[11px] font-extrabold text-[var(--rd-ink)] cursor-pointer"
+        >
+          {{ t.app.tabTeam }} {{ team.length }}/6
         </button>
       </div>
 
@@ -208,25 +249,86 @@ function onQueryInput(e: Event) {
         </p>
       </div>
 
-      <!-- Search -->
-      <div class="relative">
-        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--rd-muted)]" />
-        <input
-          :value="query"
-          @input="onQueryInput"
-          type="text"
-          :placeholder="t.filters.searchPlaceholder"
-          class="w-full rounded-xl border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] py-2 pl-9 pr-8 text-base sm:text-sm text-[var(--rd-ink)] placeholder:text-[var(--rd-muted)] focus:border-[var(--rd-border)] focus:outline-none"
-        />
+      <!-- Search + Mobile Filter Sheet Trigger -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--rd-muted)]" />
+          <input
+            :value="query"
+            @input="onQueryInput"
+            type="text"
+            :placeholder="t.filters.searchPlaceholder"
+            class="w-full min-h-[44px] lg:min-h-0 rounded-xl border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] py-2 pl-9 pr-8 text-base sm:text-sm text-[var(--rd-ink)] placeholder:text-[var(--rd-muted)] focus:border-[var(--rd-border)] focus:outline-none"
+          />
+          <button
+            v-if="query"
+            type="button"
+            @click="query = ''"
+            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--rd-muted)] hover:bg-[var(--rd-surface)] hover:text-[var(--rd-ink)] cursor-pointer"
+          >
+            <X class="h-3.5 w-3.5" />
+          </button>
+        </div>
+
         <button
-          v-if="query"
           type="button"
-          @click="query = ''"
-          class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-[var(--rd-muted)] hover:bg-[var(--rd-surface)] hover:text-[var(--rd-ink)] cursor-pointer"
+          @click="mobileFiltersOpen = true"
+          :class="[
+            'inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border-2 px-3 text-xs font-bold transition cursor-pointer lg:hidden',
+            activeFilterCount > 0
+              ? 'border-[var(--rd-border)] bg-[var(--rd-accent)] text-[var(--rd-accent-fg)]'
+              : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-ink)] hover:border-[var(--rd-border)]',
+          ]"
         >
-          <X class="h-3.5 w-3.5" />
+          <SlidersHorizontal class="h-4 w-4 shrink-0" />
+          <span>{{ t.filters.filtersBtn }}</span>
+          <span
+            v-if="activeFilterCount > 0"
+            class="rounded-md bg-black/20 px-1.5 py-0.5 font-mono-data text-[10px] font-extrabold leading-none"
+          >
+            {{ activeFilterCount }}
+          </span>
         </button>
       </div>
+
+      <!-- Mobile Active Filter Chips (1-tap removal) -->
+      <div
+        v-if="activeFilterCount > 0"
+        class="flex flex-wrap items-center gap-1.5 lg:hidden"
+      >
+        <button
+          v-for="selType in selectedTypes"
+          :key="`chip-${selType}`"
+          type="button"
+          @click="removeType(selType)"
+          class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide shadow-xs cursor-pointer"
+          :style="{ backgroundColor: TYPE_COLORS[selType].bg, color: TYPE_COLORS[selType].text }"
+        >
+          <span>{{ t.types[selType] }}</span>
+          <X class="h-3 w-3" />
+        </button>
+        <button
+          v-if="mode === 'free' && stageFilter !== 'all'"
+          type="button"
+          @click="emit('changeStageFilter', 'all')"
+          class="inline-flex items-center gap-1 rounded-full border border-[var(--rd-border)] bg-[var(--rd-surface)] px-2.5 py-1 text-[10px] font-bold text-[var(--rd-ink)] cursor-pointer"
+        >
+          <span>{{ t.stages[stageFilter] }}</span>
+          <X class="h-3 w-3" />
+        </button>
+        <button
+          v-if="(mode === 'free' || currentStage === 'post-game') && showPostGame"
+          type="button"
+          @click="emit('togglePostGame')"
+          class="inline-flex items-center gap-1 rounded-full border border-[var(--rd-border)] bg-[var(--rd-surface)] px-2.5 py-1 text-[10px] font-bold text-[var(--rd-ink)] cursor-pointer"
+        >
+          <span>{{ t.filters.postGameShort }}</span>
+          <X class="h-3 w-3" />
+        </button>
+      </div>
+
+      <!-- Desktop Inline Filters (preserved unchanged on lg+) -->
+      <div class="hidden lg:block space-y-3">
 
       <!-- Unified Visual Type Filter (up to 2 types) -->
       <div ref="typeMenuRef" class="relative">
@@ -402,6 +504,7 @@ function onQueryInput(e: Event) {
           />
         </span>
       </button>
+      </div>
 
       <!-- Results count -->
       <p class="font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]">
@@ -409,8 +512,8 @@ function onQueryInput(e: Event) {
       </p>
     </div>
 
-    <!-- Catalog List -->
-    <div class="flex-1 overflow-y-auto p-3">
+    <!-- Catalog List (natural page scroll on mobile, sticky internal scroll on desktop) -->
+    <div class="flex-1 lg:overflow-y-auto p-3">
       <div v-if="loading && catalog.length === 0" class="flex flex-col items-center justify-center py-12 text-[var(--rd-muted)]">
         <Loader2 class="h-6 w-6 animate-spin mb-2" />
         <p class="text-xs font-medium">{{ t.filters.loadingCatalog }}</p>
@@ -465,7 +568,7 @@ function onQueryInput(e: Event) {
               :disabled="teamIds.has(mon.id) || teamFull"
               @click.stop="emit('addPokemon', mon)"
               :class="[
-                'shrink-0 min-h-[36px] min-w-[36px] sm:min-h-0 sm:min-w-0 rounded-lg border px-2.5 py-1.5 font-mono-data text-xs sm:text-[11px] font-bold transition cursor-pointer disabled:cursor-default',
+                'shrink-0 min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 rounded-lg border px-2.5 py-1.5 font-mono-data text-xs lg:text-[11px] font-bold transition cursor-pointer disabled:cursor-default',
                 teamIds.has(mon.id)
                   ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                   : teamFull
@@ -482,11 +585,161 @@ function onQueryInput(e: Event) {
           v-if="filtered.length > visibleCount"
           type="button"
           @click="visibleCount += 48"
-          class="mt-3 w-full rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] py-2 text-xs font-bold text-[var(--rd-ink)] hover:border-[var(--rd-border)] cursor-pointer"
+          class="mt-3 w-full min-h-[44px] lg:min-h-0 rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] py-2 text-xs font-bold text-[var(--rd-ink)] hover:border-[var(--rd-border)] cursor-pointer"
         >
           {{ t.filters.loadMore }} ({{ filtered.length - visibleCount }})
         </button>
       </template>
+    </div>
+
+    <!-- Mobile Filters Bottom Sheet -->
+    <div
+      v-if="mobileFiltersOpen"
+      class="fixed inset-0 z-50 flex items-end bg-black/65 backdrop-blur-sm lg:hidden"
+      @click.self="mobileFiltersOpen = false"
+    >
+      <div class="rd-card flex max-h-[88svh] w-full flex-col overflow-hidden rounded-t-2xl border-b-0">
+        <div class="flex items-center justify-between border-b-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-4 py-3">
+          <div class="flex items-center gap-2">
+            <SlidersHorizontal class="h-4 w-4 text-[var(--rd-accent)]" />
+            <h3 class="font-display text-base font-extrabold text-[var(--rd-ink)]">
+              {{ t.filters.filtersBtn }}
+            </h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              v-if="hasActiveFilters"
+              type="button"
+              @click="clearFilters"
+              class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold text-[var(--rd-accent)] cursor-pointer"
+            >
+              <RotateCcw class="h-3.5 w-3.5" />
+              {{ t.filters.clearFilters }}
+            </button>
+            <button
+              type="button"
+              @click="mobileFiltersOpen = false"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] text-[var(--rd-ink)] cursor-pointer"
+              :aria-label="t.pokedexModal.close"
+            >
+              <X class="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto overscroll-contain p-4 space-y-5">
+          <!-- Types -->
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <span class="font-mono-data text-[11px] font-bold uppercase tracking-wider text-[var(--rd-muted)]">
+                {{ t.filters.typesFilterLabel }} · {{ selectedTypes.length }}/2
+              </span>
+              <button
+                v-if="selectedTypes.length > 0"
+                type="button"
+                @click="selectedTypes = []"
+                class="text-xs font-bold text-[var(--rd-accent)] cursor-pointer"
+              >
+                {{ t.filters.allTypes }}
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                v-for="type in activeTypes"
+                :key="`sheet-${type}`"
+                type="button"
+                @click="toggleType(type)"
+                :class="[
+                  'flex min-h-[40px] items-center justify-center gap-1 rounded-xl px-2 py-2 text-[11px] font-bold uppercase tracking-wide transition cursor-pointer',
+                  selectedTypes.includes(type)
+                    ? 'ring-2 ring-[var(--rd-ink)] scale-[1.02] shadow-sm'
+                    : selectedTypes.length === 2
+                      ? 'opacity-45'
+                      : 'opacity-90',
+                ]"
+                :style="{ backgroundColor: TYPE_COLORS[type].bg, color: TYPE_COLORS[type].text }"
+              >
+                <Check v-if="selectedTypes.includes(type)" class="h-3.5 w-3.5 shrink-0" />
+                <span class="truncate">{{ t.types[type] }}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Campaign Stage (Free Mode) -->
+          <div v-if="mode === 'free'">
+            <p class="mb-2 font-mono-data text-[11px] font-bold uppercase tracking-wider text-[var(--rd-muted)]">
+              {{ t.filters.stageLabel }}
+            </p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                @click="emit('changeStageFilter', 'all')"
+                :class="[
+                  'flex min-h-[40px] items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-bold transition cursor-pointer',
+                  stageFilter === 'all'
+                    ? 'border-[var(--rd-border)] bg-[var(--rd-accent)] text-[var(--rd-accent-fg)]'
+                    : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-ink)]',
+                ]"
+              >
+                <span class="truncate">{{ t.filters.allStages }}</span>
+                <Check v-if="stageFilter === 'all'" class="h-3.5 w-3.5 shrink-0" />
+              </button>
+              <button
+                v-for="stage in CAMPAIGN_STAGES"
+                :key="`sheet-stage-${stage}`"
+                type="button"
+                @click="emit('changeStageFilter', stage)"
+                :class="[
+                  'flex min-h-[40px] items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-bold transition cursor-pointer',
+                  stageFilter === stage
+                    ? 'border-[var(--rd-border)] bg-[var(--rd-accent)] text-[var(--rd-accent-fg)]'
+                    : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-ink)]',
+                ]"
+              >
+                <span class="truncate">{{ t.stages[stage] }}</span>
+                <Check v-if="stageFilter === stage" class="h-3.5 w-3.5 shrink-0" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Post-game switch -->
+          <div v-if="mode === 'free' || currentStage === 'post-game'">
+            <button
+              type="button"
+              role="switch"
+              :aria-checked="showPostGame"
+              @click="emit('togglePostGame')"
+              class="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-3.5 py-2.5 text-xs font-bold text-[var(--rd-ink)] cursor-pointer select-none"
+            >
+              <span>{{ t.filters.showPostGame }}</span>
+              <span
+                :class="[
+                  'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors',
+                  showPostGame ? '' : 'bg-slate-300 dark:bg-slate-700',
+                ]"
+                :style="showPostGame ? { backgroundColor: 'var(--rd-accent)' } : undefined"
+              >
+                <span
+                  :class="[
+                    'inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
+                    showPostGame ? 'translate-x-4.5' : 'translate-x-0.5',
+                  ]"
+                />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            @click="mobileFiltersOpen = false"
+            class="rd-btn-tactile w-full min-h-[46px] rounded-xl bg-[var(--rd-accent)] px-4 py-2.5 text-sm font-extrabold text-[var(--rd-accent-fg)] cursor-pointer"
+          >
+            {{ t.filters.applyFilters.replace('{count}', String(filtered.length)) }}
+          </button>
+        </div>
+      </div>
     </div>
   </aside>
 </template>

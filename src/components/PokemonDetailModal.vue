@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AlertTriangle, ChevronRight, Clock, CloudSun, Loader2, MapPin, Plus, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import { useBodyScrollLock } from '../composables/useBodyScrollLock';
 import { EVENT_ONLY_MYTHICAL_IDS, getVersionExclusivityOwner } from '../data/progression';
 import { useI18n } from '../i18n';
 import {
@@ -45,6 +46,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+useBodyScrollLock();
 const loading = ref(true);
 const encounters = ref<EncounterEntry[]>([]);
 const earliestStage = ref<CampaignStageId>('unmapped');
@@ -180,19 +182,19 @@ function formatCondition(cond: string): string {
 
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-4 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4 backdrop-blur-sm"
     @click.self="emit('close')"
   >
-    <div class="rd-card flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl">
+    <div class="rd-card flex max-h-[92svh] sm:max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl max-sm:border-b-0 sm:rounded-2xl">
       <!-- Type-Colored Almanac Header Band (matches 6-slot Team cards) -->
       <div
-        class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--rd-border)] px-4 py-3 sm:px-5 sm:py-3.5"
+        class="relative flex flex-col gap-3 border-b-2 border-[var(--rd-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5"
         :style="{
           backgroundColor: TYPE_COLORS[pokemon.types[0]].bg,
           color: TYPE_COLORS[pokemon.types[0]].text,
         }"
       >
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0 pr-11 sm:pr-0">
           <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--rd-border)] bg-[var(--rd-surface)] p-1.5 shadow-xs">
             <img
               :src="getAnimatedVersionSpriteUrl(pokemon.id, version.id)"
@@ -243,7 +245,7 @@ function formatCondition(cond: string): string {
             type="button"
             :disabled="inTeam || teamFull"
             @click="emit('addToTeam', pokemon)"
-            class="rd-btn-tactile inline-flex items-center gap-1.5 rounded-lg bg-[var(--rd-surface)] px-3 py-2 text-xs font-bold text-[var(--rd-ink)] transition hover:opacity-95 disabled:opacity-50 cursor-pointer"
+            class="rd-btn-tactile inline-flex w-full sm:w-auto min-h-[42px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--rd-surface)] px-3 py-2 text-xs font-bold text-[var(--rd-ink)] transition hover:opacity-95 disabled:opacity-50 cursor-pointer"
           >
             <Plus v-if="!inTeam" class="h-3.5 w-3.5" />
             {{ inTeam ? t.filters.inTeam : teamFull ? t.filters.teamFull : t.filters.addToTeam }}
@@ -251,7 +253,7 @@ function formatCondition(cond: string): string {
           <button
             type="button"
             @click="emit('close')"
-            class="rounded-lg bg-black/15 p-1.5 transition hover:bg-black/25 cursor-pointer"
+            class="absolute right-3 top-3 sm:static inline-flex h-10 w-10 sm:h-auto sm:w-auto items-center justify-center rounded-lg bg-black/15 p-1.5 transition hover:bg-black/25 cursor-pointer"
             :aria-label="t.pokedexModal.close"
           >
             <X class="h-5 w-5" />
@@ -260,7 +262,7 @@ function formatCondition(cond: string): string {
       </div>
 
       <!-- Body -->
-      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <div class="flex-1 overflow-y-auto overscroll-contain p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-5 space-y-5">
         <!-- Version Exclusivity / Unavailability Notice -->
         <div
           v-if="exclusiveOwner"

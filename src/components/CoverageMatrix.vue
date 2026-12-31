@@ -218,8 +218,111 @@ const coveredCount = computed(
         </button>
       </div>
 
-      <!-- Visual Defensive Table (sorted by most dangerous first) -->
-      <div class="overflow-x-auto rounded-xl border-2 border-[var(--rd-border-soft)]">
+      <!-- Mobile Defensive Cards (zero horizontal scroll; status always visible) -->
+      <div class="space-y-2 sm:hidden">
+        <div
+          v-for="row in sortedDefensiveRows"
+          :key="`mob-${row.type}`"
+          :class="[
+            'rounded-xl border-2 p-3 space-y-2.5',
+            row.isAlert
+              ? 'border-rose-500/45 bg-rose-500/10'
+              : row.isWarning
+                ? 'border-amber-500/40 bg-amber-500/10'
+                : 'border-[var(--rd-border-soft)] bg-[var(--rd-surface)]',
+          ]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <TypeBadge :type="row.type" size="xs" />
+            <span
+              v-if="row.isAlert"
+              class="inline-flex items-center rounded-md bg-rose-600 px-2 py-0.5 font-mono-data text-[11px] font-bold text-white"
+            >
+              {{ t.coverage.weakBadge }}
+            </span>
+            <span
+              v-else-if="row.isWarning"
+              class="inline-flex items-center rounded-md bg-amber-500/20 px-2 py-0.5 font-mono-data text-[11px] font-bold text-amber-800 dark:text-amber-300"
+            >
+              {{ t.coverage.warningBadge }}
+            </span>
+            <span
+              v-else-if="row.totalWeak === 0 && row.totalResistOrImmune >= 2"
+              class="inline-flex items-center rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono-data text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
+            >
+              {{ t.coverage.strongBadge }}
+            </span>
+            <span
+              v-else
+              class="inline-flex rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2 py-0.5 font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]"
+            >
+              {{ t.coverage.safeBadge }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 border-t border-[var(--rd-border-soft)]/70 pt-2">
+            <div>
+              <p class="mb-1 font-mono-data text-[10px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
+                {{ t.coverage.colWeak }}
+              </p>
+              <div v-if="row.weakMembers.length > 0" class="flex flex-wrap items-center gap-1">
+                <div
+                  v-for="m in row.weakMembers"
+                  :key="`mob-w-${m.id}`"
+                  :title="`${m.name} (${m.mult}×)`"
+                  class="inline-flex items-center rounded-lg border border-rose-500/35 bg-rose-500/10 px-1 py-0.5"
+                >
+                  <img :src="m.sprite" :alt="m.name" class="h-6 w-6 object-contain" />
+                  <span
+                    :class="[
+                      'font-mono-data text-[10px] font-extrabold pr-0.5',
+                      m.mult === 4 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-700 dark:text-amber-300',
+                    ]"
+                  >
+                    {{ m.mult }}×
+                  </span>
+                </div>
+              </div>
+              <span v-else class="font-mono-data text-[11px] text-[var(--rd-muted)]/50">—</span>
+            </div>
+
+            <div>
+              <p class="mb-1 font-mono-data text-[10px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
+                {{ t.coverage.colResist }}
+              </p>
+              <div v-if="row.resistMembers.length > 0" class="flex flex-wrap items-center gap-1">
+                <div
+                  v-for="r in row.resistMembers"
+                  :key="`mob-r-${r.id}`"
+                  :title="`${r.name} (${r.mult === 0 ? t.coverage.colImmune : `${r.mult}×`})`"
+                  :class="[
+                    'inline-flex items-center rounded-lg border px-1 py-0.5',
+                    r.mult === 0
+                      ? 'bg-sky-500/10 border-sky-500/35'
+                      : 'bg-emerald-500/10 border-emerald-500/35',
+                  ]"
+                >
+                  <img :src="r.sprite" :alt="r.name" class="h-6 w-6 object-contain" />
+                  <span
+                    :class="[
+                      'font-mono-data text-[10px] font-bold pr-0.5',
+                      r.mult === 0
+                        ? 'text-sky-600 dark:text-sky-400'
+                        : 'text-emerald-700 dark:text-emerald-400',
+                    ]"
+                  >
+                    {{ r.mult === 0 ? '0×' : r.mult === 0.25 ? '¼×' : '½×' }}
+                  </span>
+                </div>
+              </div>
+              <span v-else class="font-mono-data text-[11px] text-[var(--rd-muted)]/50">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Visual Defensive Table (sorted by most dangerous first) -->
+      <div class="hidden sm:block overflow-x-auto rounded-xl border-2 border-[var(--rd-border-soft)]">
         <table class="w-full min-w-[480px] text-left text-xs">
           <thead class="bg-[var(--rd-inset)] font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
             <tr>

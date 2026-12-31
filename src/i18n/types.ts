@@ -22,6 +22,11 @@ export interface TranslationDictionary {
     levelCapLabel: string;
     footerNote: string;
     backToGames: string;
+    moreActions: string;
+    tabTeam: string;
+    tabCatalog: string;
+    tabCoverage: string;
+    tabRoutes: string;
   };
   home: {
     heroTitle: string;
@@ -93,12 +98,16 @@ export interface TranslationDictionary {
     addToTeam: string;
     inTeam: string;
     teamFull: string;
+    filtersBtn: string;
+    applyFilters: string;
+    postGameShort: string;
   };
   team: {
     title: string;
     subtitle: string;
     emptySlot: string;
     emptySlotHint: string;
+    emptySlotMobileHint: string;
     remove: string;
     movesBtn: string;
     autoMovesBtn: string;

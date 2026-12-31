@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronDown, Compass, Download, Layers, Moon, Share2, Sun, Trash2, Upload } from 'lucide-vue-next';
+import { Check, ChevronDown, Compass, Download, Layers, Moon, MoreHorizontal, Share2, Sun, Trash2, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { getMilestonesForVersion } from '../data/progression/milestones';
 import { getVersionShortCode, getVersionsGroupedByGeneration } from '../data/versions';
@@ -35,6 +35,8 @@ const versionMenuOpen = ref(false);
 const versionMenuRef = ref<HTMLElement | null>(null);
 const milestoneMenuOpen = ref(false);
 const milestoneMenuRef = ref<HTMLElement | null>(null);
+const moreMenuOpen = ref(false);
+const moreMenuRef = ref<HTMLElement | null>(null);
 const groupedVersions = getVersionsGroupedByGeneration(true);
 const milestones = computed(() => getMilestonesForVersion(props.selectedVersion.id));
 const activeMilestone = computed(
@@ -43,12 +45,20 @@ const activeMilestone = computed(
 
 function toggleVersionMenu() {
   milestoneMenuOpen.value = false;
+  moreMenuOpen.value = false;
   versionMenuOpen.value = !versionMenuOpen.value;
 }
 
 function toggleMilestoneMenu() {
   versionMenuOpen.value = false;
+  moreMenuOpen.value = false;
   milestoneMenuOpen.value = !milestoneMenuOpen.value;
+}
+
+function toggleMoreMenu() {
+  versionMenuOpen.value = false;
+  milestoneMenuOpen.value = false;
+  moreMenuOpen.value = !moreMenuOpen.value;
 }
 
 function selectVersion(id: string) {
@@ -73,12 +83,16 @@ function handleOutsideClick(event: MouseEvent) {
   if (milestoneMenuRef.value && !milestoneMenuRef.value.contains(target)) {
     milestoneMenuOpen.value = false;
   }
+  if (moreMenuRef.value && !moreMenuRef.value.contains(target)) {
+    moreMenuOpen.value = false;
+  }
 }
 
 function handleKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     versionMenuOpen.value = false;
     milestoneMenuOpen.value = false;
+    moreMenuOpen.value = false;
   }
 }
 
@@ -121,7 +135,7 @@ function contrastTextForHex(hex: string): string {
     <div class="h-1 w-full bg-[var(--rd-accent)]" />
     <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6">
       <!-- Brand (links back to Home Hub) -->
-      <NuxtLink :to="localePath('/')" class="group flex items-center gap-2.5 focus:outline-none">
+      <NuxtLink :to="localePath('/')" class="order-1 group flex items-center gap-2.5 focus:outline-none">
         <div class="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] text-[var(--rd-ink)] transition group-hover:scale-105">
           <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none">
             <path d="M4 12a8 8 0 0 1 16 0" fill="var(--rd-accent)" />
@@ -138,15 +152,15 @@ function contrastTextForHex(hex: string): string {
         </div>
       </NuxtLink>
 
-      <!-- Mode Switcher + Version Selector + Actions -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Mode Switcher + Milestone Selector (Row 2 on mobile, inline on desktop) -->
+      <div class="order-3 lg:order-2 flex w-full flex-col gap-2 lg:ml-auto lg:w-auto lg:flex-row lg:items-center">
         <!-- Free vs Live Journey Toggle -->
-        <div class="inline-flex rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] p-0.5">
+        <div class="grid w-full grid-cols-2 rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] p-0.5 lg:inline-flex lg:w-auto">
           <button
             type="button"
             @click="emit('changeMode', 'free')"
             :class="[
-              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition cursor-pointer',
+              'inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition cursor-pointer',
               mode === 'free'
                 ? 'bg-[var(--rd-surface)] text-[var(--rd-ink)] shadow-xs'
                 : 'text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
@@ -159,7 +173,7 @@ function contrastTextForHex(hex: string): string {
             type="button"
             @click="emit('changeMode', 'journey')"
             :class="[
-              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition cursor-pointer',
+              'inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-bold transition cursor-pointer',
               mode === 'journey'
                 ? 'bg-[var(--rd-accent)] text-[var(--rd-accent-fg)] shadow-xs'
                 : 'text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
@@ -171,7 +185,7 @@ function contrastTextForHex(hex: string): string {
         </div>
 
         <!-- Milestone Selector (Journey Mode) -->
-        <div v-if="mode === 'journey'" ref="milestoneMenuRef" class="relative">
+        <div v-if="mode === 'journey'" ref="milestoneMenuRef" class="relative w-full lg:w-auto">
           <button
             id="journey-milestone-select"
             type="button"
@@ -179,26 +193,28 @@ function contrastTextForHex(hex: string): string {
             :aria-expanded="milestoneMenuOpen"
             aria-haspopup="listbox"
             @click="toggleMilestoneMenu"
-            class="inline-flex items-center gap-2 rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] px-3 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:bg-[var(--rd-surface)] cursor-pointer"
+            class="inline-flex w-full items-center justify-between gap-2 rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] px-3 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:bg-[var(--rd-surface)] cursor-pointer lg:w-auto lg:justify-start"
           >
-            <span class="max-w-[180px] sm:max-w-none truncate">
+            <span class="truncate">
               {{ t.stages[currentStage] }}{{ activeMilestone?.bossName ? ` (${activeMilestone.bossName})` : '' }}
             </span>
-            <span
-              class="rounded bg-[var(--rd-accent)] px-1.5 py-0.5 font-mono-data text-[10px] font-bold text-[var(--rd-accent-fg)] shrink-0"
-            >
-              {{ t.app.levelCapLabel }} {{ activeLevelCap }}
+            <span class="flex items-center gap-1.5 shrink-0">
+              <span
+                class="rounded bg-[var(--rd-accent)] px-1.5 py-0.5 font-mono-data text-[10px] font-bold text-[var(--rd-accent-fg)] shrink-0"
+              >
+                {{ t.app.levelCapLabel }} {{ activeLevelCap }}
+              </span>
+              <ChevronDown
+                class="h-3.5 w-3.5 text-[var(--rd-muted)] transition-transform duration-150 shrink-0"
+                :class="{ 'rotate-180': milestoneMenuOpen }"
+              />
             </span>
-            <ChevronDown
-              class="h-3.5 w-3.5 text-[var(--rd-muted)] transition-transform duration-150 shrink-0"
-              :class="{ 'rotate-180': milestoneMenuOpen }"
-            />
           </button>
 
           <div
             v-if="milestoneMenuOpen"
             role="listbox"
-            class="rd-card absolute left-0 sm:right-0 sm:left-auto mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-xl p-2 z-50"
+            class="rd-card absolute left-0 right-0 lg:left-auto lg:right-0 mt-2 lg:w-80 max-h-[70svh] overflow-y-auto overscroll-contain rounded-xl p-2 z-50"
           >
             <div class="px-2.5 py-1 font-mono-data text-[10px] font-bold uppercase tracking-wider text-[var(--rd-muted)]">
               {{ t.app.currentMilestoneLabel }}
@@ -256,6 +272,10 @@ function contrastTextForHex(hex: string): string {
           </div>
         </div>
 
+      </div>
+
+      <!-- Version Selector + Actions (Row 1 right on mobile, right side on desktop) -->
+      <div class="order-2 lg:order-3 flex items-center gap-2 ml-auto lg:ml-0">
         <!-- Version Selector (Curated Games Only) -->
         <div ref="versionMenuRef" class="relative">
           <button
@@ -265,7 +285,7 @@ function contrastTextForHex(hex: string): string {
             :aria-expanded="versionMenuOpen"
             aria-haspopup="listbox"
             @click="toggleVersionMenu"
-            class="rd-btn-tactile inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold cursor-pointer"
+            class="rd-btn-tactile inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold cursor-pointer"
             :style="{
               backgroundColor: selectedVersion.accentColor,
               color: contrastTextForHex(selectedVersion.accentColor),
@@ -281,7 +301,7 @@ function contrastTextForHex(hex: string): string {
           <div
             v-if="versionMenuOpen"
             role="listbox"
-            class="rd-card absolute left-0 sm:left-auto sm:right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-y-auto rounded-xl p-2 z-50"
+            class="rd-card absolute right-0 mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[70svh] overflow-y-auto overscroll-contain rounded-xl p-2 z-50"
           >
             <div
               v-for="(group, idx) in groupedVersions"
@@ -346,38 +366,141 @@ function contrastTextForHex(hex: string): string {
           </div>
         </div>
 
-        <button
-          type="button"
-          :disabled="teamCount === 0"
-          @click="emit('shareTeam')"
-          class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] disabled:opacity-40 cursor-pointer"
-          :title="t.app.shareLink"
-        >
-          <Check v-if="copiedLink" class="h-3.5 w-3.5 text-emerald-500" />
-          <Share2 v-else class="h-3.5 w-3.5" />
-          <span class="hidden md:inline">{{ copiedLink ? t.app.copiedLink : t.app.shareLink }}</span>
-        </button>
+        <!-- Desktop Utility Actions (hidden on mobile; grouped inside "..." menu below) -->
+        <div class="hidden lg:flex items-center gap-2">
+          <button
+            type="button"
+            :disabled="teamCount === 0"
+            @click="emit('shareTeam')"
+            class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] disabled:opacity-40 cursor-pointer"
+            :title="t.app.shareLink"
+          >
+            <Check v-if="copiedLink" class="h-3.5 w-3.5 text-emerald-500" />
+            <Share2 v-else class="h-3.5 w-3.5" />
+            <span>{{ copiedLink ? t.app.copiedLink : t.app.shareLink }}</span>
+          </button>
 
-        <button
-          type="button"
-          :disabled="teamCount === 0"
-          @click="emit('exportTeam')"
-          class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] disabled:opacity-40 cursor-pointer"
-          :title="t.app.exportJson"
-        >
-          <Download class="h-3.5 w-3.5" />
-          <span class="hidden lg:inline">{{ t.app.exportJson }}</span>
-        </button>
+          <button
+            type="button"
+            :disabled="teamCount === 0"
+            @click="emit('exportTeam')"
+            class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] disabled:opacity-40 cursor-pointer"
+            :title="t.app.exportJson"
+          >
+            <Download class="h-3.5 w-3.5" />
+            <span>{{ t.app.exportJson }}</span>
+          </button>
 
-        <button
-          type="button"
-          @click="fileInputRef?.click()"
-          class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
-          :title="t.app.importJson"
-        >
-          <Upload class="h-3.5 w-3.5" />
-          <span class="hidden lg:inline">{{ t.app.importJson }}</span>
-        </button>
+          <button
+            type="button"
+            @click="fileInputRef?.click()"
+            class="inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
+            :title="t.app.importJson"
+          >
+            <Upload class="h-3.5 w-3.5" />
+            <span>{{ t.app.importJson }}</span>
+          </button>
+
+          <button
+            type="button"
+            :disabled="teamCount === 0"
+            @click="emit('clearTeam')"
+            class="inline-flex items-center gap-1.5 rounded-lg border-2 border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-40 cursor-pointer"
+            :title="t.app.clearTeam"
+          >
+            <Trash2 class="h-3.5 w-3.5" />
+          </button>
+
+          <LanguageSwitcher />
+
+          <button
+            type="button"
+            @click="emit('toggleTheme')"
+            class="inline-flex items-center justify-center rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] p-2 text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
+            :title="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
+            :aria-label="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
+          >
+            <Sun v-if="theme === 'dark'" class="h-4 w-4 text-amber-400" />
+            <Moon v-else class="h-4 w-4 text-[var(--rd-ink)]" />
+          </button>
+        </div>
+
+        <!-- Mobile Overflow Menu ("...") -->
+        <div ref="moreMenuRef" class="relative lg:hidden">
+          <button
+            type="button"
+            @click="toggleMoreMenu"
+            :aria-expanded="moreMenuOpen"
+            :aria-label="t.app.moreActions"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
+          >
+            <MoreHorizontal class="h-4 w-4" />
+          </button>
+
+          <div
+            v-if="moreMenuOpen"
+            class="rd-card absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-xl p-2 z-50 space-y-1"
+          >
+            <button
+              type="button"
+              :disabled="teamCount === 0"
+              @click="emit('shareTeam'); moreMenuOpen = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-bold text-[var(--rd-ink)] hover:bg-[var(--rd-inset)] disabled:opacity-40 cursor-pointer"
+            >
+              <Check v-if="copiedLink" class="h-4 w-4 text-emerald-500 shrink-0" />
+              <Share2 v-else class="h-4 w-4 text-[var(--rd-muted)] shrink-0" />
+              <span>{{ copiedLink ? t.app.copiedLink : t.app.shareLink }}</span>
+            </button>
+
+            <button
+              type="button"
+              :disabled="teamCount === 0"
+              @click="emit('exportTeam'); moreMenuOpen = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-bold text-[var(--rd-ink)] hover:bg-[var(--rd-inset)] disabled:opacity-40 cursor-pointer"
+            >
+              <Download class="h-4 w-4 text-[var(--rd-muted)] shrink-0" />
+              <span>{{ t.app.exportJson }}</span>
+            </button>
+
+            <button
+              type="button"
+              @click="fileInputRef?.click(); moreMenuOpen = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-bold text-[var(--rd-ink)] hover:bg-[var(--rd-inset)] cursor-pointer"
+            >
+              <Upload class="h-4 w-4 text-[var(--rd-muted)] shrink-0" />
+              <span>{{ t.app.importJson }}</span>
+            </button>
+
+            <div class="my-1 border-t border-[var(--rd-border-soft)]" />
+
+            <button
+              type="button"
+              @click="emit('toggleTheme'); moreMenuOpen = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-bold text-[var(--rd-ink)] hover:bg-[var(--rd-inset)] cursor-pointer"
+            >
+              <Sun v-if="theme === 'dark'" class="h-4 w-4 text-amber-400 shrink-0" />
+              <Moon v-else class="h-4 w-4 text-[var(--rd-muted)] shrink-0" />
+              <span>{{ theme === 'dark' ? t.app.themeLight : t.app.themeDark }}</span>
+            </button>
+
+            <div class="flex items-center justify-between px-3 py-1.5">
+              <LanguageSwitcher />
+            </div>
+
+            <div class="my-1 border-t border-[var(--rd-border-soft)]" />
+
+            <button
+              type="button"
+              :disabled="teamCount === 0"
+              @click="emit('clearTeam'); moreMenuOpen = false"
+              class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 cursor-pointer"
+            >
+              <Trash2 class="h-4 w-4 shrink-0" />
+              <span>{{ t.app.clearTeam }}</span>
+            </button>
+          </div>
+        </div>
+
         <input
           ref="fileInputRef"
           type="file"
@@ -385,29 +508,6 @@ function contrastTextForHex(hex: string): string {
           class="hidden"
           @change="onFileChange"
         />
-
-        <button
-          type="button"
-          :disabled="teamCount === 0"
-          @click="emit('clearTeam')"
-          class="inline-flex items-center gap-1.5 rounded-lg border-2 border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs font-bold text-rose-600 dark:text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-40 cursor-pointer"
-          :title="t.app.clearTeam"
-        >
-          <Trash2 class="h-3.5 w-3.5" />
-        </button>
-
-        <LanguageSwitcher />
-
-        <button
-          type="button"
-          @click="emit('toggleTheme')"
-          class="inline-flex items-center justify-center rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)] p-2 text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
-          :title="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
-          :aria-label="theme === 'dark' ? t.app.themeLight : t.app.themeDark"
-        >
-          <Sun v-if="theme === 'dark'" class="h-4 w-4 text-amber-400" />
-          <Moon v-else class="h-4 w-4 text-[var(--rd-ink)]" />
-        </button>
       </div>
     </div>
   </header>

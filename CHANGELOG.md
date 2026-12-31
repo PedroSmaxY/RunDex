@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Mobile & iOS Safari Planner UX Overhaul:**
+  - Replaced the fixed bottom navigation bar with a **Sticky Top Segmented Tab Bar** (`Team`, `Catalog`, `Coverage`, `Routes`) on `< lg` viewports, eliminating iOS Safari double-tap conflicts, dynamic toolbar overlap, and virtual keyboard collisions while keeping desktop (`lg:`) unchanged.
+  - Removed the `max-h-[400px]` inner scroll trap from `CatalogPanel.vue` on mobile so the catalog uses full-page natural scrolling, paired with a compact active team strip, removable filter chips, and a dedicated **Filters Bottom Sheet** (`useBodyScrollLock`).
+  - Decluttered `HeaderBar.vue` on mobile by grouping secondary utility actions (`Share`, `Export`, `Import`, `Theme`, `Language`, `Clear Team`) into a clean overflow (`⋯`) menu.
+  - Made empty `TeamSlots.vue` cards compact and tap-to-open the Catalog on mobile, upgraded mobile touch targets to 44px Apple HIG ergonomics, and converted `PokemonDetailModal`, `MovePickerModal`, and `PresetTeamsModal` into `92svh` Bottom Sheets with `overscroll-contain`, body scroll lock, and `env(safe-area-inset-bottom)` padding.
+  - Replaced the horizontally scrolling defensive table in `CoverageMatrix.vue` with zero-scroll stacked type cards on `< sm`, and turned the mobile `RouteGuide.vue` timeline into a vertical connected step list so stage badges stay cleanly aligned.
+  - Unified the Home and Planner footers into a shared `AppFooter.vue` component with anchored brand lockup and editorial GitHub & PokéAPI links.
+  - Added `viewport-fit=cover` in `nuxt.config.ts` and synced `<meta name="theme-color">` with the active Studio Ivory / PokéGear Slate theme in `useTheme.ts`.
+
 ### Fixed
 - **README Contributors Badge:** Updated the Contributors link and `contrib.rocks` image URL from `PedroSmaxY/pokeroute-planner` to `PedroSmaxY/RunDex`.
 

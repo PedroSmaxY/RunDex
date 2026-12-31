@@ -8,6 +8,11 @@ export function useTheme() {
   function applyDomTheme(value: 'dark' | 'light') {
     if (!import.meta.client) return;
     document.documentElement.classList.toggle('dark', value === 'dark');
+    const themeColor = value === 'dark' ? '#0B101B' : '#F6F5F1';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', themeColor);
+    }
   }
 
   onMounted(() => {

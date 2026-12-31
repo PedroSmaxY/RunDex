@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check, Loader2, Search, X } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
+import { useBodyScrollLock } from '../composables/useBodyScrollLock';
 import { useI18n } from '../i18n';
 import { fetchMoveDetailsBatch, fetchPokemonDetailForVersion } from '../services/pokeapi';
 import type { GameVersion, PokemonMoveOption, TeamSlot } from '../types';
@@ -18,6 +19,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+useBodyScrollLock();
 const loading = ref(true);
 const availableMoves = ref<PokemonMoveOption[]>([]);
 const selected = ref<PokemonMoveOption[]>([...props.slot.selectedMoves]);
@@ -74,16 +76,16 @@ function toggleMove(move: PokemonMoveOption) {
 
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+    class="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4 backdrop-blur-sm"
     @click.self="emit('close')"
   >
-    <div class="rd-card flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl">
+    <div class="rd-card flex max-h-[92svh] sm:max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl max-sm:border-b-0 sm:rounded-2xl">
       <div class="h-1.5 w-full" :style="{ backgroundColor: version.accentColor }" />
       <!-- Header -->
-      <div class="flex items-center justify-between border-b-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-5 py-4">
-        <div class="flex items-center gap-3">
-          <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-surface)]">
-            <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-11 w-11 object-contain pixelated" />
+      <div class="flex items-center justify-between border-b-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-4 py-3.5 sm:px-5 sm:py-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-surface)]">
+            <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-11 w-11 object-contain" />
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
@@ -105,7 +107,7 @@ function toggleMove(move: PokemonMoveOption) {
         <button
           type="button"
           @click="emit('close')"
-          class="rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-1.5 text-[var(--rd-muted)] hover:border-[var(--rd-border)] hover:text-[var(--rd-ink)] cursor-pointer"
+          class="inline-flex h-10 w-10 sm:h-auto sm:w-auto shrink-0 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-1.5 text-[var(--rd-muted)] hover:border-[var(--rd-border)] hover:text-[var(--rd-ink)] cursor-pointer"
         >
           <X class="h-5 w-5" />
         </button>
@@ -154,7 +156,7 @@ function toggleMove(move: PokemonMoveOption) {
       </div>
 
       <!-- Move list -->
-      <div class="flex-1 overflow-y-auto px-5 py-3">
+      <div class="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-3">
         <div v-if="loading" class="flex flex-col items-center justify-center py-12 text-[var(--rd-muted)]">
           <Loader2 class="h-6 w-6 animate-spin mb-2" />
           <p class="text-sm">{{ t.team.loadingMoves }}</p>
@@ -198,18 +200,18 @@ function toggleMove(move: PokemonMoveOption) {
       </div>
 
       <!-- Footer -->
-      <div class="flex items-center justify-end gap-2 border-t-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/50 px-5 py-3.5">
+      <div class="flex items-center justify-end gap-2 border-t-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/50 px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-3.5">
         <button
           type="button"
           @click="emit('close')"
-          class="rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-4 py-2 text-xs font-bold text-[var(--rd-ink)] hover:border-[var(--rd-border)] cursor-pointer"
+          class="min-h-[42px] sm:min-h-0 rounded-lg border-2 border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-4 py-2 text-xs font-bold text-[var(--rd-ink)] hover:border-[var(--rd-border)] cursor-pointer"
         >
           {{ t.team.cancel }}
         </button>
         <button
           type="button"
           @click="emit('save', slot.pokemon.id, selected)"
-          class="rd-btn-tactile rounded-lg bg-[var(--rd-ink)] px-4 py-2 text-xs font-bold text-[var(--rd-surface)] hover:opacity-90 cursor-pointer"
+          class="rd-btn-tactile min-h-[42px] sm:min-h-0 rounded-lg bg-[var(--rd-ink)] px-4 py-2 text-xs font-bold text-[var(--rd-surface)] hover:opacity-90 cursor-pointer"
         >
           {{ t.team.saveMoves }}
         </button>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Layers, MapPin, Shield, Users } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import CatalogPanel from '../../components/CatalogPanel.vue';
 import CoverageMatrix from '../../components/CoverageMatrix.vue';
 import HeaderBar from '../../components/HeaderBar.vue';
@@ -106,10 +106,20 @@ function onImportTeam(file: File) {
   });
 }
 
-function scrollToSection(id: string) {
-  if (!import.meta.client) return;
-  const el = document.getElementById(id);
-  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+type MobilePlannerTab = 'team' | 'catalog' | 'coverage' | 'routes';
+const activeMobileTab = ref<MobilePlannerTab>('team');
+
+function selectMobileTab(tab: MobilePlannerTab) {
+  activeMobileTab.value = tab;
+  if (import.meta.client) {
+    const mainEl = document.getElementById('planner-main');
+    if (mainEl) {
+      const top = mainEl.getBoundingClientRect().top + window.scrollY - 64;
+      if (window.scrollY > top) {
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+    }
+  }
 }
 </script>
 
@@ -137,11 +147,86 @@ function scrollToSection(id: string) {
       @clear-team="team = []"
     />
 
-    <main class="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 pb-24 sm:px-6 sm:py-5 lg:pb-6">
+    <!-- Mobile Sticky Top Segmented Tabs (avoids iOS Safari bottom bar conflicts) -->
+    <nav
+      aria-label="Mobile section navigation"
+      class="sticky top-0 z-20 border-b-2 border-[var(--rd-border)] bg-[var(--rd-surface)]/95 backdrop-blur-md lg:hidden"
+    >
+      <div class="mx-auto grid max-w-2xl grid-cols-4 gap-1 px-2.5 py-2">
+        <button
+          type="button"
+          :aria-current="activeMobileTab === 'team' ? 'page' : undefined"
+          @click="selectMobileTab('team')"
+          :class="[
+            'flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition cursor-pointer',
+            activeMobileTab === 'team'
+              ? 'bg-[var(--rd-accent)] text-[var(--rd-accent-fg)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:bg-[var(--rd-inset)] hover:text-[var(--rd-ink)]',
+          ]"
+        >
+          <span class="flex items-center gap-1">
+            <Users class="h-3.5 w-3.5 shrink-0" />
+            <span class="font-mono-data text-[10px] font-extrabold">{{ team.length }}/6</span>
+          </span>
+          <span class="truncate max-w-full leading-tight">{{ t.app.tabTeam }}</span>
+        </button>
+
+        <button
+          type="button"
+          :aria-current="activeMobileTab === 'catalog' ? 'page' : undefined"
+          @click="selectMobileTab('catalog')"
+          :class="[
+            'flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition cursor-pointer',
+            activeMobileTab === 'catalog'
+              ? 'bg-[var(--rd-accent)] text-[var(--rd-accent-fg)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:bg-[var(--rd-inset)] hover:text-[var(--rd-ink)]',
+          ]"
+        >
+          <Layers class="h-3.5 w-3.5 shrink-0" />
+          <span class="truncate max-w-full leading-tight">{{ t.app.tabCatalog }}</span>
+        </button>
+
+        <button
+          type="button"
+          :aria-current="activeMobileTab === 'coverage' ? 'page' : undefined"
+          @click="selectMobileTab('coverage')"
+          :class="[
+            'flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition cursor-pointer',
+            activeMobileTab === 'coverage'
+              ? 'bg-[var(--rd-accent)] text-[var(--rd-accent-fg)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:bg-[var(--rd-inset)] hover:text-[var(--rd-ink)]',
+          ]"
+        >
+          <Shield class="h-3.5 w-3.5 shrink-0" />
+          <span class="truncate max-w-full leading-tight">{{ t.app.tabCoverage }}</span>
+        </button>
+
+        <button
+          type="button"
+          :aria-current="activeMobileTab === 'routes' ? 'page' : undefined"
+          @click="selectMobileTab('routes')"
+          :class="[
+            'flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition cursor-pointer',
+            activeMobileTab === 'routes'
+              ? 'bg-[var(--rd-accent)] text-[var(--rd-accent-fg)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:bg-[var(--rd-inset)] hover:text-[var(--rd-ink)]',
+          ]"
+        >
+          <MapPin class="h-3.5 w-3.5 shrink-0" />
+          <span class="truncate max-w-full leading-tight">{{ t.app.tabRoutes }}</span>
+        </button>
+      </div>
+    </nav>
+
+    <main id="planner-main" class="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 pb-8 sm:px-6 sm:py-5 lg:pb-6">
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-[360px_1fr]">
-        <div id="section-catalog" class="scroll-mt-4">
+        <div
+          id="section-catalog"
+          :class="activeMobileTab === 'catalog' ? 'block' : 'hidden lg:block'"
+        >
           <CatalogPanel
             :catalog="catalog"
+            :team="team"
             :loading="loadingCatalog"
             :generation="selectedVersion.generation"
             :team-ids="teamIds"
@@ -159,12 +244,17 @@ function scrollToSection(id: string) {
             @toggle-post-game="showPostGame = !showPostGame"
             @change-stage-filter="stageFilter = $event"
             @add-pokemon="handleAddPokemon"
+            @remove-pokemon="handleRemovePokemon"
             @inspect-pokemon="inspectingPokemon = $event"
+            @open-team="selectMobileTab('team')"
           />
         </div>
 
         <div class="space-y-5 min-w-0">
-          <div id="section-team" class="scroll-mt-4">
+          <div
+            id="section-team"
+            :class="activeMobileTab === 'team' ? 'block' : 'hidden lg:block'"
+          >
             <TeamSlots
               :team="team"
               :version-id="selectedVersion.id"
@@ -186,31 +276,42 @@ function scrollToSection(id: string) {
               @open-presets="showPresetsModal = true"
               @toggle-consider-hms="considerHms = !considerHms"
               @toggle-suggestions="showSuggestions = !showSuggestions"
+              @open-catalog="selectMobileTab('catalog')"
             />
           </div>
 
-          <SuggestionsPanel
+          <div
             v-if="showSuggestions"
-            :suggestions="suggestions"
-            :gym-suggestions="gymSuggestions"
-            :current-gym-battle="currentGymBattle"
-            :mode="mode"
-            :team="team"
-            :generation="selectedVersion.generation"
-            :team-ids="teamIds"
-            :team-full="team.length >= 6"
-            :no-trade-evos="noTradeEvos"
-            @add-pokemon="handleAddPokemon"
-            @inspect-pokemon="inspectingPokemon = $event"
-            @toggle-no-trade-evos="noTradeEvos = !noTradeEvos"
-            @close="showSuggestions = false"
-          />
+            :class="activeMobileTab === 'team' ? 'block' : 'hidden lg:block'"
+          >
+            <SuggestionsPanel
+              :suggestions="suggestions"
+              :gym-suggestions="gymSuggestions"
+              :current-gym-battle="currentGymBattle"
+              :mode="mode"
+              :team="team"
+              :generation="selectedVersion.generation"
+              :team-ids="teamIds"
+              :team-full="team.length >= 6"
+              :no-trade-evos="noTradeEvos"
+              @add-pokemon="handleAddPokemon"
+              @inspect-pokemon="inspectingPokemon = $event"
+              @toggle-no-trade-evos="noTradeEvos = !noTradeEvos"
+              @close="showSuggestions = false"
+            />
+          </div>
 
-          <div id="section-coverage" class="scroll-mt-4">
+          <div
+            id="section-coverage"
+            :class="activeMobileTab === 'coverage' ? 'block' : 'hidden lg:block'"
+          >
             <CoverageMatrix :team="team" :generation="selectedVersion.generation" />
           </div>
 
-          <div id="section-routes" class="scroll-mt-4">
+          <div
+            id="section-routes"
+            :class="activeMobileTab === 'routes' ? 'block' : 'hidden lg:block'"
+          >
             <RouteGuide
               :team="team"
               :loading-ids="loadingEncounters"
@@ -221,55 +322,7 @@ function scrollToSection(id: string) {
       </div>
     </main>
 
-    <!-- Mobile Thumb-Zone Quick Nav Bar (hidden on desktop) -->
-    <nav
-      aria-label="Mobile section navigation"
-      class="fixed inset-x-0 bottom-0 z-30 border-t-2 border-[var(--rd-border)] bg-[var(--rd-surface)]/95 backdrop-blur-md lg:hidden"
-    >
-      <div class="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-1.5">
-        <button
-          type="button"
-          @click="scrollToSection('section-catalog')"
-          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
-        >
-          <Layers class="h-4 w-4 text-[var(--rd-accent)]" />
-          <span class="truncate max-w-full">{{ t.filters.title.split(' ')[0] }}</span>
-        </button>
-        <button
-          type="button"
-          @click="scrollToSection('section-team')"
-          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
-        >
-          <Users class="h-4 w-4 text-[var(--rd-accent)]" />
-          <span class="font-mono-data">{{ team.length }}/6</span>
-        </button>
-        <button
-          type="button"
-          @click="scrollToSection('section-coverage')"
-          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
-        >
-          <Shield class="h-4 w-4 text-[var(--rd-accent)]" />
-          <span class="truncate max-w-full">{{ t.coverage.defensiveTab.split(' ')[0] }}</span>
-        </button>
-        <button
-          type="button"
-          @click="scrollToSection('section-routes')"
-          class="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-bold text-[var(--rd-ink)] active:bg-[var(--rd-inset)] cursor-pointer"
-        >
-          <MapPin class="h-4 w-4 text-[var(--rd-accent)]" />
-          <span class="truncate max-w-full">{{ t.routes.stageLabel }}</span>
-        </button>
-      </div>
-    </nav>
-
-    <footer class="border-t border-[var(--rd-border-soft)] bg-[var(--rd-surface)]/80 py-5">
-      <div class="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-[var(--rd-muted)] sm:px-6">
-        <span class="font-display font-bold text-[var(--rd-ink)]">
-          Run<span class="text-[var(--rd-accent)]">Dex</span>
-        </span>
-        <span>{{ t.app.footerNote }}</span>
-      </div>
-    </footer>
+    <AppFooter wide />
 
     <MovePickerModal
       v-if="editingMovesSlot"
