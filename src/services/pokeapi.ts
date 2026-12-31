@@ -257,6 +257,130 @@ export async function fetchPokemonSummariesBatch(
 const NON_CAMPAIGN_AREA_PATTERN =
   /bonus-disc|pokecenter|poke-center|pokemon-center|colosseum|pokemon-box|e-card|mystery-gift|wish-maker|pokemon-channel|pokemon-ranger|wondercard|pcny|distribution/i;
 
+/**
+ * PokéAPI condition values representing the normal/default game state
+ * (e.g., no active Swarm, Poké Radar off, no GBA cartridge in DS Slot-2).
+ * These are not player requirements and should not be shown as condition pills.
+ */
+const DEFAULT_ENCOUNTER_CONDITIONS = new Set([
+  'swarm-no',
+  'radar-off',
+  'slot2-none',
+  'radio-off',
+  'story-progress-none',
+  'other-none',
+  'item-none',
+  'great-marsh-daily-slot-none',
+  'backlot-not-mentioned',
+  'bug-catching-contest-no',
+  'johto-safari-blocks-inactive',
+  'weather-normal',
+]);
+
+/**
+ * Optional hardware or post-game/special gimmick conditions.
+ * When a Pokémon already has standard encounter slots in the same area & method,
+ * these alternative branches are ignored so they do not pollute tags or inflate chance.
+ */
+const SPECIAL_ENCOUNTER_CONDITION_PATTERN =
+  /^(slot2-|radar-on|swarm-yes|radio-|great-marsh-daily-slot-|backlot-mentioned|johto-safari-blocks-)/;
+
+export interface RawEncounterDetailLike {
+  chance: number;
+  min_level: number;
+  max_level: number;
+  condition_values?: Array<{ name: string }>;
+}
+
+export function aggregateMethodEncounters(
+  details: RawEncounterDetailLike[],
+): { chance: number; minLevel: number; maxLevel: number; conditions: string[] } {
+  const groups = new Map<
+    string,
+    { chance: number; minLevel: number; maxLevel: number; conds: string[] }
+  >();
+
+  for (const det of details) {
+    const activeConds = Array.from(
+      new Set(
+        (det.condition_values ?? [])
+          .map((c) => c.name)
+          .filter((c) => !DEFAULT_ENCOUNTER_CONDITIONS.has(c)),
+      ),
+    ).sort();
+    const sig = activeConds.join('|');
+    const prev = groups.get(sig);
+    if (!prev) {
+      groups.set(sig, {
+        chance: det.chance,
+        minLevel: det.min_level,
+        maxLevel: det.max_level,
+        conds: activeConds,
+      });
+    } else {
+      prev.chance = Math.min(100, prev.chance + det.chance);
+      prev.minLevel = Math.min(prev.minLevel, det.min_level);
+      prev.maxLevel = Math.max(prev.maxLevel, det.max_level);
+    }
+  }
+
+  const allGroups = Array.from(groups.values());
+  const isSpecial = (c: string) => SPECIAL_ENCOUNTER_CONDITION_PATTERN.test(c);
+  const standardGroups = allGroups.filter((g) => !g.conds.some(isSpecial));
+  const activeGroups = standardGroups.length > 0 ? standardGroups : allGroups;
+
+  const baseGroup = activeGroups.find((g) => g.conds.length === 0);
+  const conditionalGroups = activeGroups.filter((g) => g.conds.length > 0);
+
+  let chance: number;
+  let conditions: string[];
+
+  if (baseGroup) {
+    // Available unconditionally: add the highest single time/season bonus slot if any
+    const maxBonus = conditionalGroups.reduce((m, g) => Math.max(m, g.chance), 0);
+    chance = Math.min(100, baseGroup.chance + maxBonus);
+    conditions = [];
+  } else {
+    // Available only under specific conditions: take best branch chance instead of summing mutually exclusive branches
+    chance = activeGroups.reduce((m, g) => Math.max(m, g.chance), 0);
+    const condSet = new Set<string>();
+    for (const g of activeGroups) {
+      for (const c of g.conds) condSet.add(c);
+    }
+    if (
+      condSet.has('time-morning') &&
+      condSet.has('time-day') &&
+      condSet.has('time-night')
+    ) {
+      condSet.delete('time-morning');
+      condSet.delete('time-day');
+      condSet.delete('time-night');
+    }
+    if (
+      condSet.has('season-spring') &&
+      condSet.has('season-summer') &&
+      condSet.has('season-autumn') &&
+      condSet.has('season-winter')
+    ) {
+      condSet.delete('season-spring');
+      condSet.delete('season-summer');
+      condSet.delete('season-autumn');
+      condSet.delete('season-winter');
+    }
+    conditions = Array.from(condSet);
+  }
+
+  const minLevel = activeGroups.reduce((m, g) => Math.min(m, g.minLevel), Infinity);
+  const maxLevel = activeGroups.reduce((m, g) => Math.max(m, g.maxLevel), 0);
+
+  return {
+    chance,
+    minLevel: Number.isFinite(minLevel) ? minLevel : 1,
+    maxLevel,
+    conditions,
+  };
+}
+
 export async function fetchPokemonEncountersForVersion(
   pokemonId: number,
   version: GameVersion,
@@ -273,40 +397,24 @@ export async function fetchPokemonEncountersForVersion(
     const versionDetail = area.version_details.find((vd) => vd.version.name === version.id);
     if (!versionDetail) continue;
 
-    // Group details by method to avoid duplicate rows for the same area/method
-    const byMethod = new Map<
-      string,
-      { chance: number; minLevel: number; maxLevel: number; conditions: Set<string> }
-    >();
+    // Group raw details by method so mutually exclusive condition branches don't stack or leak default flags
+    const detailsByMethod = new Map<string, RawEncounterDetailLike[]>();
     for (const det of versionDetail.encounter_details) {
       const m = det.method.name;
       if (NON_CAMPAIGN_AREA_PATTERN.test(m)) continue;
       const conds = (det.condition_values ?? []).map((c) => c.name);
       if (conds.some((c) => NON_CAMPAIGN_AREA_PATTERN.test(c))) continue;
-      const prev = byMethod.get(m);
-      if (!prev) {
-        byMethod.set(m, {
-          chance: det.chance,
-          minLevel: det.min_level,
-          maxLevel: det.max_level,
-          conditions: new Set(conds),
-        });
-      } else {
-        for (const c of conds) prev.conditions.add(c);
-        byMethod.set(m, {
-          chance: Math.min(100, prev.chance + det.chance),
-          minLevel: Math.min(prev.minLevel, det.min_level),
-          maxLevel: Math.max(prev.maxLevel, det.max_level),
-          conditions: prev.conditions,
-        });
-      }
+      const list = detailsByMethod.get(m);
+      if (list) list.push(det);
+      else detailsByMethod.set(m, [det]);
     }
 
-    for (const [method, agg] of byMethod.entries()) {
+    for (const [method, rawDetails] of detailsByMethod.entries()) {
       const key = `${area.location_area.name}:${method}`;
       if (seenKey.has(key)) continue;
       seenKey.add(key);
 
+      const agg = aggregateMethodEncounters(rawDetails);
       const resolved = resolveLocationStage(version.id, area.location_area.name, method);
       entries.push({
         locationAreaSlug: area.location_area.name,
@@ -327,7 +435,7 @@ export async function fetchPokemonEncountersForVersion(
           method === 'static' ||
           method === 'pokeflute' ||
           method === 'trade',
-        conditions: Array.from(agg.conditions),
+        conditions: agg.conditions,
       });
     }
   }

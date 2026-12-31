@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Added `viewport-fit=cover` in `nuxt.config.ts` and synced `<meta name="theme-color">` with the active Studio Ivory / PokéGear Slate theme in `useTheme.ts`.
 
 ### Fixed
+- **PokéAPI Encounter Conditions & Chance Aggregation:** Filtered out default/negated PokéAPI condition flags (`swarm-no`, `radar-off`, `slot2-none`, `radio-off`, etc.) in `src/services/pokeapi.ts`, ignored optional `Dual-Slot` / `Radar` / `Swarm` / `Radio` branches whenever a Pokémon already has standard encounter slots in the same route, collapsed full all-day / all-season sets, and fixed chance aggregation across mutually exclusive condition branches (e.g. Gen 4 Sinnoh/Johto routes no longer show noisy tags or inflated encounter rates).
 - **README Contributors Badge:** Updated the Contributors link and `contrib.rocks` image URL from `PedroSmaxY/pokeroute-planner` to `PedroSmaxY/RunDex`.
 
 ## [1.0.0] - 2026-12-31
