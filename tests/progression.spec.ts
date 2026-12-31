@@ -389,3 +389,96 @@ describe('progression — HeartGold / SoulSilver Johto curation', () => {
     expect(getSupplementalEncounters(27, 'heartgold')).toHaveLength(0);
   });
 });
+
+describe('progression — Black / White Unova curation', () => {
+  it('classifies Eastern Unova, Giant Chasm, Dreamyard B1F, and Challenger Cave as post-game', () => {
+    const postGameSlugs = [
+      'unova-route-11-area',
+      'unova-route-12-area',
+      'unova-route-13-area',
+      'unova-route-14-area',
+      'unova-route-15-area',
+      'village-bridge-area',
+      'lacunosa-town-area',
+      'giant-chasm-forest-cave',
+      'undella-town-area',
+      'abundant-shrine-area',
+      'black-city-area',
+      'white-forest-area',
+      'marvelous-bridge-area',
+      'challengers-cave-1f',
+      'dreamyard-b1f',
+    ];
+    for (const versionId of ['black', 'white']) {
+      for (const slug of postGameSlugs) {
+        const res = resolveLocationStage(versionId, slug, 'walk');
+        expect(res.stageId, `Expected ${slug} in ${versionId} to be post-game`).toBe('post-game');
+        expect(res.isPostGame).toBe(true);
+      }
+    }
+  });
+
+  it('enforces BW1 starter gifts, Pinwheel outside/inside split, Dragonspiral after Brycen, and HM gates', () => {
+    expect(resolveLocationStage('black', 'nuvema-town-area', 'gift').stageId).toBe('starter');
+    expect(resolveLocationStage('white', 'nuvema-town-area', 'gift').stageId).toBe('starter');
+    expect(resolveLocationStage('black', 'dreamyard-area', 'walk').stageId).toBe('before-gym-1');
+    expect(resolveLocationStage('black', 'pinwheel-forest-outside', 'walk').stageId).toBe('before-gym-2');
+    expect(resolveLocationStage('black', 'pinwheel-forest-inside', 'walk').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('black', 'nacrene-city-dyes-house', 'trade').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('black', 'nacrene-city-nacrene-museum', 'gift').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('black', 'desert-resort-area', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('black', 'relic-castle-a', 'walk').stageId).toBe('before-gym-4');
+    expect(resolveLocationStage('black', 'relic-castle-b', 'walk').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('black', 'relic-castle-d', 'only-one').stageId).toBe('post-game');
+    expect(resolveLocationStage('black', 'cold-storage-area', 'walk').stageId).toBe('before-gym-5');
+    expect(resolveLocationStage('black', 'chargestone-cave-1f', 'walk').stageId).toBe('before-gym-6');
+    expect(resolveLocationStage('black', 'twist-mountain-b1f-3f', 'walk').stageId).toBe('before-gym-7');
+    expect(resolveLocationStage('black', 'mistralton-cave-area', 'walk').stageId).toBe('before-gym-7');
+    expect(resolveLocationStage('black', 'unova-route-18-area', 'walk').stageId).toBe('before-gym-7');
+    expect(resolveLocationStage('black', 'dragonspiral-tower-1f', 'walk').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('black', 'dragonspiral-tower-7f', 'only-one').stageId).toBe('post-game');
+    expect(resolveLocationStage('black', 'unova-route-10-area', 'walk').stageId).toBe('before-league');
+    expect(resolveLocationStage('black', 'ns-castle-throne-room', 'only-one').stageId).toBe('before-league');
+
+    // Surf unlocked after Skyla (before-gym-7), Super Rod post-game
+    expect(resolveLocationStage('black', 'unova-route-1-area', 'surf').stageId).toBe('before-gym-7');
+    expect(resolveLocationStage('white', 'unova-route-1-area', 'super-rod').stageId).toBe('post-game');
+  });
+
+  it('maps Black vs White exclusives and supplemental encounters accurately', () => {
+    expect(isStarterInVersion('black', 495)).toBe(true);
+    expect(isStarterInVersion('black', 498)).toBe(true);
+    expect(isStarterInVersion('white', 501)).toBe(true);
+    expect(isStarterInVersion('black', 496)).toBe(false);
+
+    // Solosis (#577), Rufflet (#627), Thundurus (#642), Zekrom (#644) are White-exclusive
+    for (const id of [577, 627, 642, 644]) {
+      expect(isVersionExclusiveExcluded('black', id)).toBe(true);
+      expect(getVersionExclusivityOwner('black', id)).toBe('White');
+      expect(isVersionExclusiveExcluded('white', id)).toBe(false);
+    }
+
+    // Gothita (#574), Vullaby (#629), Tornadus (#641), Reshiram (#643) are Black-exclusive
+    for (const id of [574, 629, 641, 643]) {
+      expect(isVersionExclusiveExcluded('white', id)).toBe(true);
+      expect(getVersionExclusivityOwner('white', id)).toBe('Black');
+      expect(isVersionExclusiveExcluded('black', id)).toBe(false);
+    }
+
+    // Cottonee (#546) & Petilil (#548) are both obtainable via Nacrene City in-game trade (before-gym-3)
+    expect(isVersionExclusiveExcluded('black', 548)).toBe(false);
+    expect(isVersionExclusiveExcluded('white', 546)).toBe(false);
+    expect(getSupplementalEncounters(548, 'black')[0]?.stageId).toBe('before-gym-3');
+    expect(getSupplementalEncounters(546, 'white')[0]?.stageId).toBe('before-gym-3');
+
+    // Fossils before-gym-4, Larvesta Egg before-gym-7, Reshiram/Zekrom before-league, Volcarona post-game
+    expect(getSupplementalEncounters(564, 'black')[0]?.stageId).toBe('before-gym-4');
+    expect(getSupplementalEncounters(566, 'white')[0]?.stageId).toBe('before-gym-4');
+    expect(getSupplementalEncounters(636, 'black')[0]?.stageId).toBe('before-gym-7');
+    expect(getSupplementalEncounters(643, 'black')[0]?.stageId).toBe('before-league');
+    expect(getSupplementalEncounters(643, 'white')).toHaveLength(0);
+    expect(getSupplementalEncounters(644, 'white')[0]?.stageId).toBe('before-league');
+    expect(getSupplementalEncounters(644, 'black')).toHaveLength(0);
+    expect(getSupplementalEncounters(637, 'black')[0]?.stageId).toBe('post-game');
+  });
+});

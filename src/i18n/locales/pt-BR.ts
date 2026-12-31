@@ -132,6 +132,8 @@ export const ptBR: TranslationDictionary = {
       'sinnoh-staravia': 'Starly na Rota 201 — reserva fácil para Fly e Defog sem gastar espaços do time principal.',
       'hgss-furret': 'Sentret já aparece na Rota 29 — resolve Cut, Strength, Rock Smash, Surf e Whirlpool sem gastar golpes do time principal.',
       'hgss-quagsire': 'Wooper na Rota 32 — além de útil em batalha, cobre Surf, Waterfall, Whirlpool, Strength, Rock Smash e Flash.',
+      'bw-watchog': 'Patrat na Rota 1 (antes do 1º ginásio) — resolve Cut, Strength e Flash sem ocupar golpes do time principal.',
+      'bw-swanna': 'Ducklett na Driftveil Drawbridge — cobre Surf, Fly e Dive com facilidade quando precisar explorar Unova.',
       'b2w2-watchog': 'Patrat na Rota 19/20 (antes do 1º ginásio) — cobre Cut, Strength e Flash quando precisar.',
       'b2w2-azumarill': 'Azurill em Floccesy Ranch — além de forte na campanha, cobre Strength, Surf e Waterfall.',
     },
@@ -368,6 +370,21 @@ export const ptBR: TranslationDictionary = {
       'hgss-dream-team': 'Dream Team de Johto (Com Trocas)',
       'hg-legendary-hooh': 'Lendários de Johto com Ho-Oh (HeartGold)',
       'ss-legendary-lugia': 'Lendários de Johto com Lugia (SoulSilver)',
+      'bw-serperior': 'Equilibrado Serperior (Unova)',
+      'bw-serperior-early': 'Ritmo Rápido Serperior',
+      'bw-serperior-black': 'Exclusivos Gothitelle & Mandibuzz (Black)',
+      'bw-serperior-white': 'Exclusivos Reuniclus & Braviary (White)',
+      'bw-emboar': 'Ofensivo Emboar (Unova)',
+      'bw-emboar-early': 'Ritmo Rápido Emboar',
+      'bw-emboar-black': 'Exclusivos Gothitelle & Mandibuzz (Black)',
+      'bw-emboar-white': 'Exclusivos Reuniclus & Braviary (White)',
+      'bw-samurott': 'Versátil Samurott (Unova)',
+      'bw-samurott-early': 'Ritmo Rápido Samurott',
+      'bw-samurott-black': 'Exclusivos Gothitelle & Mandibuzz (Black)',
+      'bw-samurott-white': 'Exclusivos Reuniclus & Braviary (White)',
+      'bw-swords-of-justice': 'Espadas da Justiça (Pré-Liga)',
+      'bw-black-reshiram': 'Supremo Reshiram & Tornadus (Black)',
+      'bw-white-zekrom': 'Supremo Zekrom & Thundurus (White)',
       'b2-serperior': 'Equilibrado Serperior (Black 2)',
       'b2-serperior-early': 'Ritmo Rápido Serperior',
       'b2-serperior-alt': 'Sweepers & Setup Serperior',
@@ -518,6 +535,36 @@ export const ptBR: TranslationDictionary = {
         'Ho-Oh (Bell Tower pré-Liga), Raikou e Entei junto com Gyarados Vermelho, Lapras e Heracross — esquadrão lendário de HeartGold.',
       'ss-legendary-lugia':
         'Lugia (Whirl Islands pré-Liga), Raikou e Entei junto com Gyarados Vermelho, Lapras e Tyranitar — esquadrão lendário de SoulSilver.',
+      'bw-serperior':
+        'Darmanitan, Krookodile, Jellicent, Galvantula (Compound Eyes Thunder) e Archeops (Plume Fossil) formam um time letal de Unova com Surf + Fly.',
+      'bw-serperior-early':
+        'Quase todo o time já fecha antes do 4º ginásio: Excadrill (Wellspring), Seismitoad (Pinwheel), Darmanitan, Sigilyph e Scrafty (Desert Resort).',
+      'bw-serperior-black':
+        'Combina os exclusivos Gothitelle e Mandibuzz com Chandelure, Excadrill e Jellicent para dominar a Elite 4, N e Ghetsis.',
+      'bw-serperior-white':
+        'Combina os exclusivos Reuniclus e Braviary com Chandelure, Excadrill e Jellicent em um dos times mais fortes de White.',
+      'bw-emboar':
+        'Krookodile, Jellicent, Galvantula, Sigilyph e Haxorus entregam poder ofensivo absurdo contra toda a Elite 4 e Ghetsis.',
+      'bw-emboar-early':
+        'Excadrill (Wellspring), Seismitoad (Pinwheel), Zebstrika (Rota 3), Lilligant (Pinwheel/troca) e Archeops (Fóssil) brilham desde cedo.',
+      'bw-emboar-black':
+        'Usa os exclusivos Gothitelle e Mandibuzz junto com Excadrill, Carracosta (Cover Fossil) e Galvantula.',
+      'bw-emboar-white':
+        'Usa os exclusivos Reuniclus e Braviary junto com Excadrill, Carracosta (Cover Fossil) e Galvantula.',
+      'bw-samurott':
+        'Darmanitan, Excadrill, Galvantula, Sigilyph e Haxorus — alguns dos maiores atacantes da história de Unova com Surf + Fly.',
+      'bw-samurott-early':
+        'Lilligant (Pinwheel/troca) + Darmanitan, Krookodile, Scrafty e Archeops (Desert Resort / Fóssil) fecham um time super rápido antes da Elesa.',
+      'bw-samurott-black':
+        'Traz os exclusivos Gothitelle e Mandibuzz ao lado de Chandelure, Krookodile e Eelektross (sem fraquezas com Levitate).',
+      'bw-samurott-white':
+        'Traz os exclusivos Reuniclus e Braviary ao lado de Chandelure, Krookodile e Eelektross (sem fraquezas com Levitate).',
+      'bw-swords-of-justice':
+        'Cobalion, Terrakion e Virizion capturáveis antes da Liga + Chandelure, Jellicent e Archeops.',
+      'bw-black-reshiram':
+        "Os lendários de Pokémon Black — Reshiram (N's Castle) e Tornadus — juntos com Excadrill, Jellicent, Galvantula e Haxorus.",
+      'bw-white-zekrom':
+        "Os lendários de Pokémon White — Zekrom (N's Castle) e Thundurus — juntos com Chandelure, Jellicent, Reuniclus e Haxorus.",
       'b2-serperior':
         'Lucario, Darmanitan, Jellicent, Magnezone e a exclusiva Mandibuzz (Rota 4) — time completo com Surf + Fly sem trocas para dominar Unova.',
       'b2-serperior-early':

@@ -150,6 +150,7 @@ export interface OffensiveCoverageRow {
     sprite: string;
     source: string;
     kind: 'stab' | 'move';
+    isStab?: boolean;
   }>;
 }
 

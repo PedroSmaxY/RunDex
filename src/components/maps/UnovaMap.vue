@@ -7,6 +7,7 @@ import type { EncounterEntry } from '../../types';
 const props = defineProps<{
   encounters: EncounterEntry[];
   activeSlug: string | null;
+  versionId?: string;
   loading?: boolean;
 }>();
 
@@ -16,6 +17,32 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const hoveredKey = ref<string | null>(null);
+const isBw1 = computed(() => props.versionId === 'black' || props.versionId === 'white');
+
+const B2W2_ONLY_NODE_IDS = new Set([
+  'aspertia-city',
+  'floccesy-town',
+  'virbank-city',
+  'lentimas-town',
+  'humilau-city',
+]);
+
+const visibleMapNodes = computed(() => {
+  if (!isBw1.value) return UNOVA_MAP_NODES;
+  return [
+    ...UNOVA_MAP_NODES.filter((n) => !B2W2_ONLY_NODE_IDS.has(n.id)),
+    {
+      id: 'accumula-town',
+      label: 'Accumula',
+      x: 444,
+      y: 286,
+      labelX: 434,
+      labelY: 294,
+      anchor: 'end' as const,
+      size: 'town' as const,
+    },
+  ];
+});
 
 const pins = computed(() => {
   const byCoord = new Map<
@@ -64,12 +91,31 @@ const activePin = computed(() => {
 
 const showEmptyState = computed(() => !props.loading && pins.value.length === 0);
 
-const CAVE_LANDMARKS = [
-  { id: 'desert', label: 'Desert', x: 220, y: 220, lx: 192, ly: 223 },
-  { id: 'chargestone', label: 'Chargestone', x: 122, y: 142, lx: 78, ly: 145 },
-  { id: 'reversal', label: 'Reversal Mt.', x: 398, y: 152, lx: 398, ly: 140 },
-  { id: 'victory', label: 'Victory Rd', x: 272, y: 50, lx: 304, ly: 53 },
-];
+const visibleLandmarks = computed(() =>
+  isBw1.value
+    ? [
+        { id: 'desert', label: 'Desert', x: 220, y: 220, lx: 192, ly: 223 },
+        { id: 'chargestone', label: 'Chargestone', x: 122, y: 142, lx: 78, ly: 145 },
+        { id: 'victory', label: 'Victory Rd', x: 272, y: 50, lx: 304, ly: 53 },
+      ]
+    : [
+        { id: 'desert', label: 'Desert', x: 220, y: 220, lx: 192, ly: 223 },
+        { id: 'chargestone', label: 'Chargestone', x: 122, y: 142, lx: 78, ly: 145 },
+        { id: 'reversal', label: 'Reversal Mt.', x: 398, y: 152, lx: 398, ly: 140 },
+        { id: 'victory', label: 'Victory Rd', x: 272, y: 50, lx: 304, ly: 53 },
+      ],
+);
+
+const calloutWidth = computed(() => {
+  if (!activePin.value) return 108;
+  return Math.min(200, Math.max(96, Math.round(activePin.value.label.length * 5.1 + 18)));
+});
+
+const calloutX = computed(() => {
+  if (!activePin.value) return 10;
+  const w = calloutWidth.value;
+  return Math.min(552 - w, Math.max(8, activePin.value.x - w / 2));
+});
 </script>
 
 <template>
@@ -79,7 +125,7 @@ const CAVE_LANDMARKS = [
         viewBox="0 0 560 350"
         :class="['block h-auto w-full select-none transition-opacity', showEmptyState ? 'opacity-35' : 'opacity-100']"
         role="img"
-        aria-label="Unova Region Map (Black 2 / White 2)"
+        :aria-label="isBw1 ? 'Unova Region Map (Black / White)' : 'Unova Region Map (Black 2 / White 2)'"
       >
         <defs>
           <pattern id="unova-water-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -91,8 +137,9 @@ const CAVE_LANDMARKS = [
         <rect width="560" height="350" fill="#134e7c" />
         <rect width="560" height="350" fill="url(#unova-water-grid)" />
 
-        <!-- Unova Landmasses (West Peninsula + Main Central/North + East Coast) -->
+        <!-- Unova Landmasses (West Peninsula only exists in B2W2) -->
         <path
+          v-if="!isBw1"
           d="M 28 210 L 160 210 L 166 286 L 104 314 L 30 314 Z"
           fill="#438d5b"
           stroke="#255a36"
@@ -100,7 +147,11 @@ const CAVE_LANDMARKS = [
           stroke-linejoin="round"
         />
         <path
-          d="M 92 78 L 154 50 L 316 14 L 404 54 L 494 48 L 512 94 L 486 176 L 502 288 L 462 328 L 320 294 L 222 292 L 194 218 L 128 206 L 86 138 Z"
+          :d="
+            isBw1
+              ? 'M 92 78 L 154 50 L 316 14 L 414 58 L 478 124 L 486 176 L 502 288 L 462 328 L 320 294 L 222 292 L 194 218 L 128 206 L 86 138 Z'
+              : 'M 92 78 L 154 50 L 316 14 L 404 54 L 494 48 L 512 94 L 486 176 L 502 288 L 462 328 L 320 294 L 222 292 L 194 218 L 128 206 L 86 138 Z'
+          "
           fill="#438d5b"
           stroke="#255a36"
           stroke-width="2"
@@ -112,25 +163,37 @@ const CAVE_LANDMARKS = [
         <!-- Giant Chasm / Mountains tint -->
         <rect x="358" y="64" width="48" height="38" rx="6" fill="#2c6b42" opacity="0.75" />
 
-        <!-- Marine Tube & Water Connections -->
+        <!-- Water Connections -->
         <g stroke="#67c7f5" stroke-width="3" stroke-dasharray="5 3" fill="none" stroke-linecap="round">
-          <path d="M 136 258 L 254 266" />
-          <path d="M 446 152 L 472 72" />
+          <template v-if="isBw1">
+            <!-- Route 17-18 / P2 Lab Surf route west of Route 1 -->
+            <path d="M 460 295 L 416 304" />
+          </template>
+          <template v-else>
+            <path d="M 136 258 L 254 266" />
+            <path d="M 446 152 L 472 72" />
+          </template>
         </g>
 
         <!-- Unova Route Network -->
         <g stroke="#e6c48c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M 54 292 L 76 244 L 136 258" />
-          <path d="M 76 244 L 64 214" />
+          <template v-if="!isBw1">
+            <path d="M 54 292 L 76 244 L 136 258" />
+            <path d="M 76 244 L 64 214" />
+            <path d="M 446 152 L 356 152 L 254 184" />
+          </template>
+          <template v-else>
+            <!-- Marvelous Bridge (Route 15 <-> Route 16 / Nimbasa) -->
+            <path d="M 446 214 L 352 196 L 254 184" />
+          </template>
           <path d="M 254 266 L 254 184 L 162 184 L 112 120 L 184 74 L 272 74 L 272 30" />
-          <path d="M 272 74 L 374 84 L 446 152 L 356 152" />
-          <path d="M 254 184 L 356 152" />
+          <path d="M 272 74 L 374 84 L 446 152" />
           <path d="M 446 152 L 446 214 L 410 266 L 342 266 L 254 266" />
           <path d="M 410 266 L 476 304" />
         </g>
 
         <!-- Cave / Landmark Markers -->
-        <g v-for="c in CAVE_LANDMARKS" :key="c.id">
+        <g v-for="c in visibleLandmarks" :key="c.id">
           <circle :cx="c.x" :cy="c.y" r="3" fill="#f59e0b" stroke="#0f172a" stroke-width="1" />
           <text
             :x="c.lx"
@@ -146,7 +209,7 @@ const CAVE_LANDMARKS = [
         </g>
 
         <!-- City & Town Nodes -->
-        <g v-for="node in UNOVA_MAP_NODES" :key="node.id">
+        <g v-for="node in visibleMapNodes" :key="node.id">
           <rect
             :x="node.x - (node.size === 'city' ? 5 : 4)"
             :y="node.y - (node.size === 'city' ? 5 : 4)"
@@ -200,9 +263,9 @@ const CAVE_LANDMARKS = [
         <!-- Active Pin Callout -->
         <g v-if="activePin" class="pointer-events-none">
           <rect
-            :x="Math.min(430, Math.max(10, activePin.x - 54))"
+            :x="calloutX"
             :y="activePin.y > 46 ? activePin.y - 29 : activePin.y + 14"
-            width="108"
+            :width="calloutWidth"
             height="16"
             rx="4"
             fill="#0f172a"
@@ -211,7 +274,7 @@ const CAVE_LANDMARKS = [
             stroke-width="1"
           />
           <text
-            :x="Math.min(484, Math.max(64, activePin.x))"
+            :x="calloutX + calloutWidth / 2"
             :y="activePin.y > 46 ? activePin.y - 18.5 : activePin.y + 24.5"
             text-anchor="middle"
             fill="#ffffff"
@@ -249,7 +312,7 @@ const CAVE_LANDMARKS = [
         <span>{{ activePin.label }}</span>
         <span class="font-bold text-emerald-400">{{ activePin.maxChance }}%</span>
       </div>
-      <span v-else class="text-slate-400">Unova (B2W2)</span>
+      <span v-else class="text-slate-400">{{ isBw1 ? 'Unova (BW)' : 'Unova (B2W2)' }}</span>
 
       <div class="flex items-center gap-3 text-[10px] text-slate-400">
         <span class="inline-flex items-center gap-1">

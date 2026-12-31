@@ -207,7 +207,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'original-unova',
     maxDexId: 649,
     accentColor: '#334155',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'white',
@@ -218,7 +219,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'original-unova',
     maxDexId: 649,
     accentColor: '#cbd5e1',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'black-2',

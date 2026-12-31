@@ -243,37 +243,54 @@ export function calculateOffensiveCoverage(
     let coveredByMoves = false;
 
     for (const slot of team) {
-      // Check STAB types
+      let matchingStab: PokemonTypeName | null = null;
       for (const stabType of slot.pokemon.types) {
         if (getTypeMultiplier(stabType, [defType], generation) >= 2) {
           coveredByStab = true;
-          coveredBy.push({
-            pokemonId: slot.pokemon.id,
-            pokemonName: slot.pokemon.displayName,
-            sprite: slot.pokemon.sprite,
-            source: stabType,
-            kind: 'stab',
-          });
+          matchingStab = stabType;
           break;
         }
       }
 
-      // Check selected damaging moves
+      let matchingMoveName: string | null = null;
+      let matchingMoveIsStab = false;
       for (const move of slot.selectedMoves) {
         if (move.damageClass === 'status') continue;
         if (getTypeMultiplier(move.type, [defType], generation) >= 2) {
           coveredByMoves = true;
-          coveredBy.push({
-            pokemonId: slot.pokemon.id,
-            pokemonName: slot.pokemon.displayName,
-            sprite: slot.pokemon.sprite,
-            source: move.name,
-            kind: 'move',
-          });
-          break;
+          const moveIsStab = slot.pokemon.types.includes(move.type);
+          // Prefer a STAB super-effective move over a non-STAB coverage move
+          if (!matchingMoveName || (moveIsStab && !matchingMoveIsStab)) {
+            matchingMoveName = move.name;
+            matchingMoveIsStab = moveIsStab;
+          }
         }
       }
+
+      // Push at most one entry per Pokémon (prefer specific move name over generic STAB)
+      if (matchingMoveName) {
+        coveredBy.push({
+          pokemonId: slot.pokemon.id,
+          pokemonName: slot.pokemon.displayName,
+          sprite: slot.pokemon.sprite,
+          source: matchingMoveName,
+          kind: 'move',
+          isStab: matchingMoveIsStab || Boolean(matchingStab),
+        });
+      } else if (matchingStab) {
+        coveredBy.push({
+          pokemonId: slot.pokemon.id,
+          pokemonName: slot.pokemon.displayName,
+          sprite: slot.pokemon.sprite,
+          source: matchingStab,
+          kind: 'stab',
+          isStab: true,
+        });
+      }
     }
+
+    // Sort STAB attackers first for quick visual scanning
+    coveredBy.sort((a, b) => Number(Boolean(b.isStab)) - Number(Boolean(a.isStab)));
 
     return { type: defType, coveredByStab, coveredByMoves, coveredBy };
   });

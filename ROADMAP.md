@@ -32,7 +32,7 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | Gen 4 | Diamond / Pearl | **Curated** | Full Sinnoh routes (DP gym order), exclusives, gifts/statics, bosses, SVG map & presets |
 | Gen 4 | Platinum | **Curated** | Full Sinnoh routes (Pt gym order), expanded Dex gifts, bosses, SVG map & presets |
 | Gen 4 | HeartGold / SoulSilver | **Curated** | Full Johto/Kanto routes, exclusives, gifts/statics, bosses, SVG map, HM helpers & presets |
-| Gen 5 | Black / White | Pending | High community priority |
+| Gen 5 | Black / White | **Curated** | Full BW1 Unova routes, exclusives, gifts/statics, Drayden/Iris bosses, SVG map, HM helpers & pre-League presets |
 | Gen 5 | Black 2 / White 2 | **Curated** | Full Unova routes, exclusives, gifts/statics, bosses, SVG map & presets |
 | Gen 6 | X / Y / Omega Ruby / Alpha Sapphire | Pending | Encounters available on PokéAPI |
 | Gen 7 | Sun / Moon / Ultra Sun / Ultra Moon | Pending | Partial/available encounters |

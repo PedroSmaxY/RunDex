@@ -276,6 +276,7 @@ function formatCondition(cond: string): string {
               v-else-if="isUnovaVersion"
               :encounters="encounters"
               :active-slug="activeSlug"
+              :version-id="version.id"
               :loading="loading"
               @select-location="selectMapLocation"
             />

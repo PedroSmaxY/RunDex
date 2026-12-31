@@ -84,6 +84,28 @@ const HGSS_MILESTONES: GameMilestone[] = [
   { stageId: 'post-game', levelCap: 100, bossName: 'Kanto & Red', unlockNote: '8 Kanto Gyms, Super Rod, Cerulean Cave, Mt. Silver' },
 ];
 
+const BW_BLACK_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: 'Nuvema Town (Prof. Juniper)' },
+  { stageId: 'before-gym-1', levelCap: 14, bossName: 'Cilan / Chili / Cress', unlockNote: 'Route 1–2, Dreamyard, Elemental Monkey' },
+  { stageId: 'before-gym-2', levelCap: 20, bossName: 'Lenora', unlockNote: 'HM01 Cut, Route 3, Wellspring Cave, Pinwheel Forest (Outside)' },
+  { stageId: 'before-gym-3', levelCap: 23, bossName: 'Burgh', unlockNote: 'Pinwheel Forest (Inside), Castelia City' },
+  { stageId: 'before-gym-4', levelCap: 27, bossName: 'Elesa', unlockNote: 'Route 4, Desert Resort, Relic Castle Fossils, Route 5 & 16' },
+  { stageId: 'before-gym-5', levelCap: 31, bossName: 'Clay', unlockNote: 'Driftveil Drawbridge, Cold Storage' },
+  { stageId: 'before-gym-6', levelCap: 35, bossName: 'Skyla', unlockNote: 'HM02 Fly, Route 6, Chargestone Cave, Route 7, Celestial Tower' },
+  { stageId: 'before-gym-7', levelCap: 39, bossName: 'Brycen', unlockNote: 'HM03 Surf, Twist Mountain, Mistralton Cave, Route 17–18' },
+  { stageId: 'before-gym-8', levelCap: 43, bossName: 'Drayden', unlockNote: 'Dragonspiral Tower, Route 8–9, Moor of Icirrus' },
+  { stageId: 'before-league', levelCap: 54, bossName: 'N & Ghetsis', unlockNote: "Route 10, Victory Road, Elite Four (Lv. 50) & N's Castle" },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Post-Game', unlockNote: 'Eastern Unova, Super Rod, Giant Chasm, Black City' },
+];
+
+const BW_WHITE_MILESTONES: GameMilestone[] = BW_BLACK_MILESTONES.map((m) =>
+  m.stageId === 'before-gym-8'
+    ? { ...m, bossName: 'Iris' }
+    : m.stageId === 'post-game'
+      ? { ...m, unlockNote: 'Eastern Unova, Super Rod, Giant Chasm, White Forest' }
+      : m,
+);
+
 const B2W2_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5, bossName: 'Aspertia City (Bianca)' },
   { stageId: 'before-gym-1', levelCap: 13, bossName: 'Cheren', unlockNote: 'Route 19–20, Floccesy Ranch' },
@@ -123,6 +145,8 @@ const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
   platinum: PLATINUM_MILESTONES,
   heartgold: HGSS_MILESTONES,
   soulsilver: HGSS_MILESTONES,
+  black: BW_BLACK_MILESTONES,
+  white: BW_WHITE_MILESTONES,
   'black-2': B2W2_MILESTONES,
   'white-2': B2W2_MILESTONES,
 };

@@ -158,6 +158,34 @@ const VERSION_HM_HELPERS: Record<string, HmHelperTip[]> = {
       tipKey: 'hgss-quagsire',
     },
   ],
+  black: [
+    {
+      pokemonId: 505,
+      pokemonName: 'Watchog',
+      hmMoves: ['Cut', 'Strength', 'Flash'],
+      tipKey: 'bw-watchog',
+    },
+    {
+      pokemonId: 581,
+      pokemonName: 'Swanna',
+      hmMoves: ['Surf', 'Fly', 'Dive'],
+      tipKey: 'bw-swanna',
+    },
+  ],
+  white: [
+    {
+      pokemonId: 505,
+      pokemonName: 'Watchog',
+      hmMoves: ['Cut', 'Strength', 'Flash'],
+      tipKey: 'bw-watchog',
+    },
+    {
+      pokemonId: 581,
+      pokemonName: 'Swanna',
+      hmMoves: ['Surf', 'Fly', 'Dive'],
+      tipKey: 'bw-swanna',
+    },
+  ],
   'black-2': [
     {
       pokemonId: 505,

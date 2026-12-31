@@ -378,15 +378,36 @@ const coveredCount = computed(
           </div>
 
           <div class="mt-2">
-            <div v-if="row.coveredBy.length > 0" class="flex flex-wrap items-center gap-1">
-              <img
-                v-for="hit in row.coveredBy.slice(0, 4)"
-                :key="`${hit.pokemonId}-${hit.kind}`"
-                :src="hit.sprite"
-                :alt="hit.pokemonName"
-                :title="`${hit.pokemonName} (${hit.kind === 'stab' ? t.coverage.coveredStab : hit.source})`"
-                class="h-7 w-7 rounded-md bg-white/70 dark:bg-slate-900/80 object-contain p-0.5 ring-1 ring-emerald-500/25"
-              />
+            <div v-if="row.coveredBy.length > 0" class="flex flex-wrap items-center gap-1.5">
+              <div
+                v-for="hit in row.coveredBy.slice(0, 6)"
+                :key="hit.pokemonId"
+                :title="
+                  hit.kind === 'move'
+                    ? hit.isStab
+                      ? `${hit.pokemonName} — ${hit.source} (STAB)`
+                      : `${hit.pokemonName} — ${hit.source}`
+                    : `${hit.pokemonName} (${t.coverage.coveredStab})`
+                "
+                :class="[
+                  'relative inline-flex items-center justify-center rounded-md p-0.5 ring-1 transition',
+                  hit.isStab
+                    ? 'bg-emerald-500/15 ring-emerald-400/80 dark:bg-emerald-500/15 dark:ring-emerald-400/75'
+                    : 'bg-white/60 ring-slate-300/60 dark:bg-slate-900/70 dark:ring-slate-700/80 opacity-85',
+                ]"
+              >
+                <img
+                  :src="hit.sprite"
+                  :alt="hit.pokemonName"
+                  class="h-7 w-7 object-contain"
+                />
+                <span
+                  v-if="hit.isStab"
+                  class="pointer-events-none absolute -bottom-1 -right-1 rounded bg-emerald-500 px-0.5 text-[7px] font-black leading-tight tracking-tighter text-slate-950 shadow-sm"
+                >
+                  STAB
+                </span>
+              </div>
             </div>
             <p v-else class="text-[10px] font-semibold text-amber-700 dark:text-amber-300">
               {{ t.coverage.uncovered }}

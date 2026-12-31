@@ -134,6 +134,8 @@ export const en: TranslationDictionary = {
       'sinnoh-staravia': 'Starly on Route 201 — easy backup for Fly and Defog without crowding your main team.',
       'hgss-furret': 'Sentret on Route 29 — handles Cut, Strength, Rock Smash, Surf, and Whirlpool effortlessly.',
       'hgss-quagsire': 'Wooper on Route 32 — useful in battle and covers Surf, Waterfall, Whirlpool, Strength, Rock Smash, and Flash.',
+      'bw-watchog': 'Patrat on Route 1 (before Gym 1) — covers Cut, Strength, and Flash without crowding your main team.',
+      'bw-swanna': 'Ducklett on Driftveil Drawbridge — handles Surf, Fly, and Dive effortlessly whenever you explore Unova.',
       'b2w2-watchog': 'Patrat on Route 19/20 (before Gym 1) — covers Cut, Strength, and Flash whenever needed.',
       'b2w2-azumarill': 'Azurill at Floccesy Ranch — strong in battle and covers Strength, Surf, and Waterfall.',
     },
@@ -369,6 +371,21 @@ export const en: TranslationDictionary = {
       'hgss-dream-team': 'Johto Dream Team (With Trades)',
       'hg-legendary-hooh': 'Johto Legendaries with Ho-Oh (HeartGold)',
       'ss-legendary-lugia': 'Johto Legendaries with Lugia (SoulSilver)',
+      'bw-serperior': 'Balanced Serperior (Unova)',
+      'bw-serperior-early': 'Early-Pace Serperior',
+      'bw-serperior-black': 'Exclusives Gothitelle & Mandibuzz (Black)',
+      'bw-serperior-white': 'Exclusives Reuniclus & Braviary (White)',
+      'bw-emboar': 'Offensive Emboar (Unova)',
+      'bw-emboar-early': 'Early-Pace Emboar',
+      'bw-emboar-black': 'Exclusives Gothitelle & Mandibuzz (Black)',
+      'bw-emboar-white': 'Exclusives Reuniclus & Braviary (White)',
+      'bw-samurott': 'Versatile Samurott (Unova)',
+      'bw-samurott-early': 'Early-Pace Samurott',
+      'bw-samurott-black': 'Exclusives Gothitelle & Mandibuzz (Black)',
+      'bw-samurott-white': 'Exclusives Reuniclus & Braviary (White)',
+      'bw-swords-of-justice': 'Swords of Justice (Pre-League)',
+      'bw-black-reshiram': 'Supreme Reshiram & Tornadus (Black)',
+      'bw-white-zekrom': 'Supreme Zekrom & Thundurus (White)',
       'b2-serperior': 'Balanced Serperior (Black 2)',
       'b2-serperior-early': 'Early-Pace Serperior',
       'b2-serperior-alt': 'Sweepers & Setup Serperior',
@@ -519,6 +536,36 @@ export const en: TranslationDictionary = {
         'Ho-Oh (Bell Tower pre-League), Raikou, and Entei alongside Red Gyarados, Lapras, and Heracross in HeartGold.',
       'ss-legendary-lugia':
         'Lugia (Whirl Islands pre-League), Raikou, and Entei alongside Red Gyarados, Lapras, and Tyranitar in SoulSilver.',
+      'bw-serperior':
+        'Darmanitan, Krookodile, Jellicent, Galvantula (Compound Eyes Thunder), and Archeops (Plume Fossil) form a lethal Surf + Fly Unova team.',
+      'bw-serperior-early':
+        'Nearly complete before Gym 4: Excadrill (Wellspring), Seismitoad (Pinwheel), Darmanitan, Sigilyph, and Scrafty (Desert Resort).',
+      'bw-serperior-black':
+        'Combines exclusives Gothitelle and Mandibuzz with Chandelure, Excadrill, and Jellicent to dominate the Elite 4, N, and Ghetsis.',
+      'bw-serperior-white':
+        'Combines exclusives Reuniclus and Braviary with Chandelure, Excadrill, and Jellicent in one of White strongest squads.',
+      'bw-emboar':
+        'Krookodile, Jellicent, Galvantula, Sigilyph, and Haxorus bring overwhelming offense against the Elite 4 and Ghetsis.',
+      'bw-emboar-early':
+        'Excadrill (Wellspring), Seismitoad (Pinwheel), Zebstrika (Route 3), Lilligant (Pinwheel/trade), and Archeops (Fossil) shine early.',
+      'bw-emboar-black':
+        'Pairs exclusives Gothitelle and Mandibuzz with Excadrill, Carracosta (Cover Fossil), and Galvantula.',
+      'bw-emboar-white':
+        'Pairs exclusives Reuniclus and Braviary with Excadrill, Carracosta (Cover Fossil), and Galvantula.',
+      'bw-samurott':
+        'Darmanitan, Excadrill, Galvantula, Sigilyph, and Haxorus — Unova heaviest hitters with Surf + Fly.',
+      'bw-samurott-early':
+        'Lilligant (Pinwheel/trade) + Darmanitan, Krookodile, Scrafty, and Archeops (Desert Resort / Fossil) build a blazing early core.',
+      'bw-samurott-black':
+        'Features exclusives Gothitelle and Mandibuzz alongside Chandelure, Krookodile, and Levitate Eelektross.',
+      'bw-samurott-white':
+        'Features exclusives Reuniclus and Braviary alongside Chandelure, Krookodile, and Levitate Eelektross.',
+      'bw-swords-of-justice':
+        'Cobalion, Terrakion, and Virizion catchable pre-League + Chandelure, Jellicent, and Archeops.',
+      'bw-black-reshiram':
+        "Pokémon Black signature legendaries — Reshiram (N's Castle) and Tornadus — with Excadrill, Jellicent, Galvantula, and Haxorus.",
+      'bw-white-zekrom':
+        "Pokémon White signature legendaries — Zekrom (N's Castle) and Thundurus — with Chandelure, Jellicent, Reuniclus, and Haxorus.",
       'b2-serperior':
         'Lucario, Darmanitan, Jellicent, Magnezone, and exclusive Mandibuzz (Route 4) — complete Surf + Fly no-trade Unova team.',
       'b2-serperior-early':

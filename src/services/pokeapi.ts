@@ -272,6 +272,15 @@ export async function fetchPokemonEncountersForVersion(
   for (const supp of supplemental) {
     const suppPrefix = supp.locationAreaSlug.replace(/-area$|-b\d+f$|-summit$|-7f$/, '');
     const existingIdx = entries.findIndex((e) => {
+      // Curated fossil entries supersede PokéAPI's raw revival-lab gift entry
+      // (PokéAPI lists the revival city like Rustboro/Oreburgh instead of when the fossil is actually obtainable)
+      if (
+        supp.method === 'fossil' &&
+        e.isGiftOrSpecial &&
+        (e.method === 'gift' || e.conditions.some((c) => /fossil|amber/i.test(c)))
+      ) {
+        return true;
+      }
       if (e.locationAreaSlug === supp.locationAreaSlug) {
         return e.method === supp.method || (e.isGiftOrSpecial && supp.isGiftOrSpecial);
       }

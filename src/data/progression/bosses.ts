@@ -117,6 +117,26 @@ const HGSS_KEY_BATTLES: KeyBattle[] = [
   { id: 'lance', name: 'Lance', role: 'champion', stageId: 'before-league', types: ['dragon', 'flying'], isLeague: true },
 ];
 
+const BW_BLACK_KEY_BATTLES: KeyBattle[] = [
+  { id: 'striaton-trio', name: 'Cilan / Chili / Cress', role: 'gym-1', stageId: 'before-gym-1', types: ['grass', 'fire', 'water'] },
+  { id: 'lenora', name: 'Lenora', role: 'gym-2', stageId: 'before-gym-2', types: ['normal'] },
+  { id: 'burgh', name: 'Burgh', role: 'gym-3', stageId: 'before-gym-3', types: ['bug'] },
+  { id: 'elesa', name: 'Elesa', role: 'gym-4', stageId: 'before-gym-4', types: ['electric'] },
+  { id: 'clay', name: 'Clay', role: 'gym-5', stageId: 'before-gym-5', types: ['ground'] },
+  { id: 'skyla', name: 'Skyla', role: 'gym-6', stageId: 'before-gym-6', types: ['flying'] },
+  { id: 'brycen', name: 'Brycen', role: 'gym-7', stageId: 'before-gym-7', types: ['ice'] },
+  { id: 'drayden', name: 'Drayden', role: 'gym-8', stageId: 'before-gym-8', types: ['dragon'] },
+  { id: 'shauntal', name: 'Shauntal', role: 'elite-4', stageId: 'before-league', types: ['ghost'], isLeague: true },
+  { id: 'grimsley', name: 'Grimsley', role: 'elite-4', stageId: 'before-league', types: ['dark'], isLeague: true },
+  { id: 'caitlin', name: 'Caitlin', role: 'elite-4', stageId: 'before-league', types: ['psychic'], isLeague: true },
+  { id: 'marshal', name: 'Marshal', role: 'elite-4', stageId: 'before-league', types: ['fighting'], isLeague: true },
+  { id: 'n-ghetsis', name: 'N & Ghetsis', role: 'champion', stageId: 'before-league', types: ['dragon', 'dark', 'steel'], isLeague: true },
+];
+
+const BW_WHITE_KEY_BATTLES: KeyBattle[] = BW_BLACK_KEY_BATTLES.map((b) =>
+  b.id === 'drayden' ? { ...b, id: 'iris-gym', name: 'Iris' } : b,
+);
+
 const B2W2_KEY_BATTLES: KeyBattle[] = [
   { id: 'cheren', name: 'Cheren', role: 'gym-1', stageId: 'before-gym-1', types: ['normal'] },
   { id: 'roxie', name: 'Roxie', role: 'gym-2', stageId: 'before-gym-2', types: ['poison'] },
@@ -144,6 +164,8 @@ const BATTLES_BY_VERSION: Record<string, KeyBattle[]> = {
   platinum: PLATINUM_KEY_BATTLES,
   heartgold: HGSS_KEY_BATTLES,
   soulsilver: HGSS_KEY_BATTLES,
+  black: BW_BLACK_KEY_BATTLES,
+  white: BW_WHITE_KEY_BATTLES,
   'black-2': B2W2_KEY_BATTLES,
   'white-2': B2W2_KEY_BATTLES,
 };
