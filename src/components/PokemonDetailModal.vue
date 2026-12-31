@@ -29,7 +29,6 @@ import JohtoMap from './maps/JohtoMap.vue';
 import KantoMap from './maps/KantoMap.vue';
 import SinnohMap from './maps/SinnohMap.vue';
 import UnovaMap from './maps/UnovaMap.vue';
-import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
   pokemon: PokemonSummary;
@@ -221,7 +220,17 @@ function formatCondition(cond: string): string {
               </span>
             </div>
             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-              <TypeBadge v-for="type in pokemon.types" :key="type" :type="type" size="xs" />
+              <span
+                v-for="type in pokemon.types"
+                :key="type"
+                class="inline-flex items-center gap-1.5 rounded-md border border-[var(--rd-border)] bg-[var(--rd-surface)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--rd-ink)]"
+              >
+                <span
+                  class="h-2 w-2 rounded-full shrink-0"
+                  :style="{ backgroundColor: TYPE_COLORS[type].bg }"
+                />
+                {{ t.types[type] }}
+              </span>
               <span class="ml-1 font-mono-data text-[11px] font-bold opacity-90">
                 {{ t.team.bstLabel }} {{ pokemon.baseStatTotal }}
               </span>
