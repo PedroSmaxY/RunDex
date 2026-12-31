@@ -269,6 +269,7 @@ function formatCondition(cond: string): string {
               v-else-if="isJohtoVersion"
               :encounters="encounters"
               :active-slug="activeSlug"
+              :version-id="version.id"
               :loading="loading"
               @select-location="selectMapLocation"
             />

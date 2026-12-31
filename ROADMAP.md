@@ -25,7 +25,7 @@ Evolution plan for **PokéRoute Planner**, designed for community collaboration.
 | Generation | Version | Curation Status | Notes |
 | --- | --- | --- | --- |
 | Gen 1 | Red / Blue / Yellow | Pending | Encounters available on PokéAPI |
-| Gen 2 | Gold / Silver / Crystal | Pending | Encounters available on PokéAPI |
+| Gen 2 | Gold / Silver / Crystal | **Curated** | Full GSC Johto/Kanto routes, Gen 2 exclusives & Crystal omissions, Odd Egg, GSC level caps, SVG map & presets |
 | Gen 3 | Ruby / Sapphire | **Curated** | Full Hoenn routes, exclusives, gifts/statics, Steven Champion, SVG map & presets |
 | Gen 3 | FireRed / LeafGreen | **Curated** | Routes, caves, Safari Zone, gifts, post-game |
 | Gen 3 | Emerald | **Curated** | Full Hoenn routes, Emerald-absent list, Juan/Wallace bosses, SVG map & presets |

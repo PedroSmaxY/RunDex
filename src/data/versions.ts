@@ -172,7 +172,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'original-johto',
     maxDexId: 251,
     accentColor: '#d97706',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'silver',
@@ -183,7 +184,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'original-johto',
     maxDexId: 251,
     accentColor: '#94a3b8',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
   {
     id: 'crystal',
@@ -194,7 +196,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'original-johto',
     maxDexId: 251,
     accentColor: '#06b6d4',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
   },
 
   // Gen 5

@@ -482,3 +482,56 @@ describe('progression — Black / White Unova curation', () => {
     expect(getSupplementalEncounters(637, 'black')[0]?.stageId).toBe('post-game');
   });
 });
+
+describe('progression — Gold / Silver / Crystal Johto Gen 2 curation', () => {
+  it('classifies Kanto & Mt. Silver as post-game and enforces GSC legendary/dungeon splits', () => {
+    for (const versionId of ['gold', 'silver', 'crystal']) {
+      expect(resolveLocationStage(versionId, 'mt-silver-top', 'walk').stageId).toBe('post-game');
+      expect(resolveLocationStage(versionId, 'kanto-route-1-area', 'walk').stageId).toBe('post-game');
+      expect(resolveLocationStage(versionId, 'new-bark-town-area', 'gift').stageId).toBe('starter');
+      expect(resolveLocationStage(versionId, 'goldenrod-city-bills-house', 'gift').stageId).toBe('before-gym-4');
+      expect(resolveLocationStage(versionId, 'union-cave-b2f', 'only-one').stageId).toBe('before-gym-5');
+      expect(resolveLocationStage(versionId, 'mt-mortar-lower-cave', 'gift').stageId).toBe('before-league');
+      expect(resolveLocationStage(versionId, 'dragons-den-area', 'gift').stageId).toBe('before-league');
+      expect(resolveLocationStage(versionId, 'new-bark-town-area', 'surf').stageId).toBe('before-gym-5');
+      expect(resolveLocationStage(versionId, 'new-bark-town-area', 'super-rod').stageId).toBe('post-game');
+    }
+
+    // Ho-Oh (Tin Tower) & Lugia (Whirl Islands B3F) & Suicune (Crystal Tin Tower 1F) splits
+    expect(resolveLocationStage('gold', 'bell-tower-roof', 'only-one').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('gold', 'whirl-islands-b3f', 'only-one').stageId).toBe('post-game');
+    expect(resolveLocationStage('silver', 'whirl-islands-b3f', 'only-one').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('silver', 'bell-tower-roof', 'only-one').stageId).toBe('post-game');
+    expect(resolveLocationStage('crystal', 'bell-tower-1f', 'only-one').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('crystal', 'bell-tower-roof', 'only-one').stageId).toBe('before-gym-8');
+    expect(resolveLocationStage('crystal', 'whirl-islands-b3f', 'only-one').stageId).toBe('post-game');
+    expect(resolveLocationStage('gold', 'national-park-area', 'walk').stageId).toBe('before-gym-3');
+    expect(resolveLocationStage('gold', 'johto-route-35-area', 'walk').stageId).toBe('before-gym-3');
+  });
+
+  it('maps Gold vs Silver vs Crystal exclusives (including Teddiursa/Phanpy Gen 2 split & Crystal-absent Mareep)', () => {
+    // Teddiursa (#216) is Gold/Crystal (excluded in Silver); Phanpy (#231) is Silver/Crystal (excluded in Gold)
+    expect(isVersionExclusiveExcluded('silver', 216)).toBe(true);
+    expect(isVersionExclusiveExcluded('gold', 216)).toBe(false);
+    expect(isVersionExclusiveExcluded('crystal', 216)).toBe(false);
+
+    expect(isVersionExclusiveExcluded('gold', 231)).toBe(true);
+    expect(isVersionExclusiveExcluded('silver', 231)).toBe(false);
+    expect(isVersionExclusiveExcluded('crystal', 231)).toBe(false);
+
+    // Mareep (#179), Girafarig (#203), Remoraid (#223) absent in Crystal
+    for (const id of [179, 180, 181, 203, 223, 224]) {
+      expect(isVersionExclusiveExcluded('crystal', id)).toBe(true);
+      expect(getVersionExclusivityOwner('crystal', id)).toBe('Gold / Silver');
+      expect(isVersionExclusiveExcluded('gold', id)).toBe(false);
+      expect(isVersionExclusiveExcluded('silver', id)).toBe(false);
+    }
+
+    // Crystal Odd Egg & ExtremeSpeed Dratini & Static Suicune
+    expect(getSupplementalEncounters(239, 'crystal')[0]?.stageId).toBe('before-gym-3');
+    expect(getSupplementalEncounters(239, 'gold')).toHaveLength(0);
+    expect(getSupplementalEncounters(147, 'crystal')[0]?.stageId).toBe('before-league');
+    expect(getSupplementalEncounters(245, 'crystal')[0]?.stageId).toBe('before-gym-8');
+    expect(getSupplementalEncounters(245, 'gold')[0]?.stageId).toBe('before-gym-4');
+  });
+});

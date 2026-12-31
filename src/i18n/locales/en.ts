@@ -132,6 +132,8 @@ export const en: TranslationDictionary = {
       'rse-wailmer': 'Fished with Good Rod anywhere in Hoenn — covers Surf, Dive, Waterfall, and Strength late-game.',
       'sinnoh-bibarel': 'Bidoof on Route 201 (before Gym 1) — the ultimate HM Helper: Cut, Rock Smash, Strength, Rock Climb, Surf, and Waterfall.',
       'sinnoh-staravia': 'Starly on Route 201 — easy backup for Fly and Defog without crowding your main team.',
+      'gsc-furret': 'Sentret on Route 29 — covers Cut, Strength, and Surf without crowding your main team.',
+      'gsc-gyarados': 'Guaranteed Red Gyarados at Lake of Rage — handles Surf, Waterfall, Whirlpool, and Strength in Gen 2.',
       'hgss-furret': 'Sentret on Route 29 — handles Cut, Strength, Rock Smash, Surf, and Whirlpool effortlessly.',
       'hgss-quagsire': 'Wooper on Route 32 — useful in battle and covers Surf, Waterfall, Whirlpool, Strength, Rock Smash, and Flash.',
       'bw-watchog': 'Patrat on Route 1 (before Gym 1) — covers Cut, Strength, and Flash without crowding your main team.',
@@ -353,6 +355,20 @@ export const en: TranslationDictionary = {
       'ruby-legendary-groudon': 'Supreme Groudon & Latios (Ruby)',
       'sapphire-legendary-kyogre': 'Supreme Kyogre & Latias (Sapphire)',
       'emerald-legendary-weather-trio': 'Full Weather Trio (Emerald)',
+      'gsc-meganium': 'Balanced Meganium (Gold / Silver)',
+      'gsc-meganium-early': 'Early-Pace Meganium (Johto)',
+      'c-meganium': 'Crystal Stones Arcanine & Donphan',
+      'gsc-typhlosion': 'Classic Typhlosion (Gold / Silver)',
+      'gsc-typhlosion-early': 'Early-Pace Typhlosion (Johto)',
+      'g-typhlosion': 'Exclusive Ursaring & Typhlosion (Gold)',
+      's-typhlosion': 'Exclusives Skarmory & Donphan (Silver)',
+      'c-typhlosion': 'Speed & Coverage Typhlosion (Crystal)',
+      'gsc-feraligatr': 'Classic Feraligatr (Gold / Silver)',
+      'gsc-feraligatr-early': 'Early-Pace Feraligatr (Johto)',
+      'c-feraligatr': 'Crystal Stones Feraligatr',
+      'g-legendary-hooh': 'Supreme Ho-Oh & Beasts (Gold)',
+      's-legendary-lugia': 'Supreme Lugia & Beasts (Silver)',
+      'c-legendary-suicune': 'Supreme Suicune & Dragonite (Crystal)',
       'hg-meganium': 'Balanced Meganium (HeartGold)',
       'hg-meganium-early': 'Early-Pace Meganium',
       'hg-meganium-alt': 'Raw Power Meganium (HeartGold)',
@@ -510,6 +526,34 @@ export const en: TranslationDictionary = {
         'Uses exclusives Ninetales and Skarmory with Red Gyarados, Ampharos, and Quagsire for maximum defensive solidity.',
       'ss-meganium-alt':
         'Pairs exclusives Ninetales and Ursaring with Lapras, Crobat, and Espeon for huge physical and special League power.',
+      'gsc-meganium':
+        'Ampharos (ThunderPunch + FirePunch), Lapras (Ice Beam), Crobat, Heracross, and Espeon with zero post-game stone locks.',
+      'gsc-meganium-early':
+        'Quagsire (Route 32), Fearow, Heracross (Headbutt), Hypno (Route 34), and Magneton build a fast core in any Gen 2 version.',
+      'c-meganium':
+        'Leverages Crystal pre-League evolution stones (Arcanine & Jolteon) alongside Lapras, Crobat, and morning Route 46 Donphan.',
+      'gsc-typhlosion':
+        'ThunderPunch Typhlosion + Ampharos, Lapras, Crobat, Heracross, and Espeon cruise through every Gym and Champion Lance.',
+      'gsc-typhlosion-early':
+        'Quagsire (Earthquake), Crobat, Heracross, Espeon, and Magneton deliver fast pacing and zero stone dependencies.',
+      'g-typhlosion':
+        'Pairs Gold-exclusive Ursaring with Ampharos, Lapras, Fearow, and Espeon for massive physical and special output.',
+      's-typhlosion':
+        'Combines Silver-exclusives Skarmory and Donphan with Ampharos, Lapras, and Espeon for rock-solid defense vs Lance.',
+      'c-typhlosion':
+        'Magneton (Tri Attack in Crystal), Lapras, Crobat, Donphan, and Espeon form a fast, breeding-free squad.',
+      'gsc-feraligatr':
+        'Feraligatr (Surf + Ice Punch), Ampharos, Crobat, Heracross, Espeon, and Miltank (Body Slam + Milk Drink) dominate Johto.',
+      'gsc-feraligatr-early':
+        'Fearow, Heracross, Espeon, Magneton, and Hypno (Route 34 with Ice + Fire Punch) come online early and handle Lance.',
+      'c-feraligatr':
+        'Arcanine (Pokégear Fire Stone), Magneton, Crobat, Donphan, and Espeon maximize Crystal exclusive perks.',
+      'g-legendary-hooh':
+        'Ho-Oh (Tin Tower pre-League in Gold), Raikou, and Entei alongside Red Gyarados, Lapras, and Heracross.',
+      's-legendary-lugia':
+        'Lugia (Whirl Islands pre-League in Silver), Raikou, and Entei alongside Skarmory, Donphan, and Lapras.',
+      'c-legendary-suicune':
+        'Suicune (Tin Tower in Crystal), Raikou, Entei, and the ExtremeSpeed Dratini evolved into Dragonite + Arcanine and Espeon.',
       'hg-typhlosion':
         'Classic no-trade squad with Ampharos, Lapras, Heracross, Crobat, and Mamoswine to dismantle Lance.',
       'hg-typhlosion-early':

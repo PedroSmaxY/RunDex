@@ -1,5 +1,6 @@
 import type { PresetTeam } from '../../types';
 import { HOENN_RSE_PRESETS } from './hoennRse';
+import { JOHTO_GSC_PRESETS } from './johtoGsc';
 import { JOHTO_HGSS_PRESETS } from './johtoHgss';
 import { KANTO_FRLG_PRESETS } from './kantoFrlg';
 import { SINNOH_DPPT_PRESETS } from './sinnohDpPt';
@@ -10,6 +11,7 @@ export const ALL_PRESETS: PresetTeam[] = [
   ...KANTO_FRLG_PRESETS,
   ...HOENN_RSE_PRESETS,
   ...SINNOH_DPPT_PRESETS,
+  ...JOHTO_GSC_PRESETS,
   ...JOHTO_HGSS_PRESETS,
   ...UNOVA_BW_PRESETS,
   ...UNOVA_B2W2_PRESETS,

@@ -7,6 +7,7 @@ import type { EncounterEntry } from '../../types';
 const props = defineProps<{
   encounters: EncounterEntry[];
   activeSlug: string | null;
+  versionId?: string;
   loading?: boolean;
 }>();
 
@@ -16,6 +17,11 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const hoveredKey = ref<string | null>(null);
+const isGsc = computed(() => ['gold', 'silver', 'crystal'].includes(props.versionId ?? ''));
+
+const visibleMapNodes = computed(() =>
+  isGsc.value ? JOHTO_MAP_NODES.filter((n) => n.id !== 'safari-zone') : JOHTO_MAP_NODES,
+);
 
 const pins = computed(() => {
   const byCoord = new Map<
@@ -79,7 +85,7 @@ const CAVE_LANDMARKS = [
         viewBox="0 0 560 350"
         :class="['block h-auto w-full select-none transition-opacity', showEmptyState ? 'opacity-35' : 'opacity-100']"
         role="img"
-        aria-label="Johto Region Map (HeartGold / SoulSilver)"
+        :aria-label="isGsc ? 'Johto Region Map (Gold / Silver / Crystal)' : 'Johto Region Map (HeartGold / SoulSilver)'"
       >
         <defs>
           <pattern id="johto-water-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -143,8 +149,8 @@ const CAVE_LANDMARKS = [
           <path d="M 278 174 L 234 164" />
           <!-- Ecruteak -> Olivine -->
           <path d="M 224 112 L 138 112 L 138 166" />
-          <!-- Cianwood -> Safari Zone -->
-          <path d="M 88 236 L 64 214 L 54 174" />
+          <!-- Cianwood -> Safari Zone (HGSS only) -->
+          <path v-if="!isGsc" d="M 88 236 L 64 214 L 54 174" />
           <!-- Ecruteak -> Mahogany -> Lake of Rage / Blackthorn -->
           <path d="M 224 112 L 312 112 L 396 112" />
           <path d="M 312 112 L 312 58" />
@@ -172,7 +178,7 @@ const CAVE_LANDMARKS = [
         </g>
 
         <!-- City & Town Nodes -->
-        <g v-for="node in JOHTO_MAP_NODES" :key="node.id">
+        <g v-for="node in visibleMapNodes" :key="node.id">
           <rect
             :x="node.x - (node.size === 'city' ? 5 : 4)"
             :y="node.y - (node.size === 'city' ? 5 : 4)"
@@ -275,7 +281,7 @@ const CAVE_LANDMARKS = [
         <span>{{ activePin.label }}</span>
         <span class="font-bold text-emerald-400">{{ activePin.maxChance }}%</span>
       </div>
-      <span v-else class="text-slate-400">Johto (HGSS)</span>
+      <span v-else class="text-slate-400">{{ isGsc ? 'Johto (GSC)' : 'Johto (HGSS)' }}</span>
 
       <div class="flex items-center gap-3 text-[10px] text-slate-400">
         <span class="inline-flex items-center gap-1">

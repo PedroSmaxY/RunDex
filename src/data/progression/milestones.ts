@@ -70,6 +70,20 @@ const PLATINUM_MILESTONES: GameMilestone[] = [
   { stageId: 'post-game', levelCap: 100, bossName: 'Battle Zone', unlockNote: 'Super Rod, Stark Mountain, Survival Area, Snowpoint Temple' },
 ];
 
+const GSC_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: "Prof. Elm's Lab" },
+  { stageId: 'before-gym-1', levelCap: 9, bossName: 'Falkner', unlockNote: 'Route 29–31, Sprout Tower, Dark Cave' },
+  { stageId: 'before-gym-2', levelCap: 16, bossName: 'Bugsy', unlockNote: 'Route 32–33, Union Cave, Slowpoke Well, Old Rod' },
+  { stageId: 'before-gym-3', levelCap: 20, bossName: 'Whitney', unlockNote: 'HM01 Cut, Ilex Forest, TM02 Headbutt, Goldenrod, Game Corner' },
+  { stageId: 'before-gym-4', levelCap: 25, bossName: 'Morty', unlockNote: "Route 35–37, National Park, Sudowoodo, Burned Tower, Bill's Eevee" },
+  { stageId: 'before-gym-5', levelCap: 30, bossName: 'Chuck', unlockNote: 'HM03 Surf, Olivine, Route 40–41, Cianwood, Good Rod' },
+  { stageId: 'before-gym-6', levelCap: 35, bossName: 'Jasmine', unlockNote: 'HM02 Fly, Olivine Lighthouse, Olivine Gym' },
+  { stageId: 'before-gym-7', levelCap: 31, bossName: 'Pryce', unlockNote: 'HM04 Strength, Route 42–43, Lake of Rage, Rocket HQ' },
+  { stageId: 'before-gym-8', levelCap: 40, bossName: 'Clair', unlockNote: 'HM06 Whirlpool, HM07 Waterfall, Radio Tower, Ice Path' },
+  { stageId: 'before-league', levelCap: 50, bossName: 'Champion Lance', unlockNote: "Dragon's Den, Tohjo Falls, Route 26–27, Victory Road, Indigo Plateau" },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Kanto & Red', unlockNote: '8 Kanto Gyms, Super Rod, Snorlax, Mt. Silver (Red Lv. 81)' },
+];
+
 const HGSS_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5, bossName: "Prof. Elm's Lab" },
   { stageId: 'before-gym-1', levelCap: 13, bossName: 'Falkner', unlockNote: 'Route 29–31, Sprout Tower, Dark Cave' },
@@ -143,6 +157,9 @@ const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
   diamond: DP_MILESTONES,
   pearl: DP_MILESTONES,
   platinum: PLATINUM_MILESTONES,
+  gold: GSC_MILESTONES,
+  silver: GSC_MILESTONES,
+  crystal: GSC_MILESTONES,
   heartgold: HGSS_MILESTONES,
   soulsilver: HGSS_MILESTONES,
   black: BW_BLACK_MILESTONES,

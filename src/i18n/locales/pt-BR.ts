@@ -130,6 +130,8 @@ export const ptBR: TranslationDictionary = {
       'rse-wailmer': 'Pescado com Good Rod em qualquer mar de Hoenn — resolve Surf, Dive, Waterfall e Strength no late-game.',
       'sinnoh-bibarel': 'Bidoof na Rota 201 (antes do 1º ginásio) — o maior HM Helper da história: cobre Cut, Rock Smash, Strength e Rock Climb (além de Surf e Waterfall).',
       'sinnoh-staravia': 'Starly na Rota 201 — reserva fácil para Fly e Defog sem gastar espaços do time principal.',
+      'gsc-furret': 'Sentret já aparece na Rota 29 — resolve Cut, Strength e Surf sem gastar golpes do time principal.',
+      'gsc-gyarados': 'Gyarados Vermelho garantido no Lake of Rage — resolve Surf, Waterfall, Whirlpool e Strength na Gen 2.',
       'hgss-furret': 'Sentret já aparece na Rota 29 — resolve Cut, Strength, Rock Smash, Surf e Whirlpool sem gastar golpes do time principal.',
       'hgss-quagsire': 'Wooper na Rota 32 — além de útil em batalha, cobre Surf, Waterfall, Whirlpool, Strength, Rock Smash e Flash.',
       'bw-watchog': 'Patrat na Rota 1 (antes do 1º ginásio) — resolve Cut, Strength e Flash sem ocupar golpes do time principal.',
@@ -352,6 +354,20 @@ export const ptBR: TranslationDictionary = {
       'ruby-legendary-groudon': 'Supremo Groudon & Latios (Ruby)',
       'sapphire-legendary-kyogre': 'Supremo Kyogre & Latias (Sapphire)',
       'emerald-legendary-weather-trio': 'Trio do Clima Completo (Emerald)',
+      'gsc-meganium': 'Equilibrado Meganium (Gold / Silver)',
+      'gsc-meganium-early': 'Ritmo Rápido Meganium (Johto)',
+      'c-meganium': 'Exclusivo Arcanine & Donphan (Crystal)',
+      'gsc-typhlosion': 'Clássico Typhlosion (Gold / Silver)',
+      'gsc-typhlosion-early': 'Ritmo Rápido Typhlosion (Johto)',
+      'g-typhlosion': 'Exclusivo Ursaring & Typhlosion (Gold)',
+      's-typhlosion': 'Exclusivos Skarmory & Donphan (Silver)',
+      'c-typhlosion': 'Velocidade & Cobertura Typhlosion (Crystal)',
+      'gsc-feraligatr': 'Clássico Feraligatr (Gold / Silver)',
+      'gsc-feraligatr-early': 'Ritmo Rápido Feraligatr (Johto)',
+      'c-feraligatr': 'Pedras & Cobertura Feraligatr (Crystal)',
+      'g-legendary-hooh': 'Supremo Ho-Oh & Feras (Gold)',
+      's-legendary-lugia': 'Supremo Lugia & Feras (Silver)',
+      'c-legendary-suicune': 'Supremo Suicune & Dragonite (Crystal)',
       'hg-meganium': 'Equilibrado Meganium (HeartGold)',
       'hg-meganium-early': 'Ritmo Rápido Meganium',
       'hg-meganium-alt': 'Poder Bruto Meganium (HeartGold)',
@@ -509,6 +525,34 @@ export const ptBR: TranslationDictionary = {
         'Aproveita os exclusivos Ninetales e Skarmory junto com Gyarados Vermelho, Ampharos e Quagsire para máxima solidez defensiva.',
       'ss-meganium-alt':
         'Traz os exclusivos Ninetales e Ursaring com Lapras, Crobat e Espeon — altíssimo poder físico e especial na Liga.',
+      'gsc-meganium':
+        'Ampharos (ThunderPunch + FirePunch), Lapras (Ice Beam), Crobat, Heracross e Espeon sem depender de pedras pós-game.',
+      'gsc-meganium-early':
+        'Quagsire (Rota 32), Fearow, Heracross (Headbutt), Hypno (Rota 34) e Magneton fecham o time cedo em qualquer versão de Johto.',
+      'c-meganium':
+        'Aproveita as pedras pré-Liga de Crystal (Arcanine e Jolteon) junto com Lapras, Crobat e Donphan (Rota 46 de manhã).',
+      'gsc-typhlosion':
+        'Typhlosion com ThunderPunch + Ampharos, Lapras, Crobat, Heracross e Espeon dominam todos os ginásios e o Campeão Lance.',
+      'gsc-typhlosion-early':
+        'Quagsire (Earthquake), Crobat, Heracross, Espeon e Magneton entregam ritmo rápido e zero dependência de pedras.',
+      'g-typhlosion':
+        'Usa o exclusivo Ursaring (Gold) junto com Ampharos, Lapras, Fearow e Espeon para enorme poder físico e especial.',
+      's-typhlosion':
+        'Combina os exclusivos Skarmory e Donphan (Silver) com Ampharos, Lapras e Espeon — defesa de ferro contra Lance.',
+      'c-typhlosion':
+        'Magneton (Tri Attack em Crystal), Lapras, Crobat, Donphan e Espeon formam um time veloz e sem depender de breeding.',
+      'gsc-feraligatr':
+        'Feraligatr (Surf + Ice Punch), Ampharos, Crobat, Heracross, Espeon e Miltank (Body Slam + Milk Drink) destroem Johto.',
+      'gsc-feraligatr-early':
+        'Fearow, Heracross, Espeon, Magneton e Hypno (Rota 34 com Ice Punch + Fire Punch) fecham cedo e vencem Lance com folga.',
+      'c-feraligatr':
+        'Arcanine (Fire Stone via Pokégear), Magneton, Crobat, Donphan e Espeon tiram o máximo das mecânicas exclusivas de Crystal.',
+      'g-legendary-hooh':
+        'Ho-Oh (Tin Tower pré-Liga em Gold), Raikou e Entei junto com Gyarados Vermelho, Lapras e Heracross.',
+      's-legendary-lugia':
+        'Lugia (Whirl Islands pré-Liga em Silver), Raikou e Entei junto com Skarmory, Donphan e Lapras.',
+      'c-legendary-suicune':
+        'Suicune (Tin Tower em Crystal), Raikou, Entei e o Dratini com ExtremeSpeed evoluído para Dragonite + Arcanine e Espeon.',
       'hg-typhlosion':
         'Time clássico sem trocas com Ampharos, Lapras, Heracross, Crobat e Mamoswine (Ancient Power no Move Relearner) para destruir Lance.',
       'hg-typhlosion-early':

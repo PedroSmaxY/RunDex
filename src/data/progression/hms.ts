@@ -130,6 +130,48 @@ const VERSION_HM_HELPERS: Record<string, HmHelperTip[]> = {
       tipKey: 'sinnoh-staravia',
     },
   ],
+  gold: [
+    {
+      pokemonId: 162,
+      pokemonName: 'Furret',
+      hmMoves: ['Cut', 'Strength', 'Surf'],
+      tipKey: 'gsc-furret',
+    },
+    {
+      pokemonId: 130,
+      pokemonName: 'Gyarados',
+      hmMoves: ['Surf', 'Waterfall', 'Whirlpool', 'Strength'],
+      tipKey: 'gsc-gyarados',
+    },
+  ],
+  silver: [
+    {
+      pokemonId: 162,
+      pokemonName: 'Furret',
+      hmMoves: ['Cut', 'Strength', 'Surf'],
+      tipKey: 'gsc-furret',
+    },
+    {
+      pokemonId: 130,
+      pokemonName: 'Gyarados',
+      hmMoves: ['Surf', 'Waterfall', 'Whirlpool', 'Strength'],
+      tipKey: 'gsc-gyarados',
+    },
+  ],
+  crystal: [
+    {
+      pokemonId: 162,
+      pokemonName: 'Furret',
+      hmMoves: ['Cut', 'Strength', 'Surf'],
+      tipKey: 'gsc-furret',
+    },
+    {
+      pokemonId: 130,
+      pokemonName: 'Gyarados',
+      hmMoves: ['Surf', 'Waterfall', 'Whirlpool', 'Strength'],
+      tipKey: 'gsc-gyarados',
+    },
+  ],
   heartgold: [
     {
       pokemonId: 162,
