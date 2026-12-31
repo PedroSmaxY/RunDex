@@ -94,11 +94,12 @@ const NON_CAMPAIGN_AREA_PATTERN =
 
 async function main() {
   const t0 = Date.now();
-  const [versionsMod, progressionMod, milestonesMod, typeChartMod] = await Promise.all([
+  const [versionsMod, progressionMod, milestonesMod, typeChartMod, pokeapiMod] = await Promise.all([
     bundleAndImport(path.join(ROOT, 'src', 'data', 'versions.ts')),
     bundleAndImport(path.join(ROOT, 'src', 'data', 'progression', 'index.ts')),
     bundleAndImport(path.join(ROOT, 'src', 'data', 'progression', 'milestones.ts')),
     bundleAndImport(path.join(ROOT, 'src', 'utils', 'typeChart.ts')),
+    bundleAndImport(path.join(ROOT, 'src', 'services', 'pokeapi.ts')),
   ]);
 
   const { GAME_VERSIONS } = versionsMod;
@@ -110,6 +111,7 @@ async function main() {
   } = progressionMod;
   const { getMilestonesForVersion } = milestonesMod;
   const { STAGE_ORDER } = typeChartMod;
+  const { aggregateMethodEncounters } = pokeapiMod;
 
   const curatedVersions = GAME_VERSIONS.filter((v) => v.curated);
   const maxDex = Math.max(...curatedVersions.map((v) => v.maxDexId));
@@ -240,14 +242,19 @@ async function main() {
       if (NON_CAMPAIGN_AREA_PATTERN.test(area.location_area.name)) continue;
       const vd = area.version_details.find((v) => v.version.name === versionId);
       if (!vd) continue;
-      const seenMethods = new Set();
+      const detailsByMethod = new Map();
       for (const det of vd.encounter_details) {
         const m = det.method.name;
-        if (NON_CAMPAIGN_AREA_PATTERN.test(m) || seenMethods.has(m)) continue;
+        if (NON_CAMPAIGN_AREA_PATTERN.test(m)) continue;
         const conds = (det.condition_values ?? []).map((c) => c.name);
         if (conds.some((c) => NON_CAMPAIGN_AREA_PATTERN.test(c))) continue;
-        seenMethods.add(m);
-        const resolved = resolveLocationStage(versionId, area.location_area.name, m);
+        const list = detailsByMethod.get(m);
+        if (list) list.push(det);
+        else detailsByMethod.set(m, [det]);
+      }
+      for (const [m, rawDetails] of detailsByMethod.entries()) {
+        const agg = aggregateMethodEncounters(rawDetails);
+        const resolved = resolveLocationStage(versionId, area.location_area.name, m, agg.conditions);
         entries.push({
           stageId: resolved.stageId,
           stageOrder: resolved.stageOrder,

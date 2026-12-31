@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resolveLocationStage } from '../src/data/progression';
 import { aggregateMethodEncounters } from '../src/services/pokeapi';
 import { formatMoveName, localizeEncounterNote } from '../src/utils/format';
 
@@ -109,5 +110,32 @@ describe('formatMoveName & localizeEncounterNote', () => {
     expect(localizeEncounterNote('Trade a Cottonee in Black 2', 'pt-BR')).toBe(
       'Troque um Cottonee em Black 2',
     );
+  });
+});
+
+describe('resolveLocationStage condition & method gates', () => {
+  it('gates Gen 4 Dual-Slot, Poké Radar, Radio, and Swarm encounters on early routes to post-game', () => {
+    expect(
+      resolveLocationStage('pearl', 'sinnoh-route-201-area', 'walk', ['slot2-firered']).stageId,
+    ).toBe('post-game');
+    expect(
+      resolveLocationStage('platinum', 'sinnoh-route-202-area', 'walk', ['radar-on']).stageId,
+    ).toBe('post-game');
+    expect(
+      resolveLocationStage('pearl', 'sinnoh-route-201-area', 'walk', ['swarm-yes']).stageId,
+    ).toBe('post-game');
+    expect(
+      resolveLocationStage('heartgold', 'johto-route-29-area', 'walk', ['radio-hoenn']).stageId,
+    ).toBe('post-game');
+  });
+
+  it('keeps Gen 2 Swarms in main-game and enforces Honey Tree / SquirtBottle / Surf gates', () => {
+    expect(
+      resolveLocationStage('crystal', 'dark-cave-violet-city-entrance', 'walk', ['swarm-yes']).stageId,
+    ).toBe('before-gym-1');
+    expect(resolveLocationStage('platinum', 'sinnoh-route-205-south-towards-floaroma-town', 'honey-tree').stageId).toBe(
+      'before-gym-2',
+    );
+    expect(resolveLocationStage('firered', 'pallet-town-area', 'surf').stageId).toBe('before-gym-6');
   });
 });

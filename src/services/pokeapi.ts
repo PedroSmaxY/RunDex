@@ -416,7 +416,12 @@ export async function fetchPokemonEncountersForVersion(
       seenKey.add(key);
 
       const agg = aggregateMethodEncounters(rawDetails);
-      const resolved = resolveLocationStage(version.id, area.location_area.name, method);
+      const resolved = resolveLocationStage(
+        version.id,
+        area.location_area.name,
+        method,
+        agg.conditions,
+      );
       entries.push({
         locationAreaSlug: area.location_area.name,
         locationName: formatSlugTitle(area.location_area.name),

@@ -91,6 +91,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     excludedExclusives: RED_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
       'old-rod': 'before-gym-3',
+      pokeflute: 'before-gym-4',
       'good-rod': 'before-gym-5',
       'super-rod': 'before-gym-5',
       surf: 'before-gym-6',
@@ -103,6 +104,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     excludedExclusives: BLUE_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
       'old-rod': 'before-gym-3',
+      pokeflute: 'before-gym-4',
       'good-rod': 'before-gym-5',
       'super-rod': 'before-gym-5',
       surf: 'before-gym-6',
@@ -115,6 +117,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     excludedExclusives: YELLOW_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
       'old-rod': 'before-gym-3',
+      pokeflute: 'before-gym-4',
       'good-rod': 'before-gym-5',
       'super-rod': 'before-gym-5',
       surf: 'before-gym-6',
@@ -127,6 +130,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     excludedExclusives: FIRERED_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
       'old-rod': 'before-gym-3',
+      pokeflute: 'before-gym-4',
       'good-rod': 'before-gym-5',
       'super-rod': 'before-gym-5',
       surf: 'before-gym-6',
@@ -140,6 +144,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     excludedExclusives: LEAFGREEN_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
       'old-rod': 'before-gym-3',
+      pokeflute: 'before-gym-4',
       'good-rod': 'before-gym-5',
       'super-rod': 'before-gym-5',
       surf: 'before-gym-6',
@@ -202,6 +207,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-1',
       'rock-smash': 'before-gym-2',
+      'honey-tree': 'before-gym-2',
       'good-rod': 'before-gym-3',
       surf: 'before-gym-6',
       'super-rod': 'post-game',
@@ -215,6 +221,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-1',
       'rock-smash': 'before-gym-2',
+      'honey-tree': 'before-gym-2',
       'good-rod': 'before-gym-3',
       surf: 'before-gym-6',
       'super-rod': 'post-game',
@@ -228,6 +235,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-1',
       'rock-smash': 'before-gym-2',
+      'honey-tree': 'before-gym-2',
       'good-rod': 'before-gym-4',
       surf: 'before-gym-6',
       'super-rod': 'post-game',
@@ -245,6 +253,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'headbutt-low': 'before-gym-3',
       'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
+      'squirt-bottle': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
       whirlpool: 'before-gym-8',
@@ -263,6 +272,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'headbutt-low': 'before-gym-3',
       'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
+      'squirt-bottle': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
       whirlpool: 'before-gym-8',
@@ -281,6 +291,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'headbutt-low': 'before-gym-3',
       'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
+      'squirt-bottle': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
       whirlpool: 'before-gym-8',
@@ -299,6 +310,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'headbutt-low': 'before-gym-3',
       'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
+      'squirt-bottle': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
       whirlpool: 'before-gym-8',
@@ -317,6 +329,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'headbutt-low': 'before-gym-3',
       'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
+      'squirt-bottle': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
       whirlpool: 'before-gym-8',
@@ -373,10 +386,14 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
   },
 };
 
+const POST_GAME_ALWAYS_CONDITION_PATTERN = /^(radar-on|slot2-|radio-hoenn|radio-sinnoh)/;
+const GEN2_VERSIONS = new Set(['gold', 'silver', 'crystal']);
+
 export function resolveLocationStage(
   versionId: string,
   locationAreaSlug: string,
   method?: string,
+  conditions?: string[],
 ): { stageId: CampaignStageId; stageOrder: number; isPostGame: boolean; note?: string } {
   const versionRules = PROGRESSION_BY_VERSION[versionId];
   if (!versionRules) {
@@ -402,12 +419,24 @@ export function resolveLocationStage(
     }
   }
 
-  // Enforce method unlock gates (e.g. Surf / Old Rod / Good Rod / Super Rod)
+  // Enforce method unlock gates (e.g. Surf / Old Rod / Good Rod / Super Rod / Rock Smash / Headbutt)
   const methodGate = method ? versionRules.methodMinStage[method] : undefined;
   let finalStage = areaStage;
   if (methodGate) {
     if (areaStage === 'unmapped' || STAGE_ORDER[methodGate] > STAGE_ORDER[areaStage]) {
       finalStage = methodGate;
+    }
+  }
+
+  // Enforce post-game condition gates (Poké Radar, Dual-Slot GBA, Hoenn/Sinnoh Radio, Gen 4+ Swarms)
+  if (conditions && conditions.length > 0) {
+    const isPostGameCondition = conditions.some(
+      (c) =>
+        POST_GAME_ALWAYS_CONDITION_PATTERN.test(c) ||
+        (c === 'swarm-yes' && !GEN2_VERSIONS.has(versionId)),
+    );
+    if (isPostGameCondition) {
+      finalStage = 'post-game';
     }
   }
 

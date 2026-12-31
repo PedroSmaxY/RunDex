@@ -463,10 +463,7 @@ function toggleExpand(id: number) {
                     <div>
                       <span class="block font-semibold text-[var(--rd-muted)]">{{ t.routes.levelRangeLabel }}</span>
                       <span class="font-mono-data font-bold text-[var(--rd-ink)]">
-                        Lv. {{ slot.encounters[0].minLevel }}
-                        <template v-if="slot.encounters[0].maxLevel > slot.encounters[0].minLevel">
-                          –{{ slot.encounters[0].maxLevel }}
-                        </template>
+                        Lv. {{ slot.encounters[0].maxLevel > slot.encounters[0].minLevel ? `${slot.encounters[0].minLevel}–${slot.encounters[0].maxLevel}` : slot.encounters[0].minLevel }}
                       </span>
                     </div>
                   </div>

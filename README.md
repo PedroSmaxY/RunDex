@@ -53,8 +53,9 @@ npm run dev
 
 ```text
 nuxt.config.ts                # Nuxt 4 config (Tailwind v4, @nuxtjs/i18n, prerender)
-public/                       # Brand icons, site.webmanifest & Open Graph banner
+public/                       # Brand icons, OG banner & prebuilt static data (public/data/)
 scripts/
+├── generate-static-catalog.mjs # Precomputes public/data/ Pokédex & Journey stage bundles
 └── verify-pokeapi-data.mjs   # PokéAPI move legality verifier
 src/
 ├── pages/                    # Home Hub (index.vue) & Planner (game/[versionId].vue)
