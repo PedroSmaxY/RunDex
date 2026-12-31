@@ -16,6 +16,23 @@
   --rd-accent: #DC2626;
   --rd-shadow: 0 2px 0 rgba(30, 36, 48, 0.16), 0 6px 14px -6px rgba(30, 36, 48, 0.12);
   --rd-shadow-sm: 0 2px 0 rgba(30, 36, 48, 0.14), 0 3px 8px -4px rgba(30, 36, 48, 0.10);
+  /* Cartographic Map Tokens — Studio Ivory Atlas */
+  --rd-map-ocean: #D7E9F5;
+  --rd-map-ocean-grid: #B2CFE3;
+  --rd-map-shelf: #EAF4FB;
+  --rd-map-shadow: rgba(21, 35, 52, 0.16);
+  --rd-map-land: #A9D6AF;
+  --rd-map-land-high: #91C498;
+  --rd-map-coast: #4D865A;
+  --rd-map-desert: #EBD8AD;
+  --rd-map-desert-line: #C7AD74;
+  --rd-map-road-casing: #2C3A4B;
+  --rd-map-road: #FFFDF7;
+  --rd-map-bridge: #94A3B8;
+  --rd-map-water-route: #0284C7;
+  --rd-map-label: #151922;
+  --rd-map-label-halo: #F6F5F1;
+  --rd-map-landmark-label: #78350F;
 }
 
 .dark {
@@ -30,6 +47,23 @@
   --rd-accent: #F87171;
   --rd-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.45);
   --rd-shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.45), 0 4px 10px -4px rgba(0, 0, 0, 0.35);
+  /* Cartographic Map Tokens — PokéGear Slate Radar */
+  --rd-map-ocean: #0E233A;
+  --rd-map-ocean-grid: #1B3959;
+  --rd-map-shelf: #173858;
+  --rd-map-shadow: rgba(4, 10, 20, 0.55);
+  --rd-map-land: #265341;
+  --rd-map-land-high: #1E4435;
+  --rd-map-coast: #509474;
+  --rd-map-desert: #6B5735;
+  --rd-map-desert-line: #947B4E;
+  --rd-map-road-casing: #09131F;
+  --rd-map-road: #E5CFA0;
+  --rd-map-bridge: #94A3B8;
+  --rd-map-water-route: #38BDF8;
+  --rd-map-label: #F1F5F9;
+  --rd-map-label-halo: #0B101B;
+  --rd-map-landmark-label: #FDE68A;
 }
 
 @layer base {

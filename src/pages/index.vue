@@ -357,20 +357,20 @@ onMounted(() => {
               {{ t.home.heroSubtitle }}
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--rd-ink)]">
-              <Compass class="h-3.5 w-3.5 text-[#DC2626]" />
-              {{ t.home.pillJourney }}
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--rd-ink)]">
-              <Layers class="h-3.5 w-3.5 text-[#059669]" />
-              {{ t.home.pillPresets }}
-            </span>
-            <span class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1 text-xs font-semibold text-[var(--rd-ink)]">
-              <ArrowRight class="h-3.5 w-3.5 text-[#0284C7]" />
-              {{ t.home.pillRoutes }}
-            </span>
-          </div>
+          <ul class="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--rd-border-soft)] pt-4 text-xs font-semibold text-[var(--rd-muted)]">
+            <li class="inline-flex items-center gap-1.5">
+              <Compass class="h-3.5 w-3.5 text-[#DC2626] shrink-0" />
+              <span>{{ t.home.pillJourney }}</span>
+            </li>
+            <li class="inline-flex items-center gap-1.5">
+              <Layers class="h-3.5 w-3.5 text-[#059669] shrink-0" />
+              <span>{{ t.home.pillPresets }}</span>
+            </li>
+            <li class="inline-flex items-center gap-1.5">
+              <ArrowRight class="h-3.5 w-3.5 text-[#0284C7] shrink-0" />
+              <span>{{ t.home.pillRoutes }}</span>
+            </li>
+          </ul>
         </div>
 
         <!-- Quick Start by Starter -->
@@ -678,11 +678,19 @@ onMounted(() => {
                 :to="localePath(`/game/${ver.id}`)"
                 class="group rd-card rounded-xl overflow-hidden transition hover:-translate-y-0.5 flex flex-col"
               >
-                <div class="flex items-center justify-between border-b border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-3 py-1.5">
-                  <span class="h-1 w-7 rounded-full bg-[var(--rd-muted)]/30" />
-                  <span class="font-mono-data text-[11px] font-bold text-[var(--rd-muted)]">
-                    {{ ver.generationLabel.split('·')[1]?.trim() ?? ver.generationLabel }}
-                  </span>
+                <div class="flex items-center justify-between gap-2 border-b border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-3 py-1.5">
+                  <span class="h-1 w-7 rounded-full bg-[var(--rd-muted)]/30 shrink-0" />
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span
+                      v-if="savedVersions[ver.id]?.team?.length"
+                      class="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono-data text-[10px] font-bold text-emerald-700 dark:text-emerald-300 leading-none"
+                    >
+                      {{ savedVersions[ver.id].team.length }}/6
+                    </span>
+                    <span class="font-mono-data text-[11px] font-bold text-[var(--rd-muted)] truncate">
+                      {{ ver.generationLabel.split('·')[1]?.trim() ?? ver.generationLabel }}
+                    </span>
+                  </div>
                 </div>
 
                 <div class="flex flex-1 flex-col justify-between gap-2.5 p-3">
@@ -719,41 +727,33 @@ onMounted(() => {
                       :src="mascotSpriteUrl(ver.id)"
                       :alt="ver.name"
                       loading="lazy"
-                      class="relative z-10 h-14 w-14 shrink-0 object-contain pixelated drop-shadow-sm transition-transform group-hover:scale-110"
+                      class="relative z-10 h-14 w-14 shrink-0 object-contain drop-shadow-sm transition-transform group-hover:scale-110"
                       @error="onSpriteError($event, VERSION_MASCOT_ID[ver.id] ?? 25, ver.id)"
                     />
                   </div>
 
                   <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-0.5">
+                    <div class="flex items-center gap-1 min-w-0">
                       <span
                         v-for="sid in getStarterIdsForVersion(ver.id)"
                         :key="sid"
-                        class="flex h-8 w-8 items-center justify-center overflow-hidden"
+                        class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden"
                       >
                         <img
                           :src="spriteUrl(sid, ver.id)"
                           :alt="STARTER_NAMES[sid] ?? `#${sid}`"
                           loading="lazy"
                           :class="[
-                            'h-full w-full object-contain pixelated',
+                            'h-full w-full object-contain',
                             starterScaleClass(ver.generation),
                           ]"
                           @error="onSpriteError($event, sid)"
                         />
                       </span>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                      <span
-                        v-if="savedVersions[ver.id]?.team?.length"
-                        class="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono-data text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
-                      >
-                        {{ savedVersions[ver.id].team.length }}/6
-                      </span>
-                      <span class="font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]">
-                        {{ t.home.presetsCount.replace('{count}', String(getPresetsForVersion(ver.id).length)) }}
-                      </span>
-                    </div>
+                    <span class="font-mono-data text-[11px] font-semibold text-[var(--rd-muted)] whitespace-nowrap shrink-0">
+                      {{ t.home.presetsCount.replace('{count}', String(getPresetsForVersion(ver.id).length)) }}
+                    </span>
                   </div>
                 </div>
               </NuxtLink>

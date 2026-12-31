@@ -314,6 +314,7 @@ function selectMobileTab(tab: MobilePlannerTab) {
           >
             <RouteGuide
               :team="team"
+              :version="selectedVersion"
               :loading-ids="loadingEncounters"
               @inspect-pokemon="inspectingPokemon = $event"
             />

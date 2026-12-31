@@ -43,7 +43,21 @@ const localePath = useLocalePath();
 
       <!-- Editorial Links & Attribution -->
       <div class="flex flex-col gap-1.5 md:items-end">
-        <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-[var(--rd-ink)]">
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs font-semibold text-[var(--rd-ink)]">
+          <span class="text-[var(--rd-muted)] font-medium">
+            {{ t.app.builtBy }}
+            <a
+              href="https://github.com/PedroSmaxY"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-bold text-[var(--rd-ink)] underline-offset-4 transition hover:text-[var(--rd-accent)] hover:underline"
+            >
+              PedroSmaxY
+            </a>
+          </span>
+
+          <span class="text-[var(--rd-border-soft)]" aria-hidden="true">/</span>
+
           <a
             href="https://github.com/PedroSmaxY/RunDex"
             target="_blank"

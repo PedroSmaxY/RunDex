@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronUp, Compass, Loader2, MapPin } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { ChevronDown, ChevronUp, Compass, Loader2, Map as MapIcon, MapPin } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import { resolveHoennCoords } from '../data/maps/hoennCoordinates';
+import { resolveJohtoCoords } from '../data/maps/johtoCoordinates';
+import { resolveKantoCoordinate } from '../data/maps/kantoCoordinates';
+import { resolveSinnohCoords } from '../data/maps/sinnohCoordinates';
+import { resolveUnovaCoords } from '../data/maps/unovaCoordinates';
 import { useI18n } from '../i18n';
-import type { TeamSlot } from '../types';
-import { formatSlugTitle } from '../utils/format';
+import type { EncounterEntry, GameVersion, TeamSlot } from '../types';
+import { formatSlugTitle, getVersionSpriteUrl, localizeEncounterNote } from '../utils/format';
 import { TYPE_COLORS } from '../utils/typeChart';
+import HoennMap from './maps/HoennMap.vue';
+import JohtoMap from './maps/JohtoMap.vue';
+import KantoMap from './maps/KantoMap.vue';
+import SinnohMap from './maps/SinnohMap.vue';
+import UnovaMap from './maps/UnovaMap.vue';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
   team: TeamSlot[];
+  version?: GameVersion;
   loadingIds: Set<number>;
 }>();
 
@@ -16,8 +27,34 @@ const emit = defineEmits<{
   inspectPokemon: [pokemon: TeamSlot['pokemon']];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const expandedIds = ref<Set<number>>(new Set());
+const activeView = ref<'timeline' | 'map'>('timeline');
+const selectedMapSlug = ref<string | null>(null);
+
+const isKantoVersion = computed(() =>
+  ['firered', 'leafgreen', 'red', 'blue', 'yellow'].includes(props.version?.id ?? ''),
+);
+const isHoennVersion = computed(() =>
+  ['ruby', 'sapphire', 'emerald', 'omega-ruby', 'alpha-sapphire'].includes(props.version?.id ?? ''),
+);
+const isSinnohVersion = computed(() =>
+  ['diamond', 'pearl', 'platinum', 'brilliant-diamond', 'shining-pearl'].includes(props.version?.id ?? ''),
+);
+const isJohtoVersion = computed(() =>
+  ['heartgold', 'soulsilver', 'gold', 'silver', 'crystal'].includes(props.version?.id ?? ''),
+);
+const isUnovaVersion = computed(() =>
+  ['black-2', 'white-2', 'black', 'white'].includes(props.version?.id ?? ''),
+);
+const hasRegionMap = computed(
+  () =>
+    isKantoVersion.value ||
+    isHoennVersion.value ||
+    isSinnohVersion.value ||
+    isJohtoVersion.value ||
+    isUnovaVersion.value,
+);
 
 const sortedTeam = computed(() =>
   [...props.team].sort((a, b) => {
@@ -27,6 +64,67 @@ const sortedTeam = computed(() =>
     return a.pokemon.id - b.pokemon.id;
   }),
 );
+
+// Primary capture location per team member (plus fallback encounters) for the unified Region Map
+const teamMapEncounters = computed<EncounterEntry[]>(() => {
+  const list: EncounterEntry[] = [];
+  for (const slot of sortedTeam.value) {
+    if (slot.encounters[0]) {
+      list.push(slot.encounters[0]);
+    }
+  }
+  return list;
+});
+
+watch(
+  teamMapEncounters,
+  (list) => {
+    if (list.length === 0) {
+      selectedMapSlug.value = null;
+      return;
+    }
+    if (!selectedMapSlug.value || !list.some((e) => e.locationAreaSlug === selectedMapSlug.value)) {
+      selectedMapSlug.value = list[0].locationAreaSlug;
+    }
+  },
+  { immediate: true },
+);
+
+function resolveActiveMapCoord(slug: string): { x: number; y: number; label: string } | null {
+  if (isKantoVersion.value) return resolveKantoCoordinate(slug);
+  if (isHoennVersion.value) return resolveHoennCoords(slug);
+  if (isSinnohVersion.value) return resolveSinnohCoords(slug);
+  if (isJohtoVersion.value) return resolveJohtoCoords(slug) ?? resolveKantoCoordinate(slug);
+  if (isUnovaVersion.value) return resolveUnovaCoords(slug);
+  return null;
+}
+
+const selectedPinCoord = computed(() =>
+  selectedMapSlug.value ? resolveActiveMapCoord(selectedMapSlug.value) : null,
+);
+
+const matchingSlotsAtSelectedLocation = computed(() => {
+  if (!selectedMapSlug.value) return [];
+  const targetCoord = selectedPinCoord.value;
+  return sortedTeam.value
+    .map((slot) => {
+      const exact = slot.encounters.find((e) => e.locationAreaSlug === selectedMapSlug.value);
+      if (exact) return { slot, enc: exact };
+      if (!targetCoord) return null;
+      const samePin = slot.encounters.find((e) => {
+        const c = resolveActiveMapCoord(e.locationAreaSlug);
+        return c !== null && c.x === targetCoord.x && c.y === targetCoord.y;
+      });
+      return samePin ? { slot, enc: samePin } : null;
+    })
+    .filter((item): item is { slot: TeamSlot; enc: EncounterEntry } => item !== null);
+});
+
+function onMapHover(slug: string | null) {
+  if (slug) {
+    selectedMapSlug.value = slug;
+  }
+}
 
 function toggleExpand(id: number) {
   const next = new Set(expandedIds.value);
@@ -38,12 +136,46 @@ function toggleExpand(id: number) {
 
 <template>
   <section class="rd-card rounded-2xl p-4 sm:p-5">
-    <div class="mb-4 pb-2.5 border-b border-[var(--rd-border-soft)]">
-      <div class="flex items-center gap-2">
-        <Compass class="h-5 w-5 text-[var(--rd-accent)]" />
-        <h2 class="font-display text-base font-extrabold text-[var(--rd-ink)]">{{ t.routes.title }}</h2>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[var(--rd-border-soft)]">
+      <div>
+        <div class="flex items-center gap-2">
+          <Compass class="h-5 w-5 text-[var(--rd-accent)]" />
+          <h2 class="font-display text-base font-extrabold text-[var(--rd-ink)]">{{ t.routes.title }}</h2>
+        </div>
+        <p class="text-xs text-[var(--rd-muted)]">{{ t.routes.subtitle }}</p>
       </div>
-      <p class="text-xs text-[var(--rd-muted)]">{{ t.routes.subtitle }}</p>
+
+      <div
+        v-if="hasRegionMap"
+        class="inline-flex rounded-lg border-2 border-[var(--rd-border)] bg-[var(--rd-inset)] p-0.5"
+      >
+        <button
+          type="button"
+          @click="activeView = 'timeline'"
+          :class="[
+            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer',
+            activeView === 'timeline'
+              ? 'bg-[var(--rd-surface)] text-[var(--rd-ink)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
+          ]"
+        >
+          <Compass class="h-3.5 w-3.5" />
+          {{ t.routes.viewTimeline }}
+        </button>
+        <button
+          type="button"
+          @click="activeView = 'map'"
+          :class="[
+            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer',
+            activeView === 'map'
+              ? 'bg-[var(--rd-surface)] text-[var(--rd-ink)] shadow-xs'
+              : 'text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
+          ]"
+        >
+          <MapIcon class="h-3.5 w-3.5" />
+          {{ t.routes.viewMap }}
+        </button>
+      </div>
     </div>
 
     <div
@@ -54,8 +186,113 @@ function toggleExpand(id: number) {
     </div>
 
     <div v-else class="space-y-5">
+      <!-- Unified Team Region Map View -->
+      <div v-if="activeView === 'map' && hasRegionMap && version" class="space-y-3">
+        <p class="text-xs text-[var(--rd-muted)]">
+          {{ t.routes.mapTeamHint }}
+        </p>
+
+        <KantoMap
+          v-if="isKantoVersion"
+          :encounters="teamMapEncounters"
+          :active-slug="selectedMapSlug"
+          :version-id="version.id"
+          :loading="loadingIds.size > 0"
+          @select-location="selectedMapSlug = $event"
+          @hover-location="onMapHover"
+        />
+        <HoennMap
+          v-else-if="isHoennVersion"
+          :encounters="teamMapEncounters"
+          :active-slug="selectedMapSlug"
+          :loading="loadingIds.size > 0"
+          @select-location="selectedMapSlug = $event"
+          @hover-location="onMapHover"
+        />
+        <SinnohMap
+          v-else-if="isSinnohVersion"
+          :encounters="teamMapEncounters"
+          :active-slug="selectedMapSlug"
+          :loading="loadingIds.size > 0"
+          @select-location="selectedMapSlug = $event"
+          @hover-location="onMapHover"
+        />
+        <JohtoMap
+          v-else-if="isJohtoVersion"
+          :encounters="teamMapEncounters"
+          :active-slug="selectedMapSlug"
+          :version-id="version.id"
+          :loading="loadingIds.size > 0"
+          @select-location="selectedMapSlug = $event"
+          @hover-location="onMapHover"
+        />
+        <UnovaMap
+          v-else-if="isUnovaVersion"
+          :encounters="teamMapEncounters"
+          :active-slug="selectedMapSlug"
+          :version-id="version.id"
+          :loading="loadingIds.size > 0"
+          @select-location="selectedMapSlug = $event"
+          @hover-location="onMapHover"
+        />
+
+        <!-- Team members found at the selected map pin -->
+        <div
+          v-if="matchingSlotsAtSelectedLocation.length > 0"
+          class="rd-inset rounded-xl p-3 space-y-2"
+        >
+          <p class="font-mono-data text-[10px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
+            {{ t.routes.mapSelectedLocation }} · {{ selectedPinCoord?.label ?? matchingSlotsAtSelectedLocation[0].enc.locationName }}
+          </p>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              v-for="item in matchingSlotsAtSelectedLocation"
+              :key="`map-hit-${item.slot.pokemon.id}`"
+              type="button"
+              @click="emit('inspectPokemon', item.slot.pokemon)"
+              class="flex items-center justify-between gap-2.5 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-2.5 py-2 text-left transition hover:border-[var(--rd-border)] cursor-pointer"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] p-0.5">
+                  <img
+                    :src="
+                      item.enc.obtainedPokemonId && item.enc.obtainedPokemonId !== item.slot.pokemon.id
+                        ? getVersionSpriteUrl(item.enc.obtainedPokemonId, version.id)
+                        : item.slot.pokemon.sprite
+                    "
+                    :alt="item.enc.obtainedPokemonName ?? item.slot.pokemon.displayName"
+                    class="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-extrabold text-[var(--rd-ink)]">
+                    <template v-if="item.enc.obtainedPokemonName && item.enc.obtainedPokemonId !== item.slot.pokemon.id">
+                      {{ item.enc.obtainedPokemonName }}
+                      <span class="font-semibold text-[var(--rd-muted)]">→ {{ item.slot.pokemon.displayName }}</span>
+                    </template>
+                    <template v-else-if="item.slot.obtainedFromName">
+                      {{ item.slot.obtainedFromName }}
+                      <span class="font-semibold text-[var(--rd-muted)]">→ {{ item.slot.pokemon.displayName }}</span>
+                    </template>
+                    <template v-else>
+                      {{ item.slot.pokemon.displayName }}
+                    </template>
+                  </p>
+                  <p class="truncate text-[11px] text-[var(--rd-muted)]">
+                    {{ item.enc.locationName }} · {{ t.methods[item.enc.method] ?? formatSlugTitle(item.enc.method) }} · Lv. {{ item.enc.minLevel }}
+                  </p>
+                </div>
+              </div>
+              <span class="shrink-0 font-mono-data text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+                {{ item.enc.chance }}%
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Visual Journey Timeline -->
-      <div class="rd-inset rounded-xl p-3.5 sm:p-4">
+      <div v-else class="rd-inset rounded-xl p-3.5 sm:p-4">
         <p class="mb-3 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
           {{ t.routes.timelineTitle }}
         </p>
@@ -165,7 +402,7 @@ function toggleExpand(id: number) {
               @click="emit('inspectPokemon', slot.pokemon)"
             >
               <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)]">
-                <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-12 w-12 object-contain pixelated transition-transform hover:scale-105" />
+                <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-12 w-12 object-contain transition-transform hover:scale-105" />
               </div>
               <div class="min-w-0 flex-1 flex flex-wrap items-center gap-1.5">
                 <TypeBadge v-for="type in slot.pokemon.types" :key="type" :type="type" size="xs" />
@@ -237,7 +474,7 @@ function toggleExpand(id: number) {
                     v-if="slot.encounters[0].note"
                     class="mt-2 text-[11px] font-medium text-[var(--rd-muted)]"
                   >
-                    {{ slot.encounters[0].note }}
+                    {{ localizeEncounterNote(slot.encounters[0].note, locale) }}
                   </p>
                   <div
                     v-if="slot.encounters[0].conditions.length > 0"

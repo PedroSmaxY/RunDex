@@ -6,18 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Prebuilt Static Pokédex & Journey Stage Bundles (`public/data/`):** Added `scripts/generate-static-catalog.mjs` and `src/services/staticCatalog.ts` to serve all 649 Gen 1–5 Pokémon summaries (including historical `past_types` and `past_abilities`) and precomputed Journey Mode stage maps for all 20 curated versions from two lightweight static JSON bundles, cutting first-load catalog and Journey hydration from 300–600 PokéAPI requests down to instant load (< 50ms) with seamless PokéAPI fallback.
+
 ### Changed
+- **Team Rating Calibration (`src/utils/teamRating.ts`):** Tightened Defense base score and BST power curve, added a low-BST / unevolved member penalty (`BST < 380`), and capped incomplete teams (`< 6` slots) so partial or unevolved rosters can no longer reach Rank S.
 - **Mobile & iOS Safari Planner UX Overhaul:**
   - Replaced the fixed bottom navigation bar with a **Sticky Top Segmented Tab Bar** (`Team`, `Catalog`, `Coverage`, `Routes`) on `< lg` viewports, eliminating iOS Safari double-tap conflicts, dynamic toolbar overlap, and virtual keyboard collisions while keeping desktop (`lg:`) unchanged.
   - Removed the `max-h-[400px]` inner scroll trap from `CatalogPanel.vue` on mobile so the catalog uses full-page natural scrolling, paired with a compact active team strip, removable filter chips, and a dedicated **Filters Bottom Sheet** (`useBodyScrollLock`).
   - Decluttered `HeaderBar.vue` on mobile by grouping secondary utility actions (`Share`, `Export`, `Import`, `Theme`, `Language`, `Clear Team`) into a clean overflow (`⋯`) menu.
   - Made empty `TeamSlots.vue` cards compact and tap-to-open the Catalog on mobile, upgraded mobile touch targets to 44px Apple HIG ergonomics, and converted `PokemonDetailModal`, `MovePickerModal`, and `PresetTeamsModal` into `92svh` Bottom Sheets with `overscroll-contain`, body scroll lock, and `env(safe-area-inset-bottom)` padding.
   - Replaced the horizontally scrolling defensive table in `CoverageMatrix.vue` with zero-scroll stacked type cards on `< sm`, and turned the mobile `RouteGuide.vue` timeline into a vertical connected step list so stage badges stay cleanly aligned.
-  - Unified the Home and Planner footers into a shared `AppFooter.vue` component with anchored brand lockup and editorial GitHub & PokéAPI links.
+  - Unified the Home and Planner footers into a shared `AppFooter.vue` component with anchored brand lockup, subtle `PedroSmaxY` authorship signature, and editorial GitHub & PokéAPI links.
+  - Refined the Home hero highlights (`src/pages/index.vue`) into a clean non-clickable feature strip to eliminate false button affordances.
+  - Added a direct **Region Map** view toggle inside `RouteGuide.vue` displaying all active team capture locations on one interactive map (with sticky pin hover, pre-evolution display, and shared-coordinate grouping), an expand-map toggle in `PokemonDetailModal.vue`, a scalable **Sub-Region Map Switcher** (`Johto | Kanto` in `JohtoMap.vue` rendering the full interactive `KantoMap.vue` for GSC/HGSS post-game encounters with auto-switching), and upgraded all 5 region SVG maps (`Kanto`, `Johto`, `Hoenn`, `Sinnoh`, `Unova`) to a unified theme-aware Tactical Atlas design (`--rd-map-*` tokens for Studio Ivory Light & PokéGear Slate Dark, dual-stroke roads, clean coastlines, and generous mobile touch targets).
   - Added native **Web Share API** (`navigator.share` via `src/utils/share.ts`) for iPhone/iOS and Android share sheets on both the Planner and Home saved teams, with automatic clipboard fallback on desktop and silent cancel handling.
   - Added `viewport-fit=cover` in `nuxt.config.ts` and synced `<meta name="theme-color">` with the active Studio Ivory / PokéGear Slate theme in `useTheme.ts`.
 
 ### Fixed
+- **PT-BR / EN Encounter Methods, Notes & Move Formatting:** Added missing Gen 4/5 encounter method translations (`Dark Grass`, `Cave Spots`, `Fishing`, `Bridge Spots`, etc.) in `pt-BR.ts` and `en.ts`, added `localizeEncounterNote()` for PT-BR supplemental encounter notes, added `formatMoveName()` to preserve official move hyphens (`X-Scissor`, `U-turn`, `Will-O-Wisp`, `Double-Edge`, etc.), and clarified pre-evolution capture origin on `TeamSlots.vue` cards (e.g., `Riolu · Antes do 1º Ginásio` on Lucario).
 - **PokéAPI Encounter Conditions & Chance Aggregation:** Filtered out default/negated PokéAPI condition flags (`swarm-no`, `radar-off`, `slot2-none`, `radio-off`, etc.) in `src/services/pokeapi.ts`, ignored optional `Dual-Slot` / `Radar` / `Swarm` / `Radio` branches whenever a Pokémon already has standard encounter slots in the same route, collapsed full all-day / all-season sets, and fixed chance aggregation across mutually exclusive condition branches (e.g. Gen 4 Sinnoh/Johto routes no longer show noisy tags or inflated encounter rates).
 - **README Contributors Badge:** Updated the Contributors link and `contrib.rocks` image URL from `PedroSmaxY/pokeroute-planner` to `PedroSmaxY/RunDex`.
 

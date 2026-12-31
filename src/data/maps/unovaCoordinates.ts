@@ -10,18 +10,18 @@ export const UNOVA_MAP_NODES: MapNode[] = [
   // Central-South & Central Unova
   { id: 'castelia-city', label: 'Castelia', x: 254, y: 266, labelX: 254, labelY: 282, anchor: 'middle', size: 'city' },
   { id: 'nimbasa-city', label: 'Nimbasa', x: 254, y: 184, labelX: 266, labelY: 187, anchor: 'start', size: 'city' },
-  { id: 'driftveil-city', label: 'Driftveil', x: 162, y: 184, labelX: 150, labelY: 187, anchor: 'end', size: 'city' },
-  { id: 'mistralton-city', label: 'Mistralton', x: 112, y: 120, labelX: 100, labelY: 123, anchor: 'end', size: 'city' },
-  { id: 'icirrus-city', label: 'Icirrus', x: 184, y: 74, labelX: 184, labelY: 61, anchor: 'middle', size: 'city' },
+  { id: 'driftveil-city', label: 'Driftveil', x: 162, y: 184, labelX: 162, labelY: 201, anchor: 'middle', size: 'city' },
+  { id: 'mistralton-city', label: 'Mistralton', x: 112, y: 120, labelX: 99, labelY: 123, anchor: 'end', size: 'city' },
+  { id: 'icirrus-city', label: 'Icirrus', x: 184, y: 74, labelX: 184, labelY: 60, anchor: 'middle', size: 'city' },
 
   // North & Northeast Unova
-  { id: 'opelucid-city', label: 'Opelucid', x: 272, y: 74, labelX: 272, labelY: 61, anchor: 'middle', size: 'city' },
-  { id: 'pokemon-league', label: 'League', x: 272, y: 30, labelX: 286, labelY: 34, anchor: 'start', size: 'city' },
-  { id: 'lacunosa-town', label: 'Lacunosa', x: 374, y: 84, labelX: 374, labelY: 71, anchor: 'middle', size: 'town' },
-  { id: 'humilau-city', label: 'Humilau', x: 472, y: 72, labelX: 472, labelY: 59, anchor: 'middle', size: 'city' },
+  { id: 'opelucid-city', label: 'Opelucid', x: 272, y: 74, labelX: 272, labelY: 91, anchor: 'middle', size: 'city' },
+  { id: 'pokemon-league', label: 'League', x: 272, y: 30, labelX: 286, labelY: 33, anchor: 'start', size: 'city' },
+  { id: 'lacunosa-town', label: 'Lacunosa', x: 374, y: 84, labelX: 374, labelY: 70, anchor: 'middle', size: 'town' },
+  { id: 'humilau-city', label: 'Humilau', x: 472, y: 72, labelX: 472, labelY: 58, anchor: 'middle', size: 'city' },
 
   // East Unova
-  { id: 'lentimas-town', label: 'Lentimas', x: 356, y: 152, labelX: 344, labelY: 155, anchor: 'end', size: 'town' },
+  { id: 'lentimas-town', label: 'Lentimas', x: 356, y: 152, labelX: 356, labelY: 138, anchor: 'middle', size: 'town' },
   { id: 'undella-town', label: 'Undella', x: 446, y: 152, labelX: 458, labelY: 155, anchor: 'start', size: 'town' },
 
   // Southeast Post-Game Loop
@@ -46,7 +46,7 @@ const UNOVA_LOCATION_RULES: Array<{ pattern: RegExp; x: number; y: number; label
   { pattern: /unova-route-5-|driftveil-drawbridge/i, x: 208, y: 184, label: 'Route 5 / Drawbridge' },
   { pattern: /driftveil-city|cold-storage|relic-passage|clay-tunnel|underground-ruins/i, x: 162, y: 184, label: 'Driftveil / Cold Storage' },
   { pattern: /unova-route-6-/i, x: 138, y: 156, label: 'Route 6' },
-  { pattern: /chargestone-cave/i, x: 122, y: 142, label: 'Chargestone Cave' },
+  { pattern: /chargestone-cave/i, x: 132, y: 146, label: 'Chargestone Cave' },
   { pattern: /mistralton-city|mistralton-cave|guidance-chamber/i, x: 112, y: 120, label: 'Mistralton City / Cave' },
   { pattern: /unova-route-7-|celestial-tower/i, x: 144, y: 98, label: 'Route 7 / Celestial Tower' },
   { pattern: /twist-mountain/i, x: 166, y: 88, label: 'Twist Mountain' },

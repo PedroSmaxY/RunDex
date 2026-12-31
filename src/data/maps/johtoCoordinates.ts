@@ -20,21 +20,19 @@ export const JOHTO_MAP_NODES: MapNode[] = [
   { id: 'cherrygrove-city', label: 'Cherrygrove', x: 344, y: 256, labelX: 344, labelY: 272, anchor: 'middle', size: 'town' },
   { id: 'new-bark-town', label: 'New Bark', x: 414, y: 256, labelX: 414, labelY: 272, anchor: 'middle', size: 'town' },
 
-  // Eastern Border (Indigo Plateau, Mt. Silver & Kanto Post-Game)
+  // Eastern Border (Indigo Plateau & Mt. Silver)
   { id: 'indigo-plateau', label: 'Indigo Plateau', x: 492, y: 124, labelX: 492, labelY: 110, anchor: 'middle', size: 'city' },
   { id: 'mt-silver', label: 'Mt. Silver', x: 460, y: 186, labelX: 448, labelY: 189, anchor: 'end', size: 'town' },
-  { id: 'kanto-postgame', label: 'Kanto (Pós-Game)', x: 506, y: 276, labelX: 506, labelY: 294, anchor: 'middle', size: 'city' },
 ];
 
+export const KANTO_POSTGAME_PATTERN =
+  /kanto-route-(?:[1-9]|1\d|2[0-5]|28)-|pallet-town|viridian-city|viridian-forest|pewter-city|mt-moon|cerulean-city|cerulean-cave|vermilion-city|ss-aqua|digletts-cave|rock-tunnel|kanto-power-plant|lavender-town|celadon-city|saffron-city|fuchsia-city|kanto-safari-zone|kanto-sea-route-19|kanto-sea-route-20|kanto-sea-route-21|seafoam-islands|cinnabar-island|roaming-kanto/i;
+
+export function isKantoPostGameLocation(locationAreaSlug: string): boolean {
+  return KANTO_POSTGAME_PATTERN.test(locationAreaSlug);
+}
+
 const JOHTO_LOCATION_RULES: Array<{ pattern: RegExp; x: number; y: number; label: string }> = [
-  // Kanto Post-Game Inset (checked first)
-  {
-    pattern:
-      /kanto-route-(?:[1-9]|1\d|2[0-5]|28)-|pallet-town|viridian-city|viridian-forest|pewter-city|mt-moon|cerulean-city|cerulean-cave|vermilion-city|ss-aqua|digletts-cave|rock-tunnel|kanto-power-plant|lavender-town|celadon-city|saffron-city|fuchsia-city|kanto-safari-zone|kanto-sea-route-19|kanto-sea-route-20|kanto-sea-route-21|seafoam-islands|cinnabar-island|roaming-kanto/i,
-    x: 506,
-    y: 276,
-    label: 'Kanto (Post-Game)',
-  },
   { pattern: /mt-silver/i, x: 460, y: 186, label: 'Mt. Silver' },
 
   // Starting Corridor & Violet

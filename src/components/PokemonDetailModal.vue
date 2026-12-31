@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle, ChevronRight, Clock, CloudSun, Loader2, MapPin, Plus, X } from 'lucide-vue-next';
+import { AlertTriangle, ChevronRight, Clock, CloudSun, Loader2, MapPin, Maximize2, Minimize2, Plus, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useBodyScrollLock } from '../composables/useBodyScrollLock';
 import { EVENT_ONLY_MYTHICAL_IDS, getVersionExclusivityOwner } from '../data/progression';
@@ -22,6 +22,7 @@ import {
   getAnimatedVersionSpriteUrl,
   getGenerationSpriteScaleClass,
   getVersionSpriteUrl,
+  localizeEncounterNote,
 } from '../utils/format';
 import { getRecommendedNatures } from '../utils/natures';
 import { TYPE_COLORS } from '../utils/typeChart';
@@ -45,7 +46,7 @@ const emit = defineEmits<{
   selectPokemon: [pokemonId: number];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 useBodyScrollLock();
 const loading = ref(true);
 const encounters = ref<EncounterEntry[]>([]);
@@ -54,6 +55,7 @@ const obtainedFromName = ref<string | undefined>(undefined);
 const activeSlug = ref<string | null>(null);
 const activeCardKey = ref<string | null>(null);
 const evolution = ref<EvolutionProfile | null>(null);
+const mapExpanded = ref(false);
 
 function encounterKey(enc: EncounterEntry): string {
   return `${enc.locationAreaSlug}-${enc.method}-${enc.obtainedPokemonId ?? props.pokemon.id}`;
@@ -185,7 +187,7 @@ function formatCondition(cond: string): string {
     class="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4 backdrop-blur-sm"
     @click.self="emit('close')"
   >
-    <div class="rd-card flex max-h-[92svh] sm:max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl max-sm:border-b-0 sm:rounded-2xl">
+    <div class="rd-card flex max-h-[92svh] sm:max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl max-sm:border-b-0 sm:rounded-2xl">
       <!-- Type-Colored Almanac Header Band (matches 6-slot Team cards) -->
       <div
         class="relative flex flex-col gap-3 border-b-2 border-[var(--rd-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5"
@@ -291,11 +293,22 @@ function formatCondition(cond: string): string {
         </div>
 
         <!-- Map + Stats Grid -->
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-[1.35fr_1fr]">
+        <div :class="['grid grid-cols-1 gap-4', mapExpanded ? 'md:grid-cols-1' : 'md:grid-cols-[1.45fr_1fr]']">
           <div>
-            <p class="mb-2 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
-              {{ t.pokedexModal.mapTitle }} ({{ version.name }})
-            </p>
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <p class="font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
+                {{ t.pokedexModal.mapTitle }} ({{ version.name }})
+              </p>
+              <button
+                type="button"
+                @click="mapExpanded = !mapExpanded"
+                class="hidden md:inline-flex items-center gap-1 rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2 py-0.5 text-[10px] font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
+                :title="mapExpanded ? 'Restore map size' : 'Expand map'"
+              >
+                <Minimize2 v-if="mapExpanded" class="h-3 w-3" />
+                <Maximize2 v-else class="h-3 w-3" />
+              </button>
+            </div>
             <KantoMap
               v-if="isKantoVersion"
               :encounters="encounters"
@@ -527,7 +540,7 @@ function formatCondition(cond: string): string {
                 v-if="enc.note"
                 class="mt-1.5 text-[11px] font-medium text-[var(--rd-ink)]"
               >
-                {{ enc.note }}
+                {{ localizeEncounterNote(enc.note, locale) }}
               </p>
 
               <!-- Time & Weather Conditions (only for versions that support them or explicit conditions) -->

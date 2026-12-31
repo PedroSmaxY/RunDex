@@ -21,6 +21,7 @@ export interface TranslationDictionary {
     currentMilestoneLabel: string;
     levelCapLabel: string;
     footerNote: string;
+    builtBy: string;
     backToGames: string;
     moreActions: string;
     tabTeam: string;
@@ -194,6 +195,10 @@ export interface TranslationDictionary {
     moreLocations: string;
     hideLocations: string;
     obtainViaLabel: string;
+    viewTimeline: string;
+    viewMap: string;
+    mapTeamHint: string;
+    mapSelectedLocation: string;
   };
   stages: Record<CampaignStageId, string>;
   bossRoles: Record<string, string>;

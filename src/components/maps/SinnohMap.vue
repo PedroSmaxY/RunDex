@@ -12,10 +12,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   selectLocation: [slug: string];
+  hoverLocation: [slug: string | null];
 }>();
 
 const { t } = useI18n();
 const hoveredKey = ref<string | null>(null);
+
+const mainlandPath =
+  'M 54 236 L 116 232 L 118 148 Q 118 142 126 140 L 184 128 L 204 34 Q 206 26 216 26 L 280 26 Q 288 26 288 34 L 288 124 L 354 148 L 420 170 L 424 234 L 490 234 Q 496 234 496 242 L 496 270 Q 496 276 488 276 L 404 284 L 364 304 L 266 300 L 186 290 L 160 326 L 78 328 Q 72 328 68 320 L 46 280 L 48 242 Q 48 236 54 236 Z';
+
+const leagueIslandPath = 'M 454 166 L 502 162 L 508 214 L 456 212 Z';
+const battleZonePath = 'M 374 92 L 426 36 L 486 42 L 500 124 L 444 134 L 376 126 Z';
 
 const pins = computed(() => {
   const byCoord = new Map<
@@ -64,117 +71,155 @@ const activePin = computed(() => {
 
 const showEmptyState = computed(() => !props.loading && pins.value.length === 0);
 
+function onPinEnter(pin: { key: string; slug: string }) {
+  hoveredKey.value = pin.key;
+  emit('hoverLocation', pin.slug);
+}
+
+function onPinLeave() {
+  hoveredKey.value = null;
+  emit('hoverLocation', null);
+}
+
 const CAVE_LANDMARKS = [
-  { id: 'coronet', label: 'Mt. Coronet', x: 244, y: 184, lx: 244, ly: 173 },
+  { id: 'coronet', label: 'Mt. Coronet', x: 244, y: 184, lx: 244, ly: 171 },
   { id: 'eterna-forest', label: 'Eterna Forest', x: 162, y: 158, lx: 120, ly: 161 },
-  { id: 'iron-island', label: 'Iron Island', x: 64, y: 184, lx: 64, ly: 171 },
+  { id: 'iron-island', label: 'Iron Island', x: 64, y: 184, lx: 64, ly: 169 },
   { id: 'stark', label: 'Stark Mt.', x: 452, y: 50, lx: 486, ly: 53 },
   { id: 'victory', label: 'Victory Rd', x: 472, y: 204, lx: 512, ly: 207 },
 ];
+
+const calloutWidth = computed(() => {
+  if (!activePin.value) return 108;
+  return Math.min(220, Math.max(96, Math.round(activePin.value.label.length * 5.6 + 22)));
+});
+
+const calloutX = computed(() => {
+  if (!activePin.value) return 0;
+  const w = calloutWidth.value;
+  return Math.min(566 - w, Math.max(-6, activePin.value.x - w / 2));
+});
+
+const calloutAbove = computed(() => (activePin.value ? activePin.value.y > 48 : true));
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-xl border border-slate-700/80 bg-[#0d3b66] shadow-inner">
+  <div class="overflow-hidden rounded-xl border-2 border-[var(--rd-border)] bg-[var(--rd-surface)] shadow-xs">
     <div class="relative w-full">
       <svg
-        viewBox="0 0 560 350"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="-14 -12 588 374"
         :class="['block h-auto w-full select-none transition-opacity', showEmptyState ? 'opacity-35' : 'opacity-100']"
         role="img"
         aria-label="Sinnoh Region Map (Diamond / Pearl / Platinum)"
       >
         <defs>
-          <pattern id="sinnoh-water-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e5788" stroke-width="0.6" opacity="0.45" />
+          <pattern id="sinnoh-atlas-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="var(--rd-map-ocean-grid)" stroke-width="0.65" opacity="0.55" />
           </pattern>
+          <clipPath id="sinnoh-mainland-clip">
+            <path :d="mainlandPath" />
+          </clipPath>
         </defs>
 
-        <!-- Ocean -->
-        <rect width="560" height="350" fill="#134e7c" />
-        <rect width="560" height="350" fill="url(#sinnoh-water-grid)" />
+        <!-- Ocean & Grid -->
+        <rect x="-14" y="-12" width="588" height="374" fill="var(--rd-map-ocean)" />
+        <rect x="-14" y="-12" width="588" height="374" fill="url(#sinnoh-atlas-grid)" />
 
-        <!-- Offshore Islands (Iron Island, Fullmoon/Newmoon Islands) -->
-        <ellipse cx="64" cy="184" rx="18" ry="14" fill="#438d5b" stroke="#255a36" stroke-width="1.8" />
-        <ellipse cx="46" cy="128" rx="14" ry="10" fill="#438d5b" stroke="#255a36" stroke-width="1.5" />
+        <!-- Coastal Shelf -->
+        <g fill="none" stroke="var(--rd-map-shelf)" stroke-linejoin="round" stroke-linecap="round">
+          <ellipse cx="64" cy="184" rx="18" ry="14" stroke-width="9" />
+          <ellipse cx="46" cy="128" rx="14" ry="10" stroke-width="8" />
+          <path :d="mainlandPath" stroke-width="12" />
+          <path :d="leagueIslandPath" stroke-width="10" />
+          <path :d="battleZonePath" stroke-width="11" />
+        </g>
 
-        <!-- Main Sinnoh Landmass -->
-        <path
-          d="M 50 236 L 116 232 L 118 144 L 184 128 L 204 28 L 288 26 L 288 124 L 354 148 L 420 170 L 424 234 L 494 234 L 496 276 L 404 284 L 364 304 L 266 300 L 186 290 L 160 326 L 74 328 L 46 280 Z"
-          fill="#438d5b"
-          stroke="#255a36"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
+        <!-- Offset Shadow -->
+        <g transform="translate(0, 3)">
+          <ellipse cx="64" cy="184" rx="18" ry="14" fill="var(--rd-map-shadow)" />
+          <ellipse cx="46" cy="128" rx="14" ry="10" fill="var(--rd-map-shadow)" />
+          <path :d="mainlandPath" fill="var(--rd-map-shadow)" />
+          <path :d="leagueIslandPath" fill="var(--rd-map-shadow)" />
+          <path :d="battleZonePath" fill="var(--rd-map-shadow)" />
+        </g>
 
-        <!-- Snowy North (Route 216, 217, Snowpoint) -->
-        <path
-          d="M 204 28 L 288 26 L 288 118 L 204 120 Z"
-          fill="#cbd5e1"
-          opacity="0.72"
-        />
+        <!-- Islands & Mainland -->
+        <ellipse cx="64" cy="184" rx="18" ry="14" fill="var(--rd-map-land)" stroke="var(--rd-map-coast)" stroke-width="1.8" />
+        <ellipse cx="46" cy="128" rx="14" ry="10" fill="var(--rd-map-land)" stroke="var(--rd-map-coast)" stroke-width="1.6" />
+        <path :d="mainlandPath" fill="var(--rd-map-land)" stroke="var(--rd-map-coast)" stroke-width="2" stroke-linejoin="round" />
 
-        <!-- Mt. Coronet Spine -->
-        <path
-          d="M 232 118 L 258 118 L 262 246 L 230 246 Z"
-          fill="#64748b"
-          opacity="0.58"
-        />
+        <!-- Snowy North & Mt. Coronet Spine (clipped cleanly to mainland) -->
+        <g clip-path="url(#sinnoh-mainland-clip)">
+          <path d="M 198 22 L 294 22 L 294 118 L 198 118 Z" fill="#e2e8f0" opacity="0.58" />
+          <path d="M 232 118 L 258 118 L 262 246 L 230 246 Z" fill="var(--rd-map-land-high)" opacity="0.85" />
+        </g>
 
-        <!-- Pokémon League Island -->
-        <path
-          d="M 454 166 L 502 162 L 508 214 L 456 212 Z"
-          fill="#438d5b"
-          stroke="#255a36"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-        />
-
-        <!-- Battle Zone (Northeast Post-Game Island) -->
-        <path
-          d="M 374 92 L 426 36 L 486 42 L 500 124 L 444 134 L 376 126 Z"
-          fill="#4d8b55"
-          stroke="#255a36"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-        <!-- Stark Mountain Crater Tint -->
-        <circle cx="452" cy="50" r="14" fill="#9a3412" opacity="0.55" />
+        <!-- League Island & Battle Zone -->
+        <path :d="leagueIslandPath" fill="var(--rd-map-land)" stroke="var(--rd-map-coast)" stroke-width="2" stroke-linejoin="round" />
+        <path :d="battleZonePath" fill="var(--rd-map-land)" stroke="var(--rd-map-coast)" stroke-width="2" stroke-linejoin="round" />
 
         <!-- Three Sinnoh Lakes -->
-        <circle cx="78" cy="294" r="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.2" />
-        <circle cx="224" cy="68" r="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.2" />
-        <circle cx="392" cy="258" r="8" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.2" />
+        <circle cx="78" cy="294" r="8" fill="var(--rd-map-ocean)" stroke="var(--rd-map-coast)" stroke-width="1.4" />
+        <circle cx="224" cy="68" r="8" fill="var(--rd-map-ocean)" stroke="var(--rd-map-coast)" stroke-width="1.4" />
+        <circle cx="392" cy="258" r="8" fill="var(--rd-map-ocean)" stroke="var(--rd-map-coast)" stroke-width="1.4" />
 
         <!-- Water / Ferry Connections -->
-        <g stroke="#67c7f5" stroke-width="3" stroke-dasharray="5 3" fill="none" stroke-linecap="round">
+        <g stroke="var(--rd-map-water-route)" stroke-width="2.6" stroke-dasharray="5 4" fill="none" stroke-linecap="round">
           <path d="M 64 256 L 64 184" />
           <path d="M 472 254 L 472 184" />
           <path d="M 244 42 L 392 112" />
           <path d="M 136 294 L 164 316" />
         </g>
 
-        <!-- Sinnoh Land Route Network -->
-        <g stroke="#e6c48c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M 96 310 L 136 294 L 136 256 L 64 256" />
-          <path d="M 136 256 L 190 256 L 190 158 L 136 204 L 136 256" />
-          <path d="M 190 158 L 290 158 L 334 206 L 392 196 L 392 258 L 344 282 L 280 234 L 190 256" />
-          <path d="M 280 234 L 334 206" />
-          <path d="M 392 258 L 472 254" />
-          <path d="M 244 158 L 224 108 L 224 68 L 244 42" />
-          <path d="M 392 112 L 422 74 L 452 50" />
-          <path d="M 422 74 L 474 112 L 392 112" />
+        <!-- Sinnoh Land Route Network (Dual-stroke road) -->
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <g stroke="var(--rd-map-road-casing)" stroke-width="6">
+            <path d="M 96 310 L 136 294 L 136 256 L 64 256" />
+            <path d="M 136 256 L 190 256 L 190 158 L 136 204 L 136 256" />
+            <path d="M 190 158 L 290 158 L 334 206 L 392 196 L 392 258 L 344 282 L 280 234 L 190 256" />
+            <path d="M 280 234 L 334 206" />
+            <path d="M 392 258 L 472 254" />
+            <path d="M 244 158 L 224 108 L 224 68 L 244 42" />
+            <path d="M 392 112 L 422 74 L 452 50" />
+            <path d="M 422 74 L 474 112 L 392 112" />
+          </g>
+          <g stroke="var(--rd-map-road)" stroke-width="3.2">
+            <path d="M 96 310 L 136 294 L 136 256 L 64 256" />
+            <path d="M 136 256 L 190 256 L 190 158 L 136 204 L 136 256" />
+            <path d="M 190 158 L 290 158 L 334 206 L 392 196 L 392 258 L 344 282 L 280 234 L 190 256" />
+            <path d="M 280 234 L 334 206" />
+            <path d="M 392 258 L 472 254" />
+            <path d="M 244 158 L 224 108 L 224 68 L 244 42" />
+            <path d="M 392 112 L 422 74 L 452 50" />
+            <path d="M 422 74 L 474 112 L 392 112" />
+          </g>
+        </g>
+
+        <!-- Minimal Compass Mark -->
+        <g transform="translate(22, 24)" opacity="0.78" class="pointer-events-none">
+          <circle cx="0" cy="0" r="10" fill="var(--rd-map-shelf)" stroke="var(--rd-map-coast)" stroke-width="1" />
+          <path d="M 0 -7 L 2 -1 L 0 -2.2 L -2 -1 Z" fill="#ef4444" />
+          <path d="M 0 7 L 2 1 L 0 2.2 L -2 1 Z" fill="var(--rd-map-label)" opacity="0.45" />
+          <text x="0" y="-12.5" text-anchor="middle" fill="var(--rd-map-label)" font-size="6.2" font-weight="800">N</text>
         </g>
 
         <!-- Cave / Landmark Markers -->
         <g v-for="c in CAVE_LANDMARKS" :key="c.id">
-          <circle :cx="c.x" :cy="c.y" r="3" fill="#f59e0b" stroke="#0f172a" stroke-width="1" />
+          <polygon
+            :points="`${c.x},${c.y - 4.2} ${c.x + 4.2},${c.y} ${c.x},${c.y + 4.2} ${c.x - 4.2},${c.y}`"
+            fill="#f59e0b"
+            stroke="var(--rd-map-road-casing)"
+            stroke-width="1.2"
+          />
           <text
             :x="c.lx"
             :y="c.ly"
             text-anchor="middle"
-            fill="#fef3c7"
-            font-size="6.8"
+            fill="var(--rd-map-landmark-label)"
+            font-size="7.6"
             font-weight="700"
-            class="sinnoh-label-shadow"
+            class="sinnoh-label-halo"
           >
             {{ c.label }}
           </text>
@@ -183,23 +228,31 @@ const CAVE_LANDMARKS = [
         <!-- City & Town Nodes -->
         <g v-for="node in SINNOH_MAP_NODES" :key="node.id">
           <rect
-            :x="node.x - (node.size === 'city' ? 5 : 4)"
-            :y="node.y - (node.size === 'city' ? 5 : 4)"
-            :width="node.size === 'city' ? 10 : 8"
-            :height="node.size === 'city' ? 10 : 8"
-            rx="1.5"
-            :fill="node.size === 'city' ? '#ef4444' : '#38bdf8'"
-            stroke="#f8fafc"
-            stroke-width="1.3"
+            :x="node.x - (node.size === 'city' ? 5.5 : 4.2)"
+            :y="node.y - (node.size === 'city' ? 5.5 : 4.2)"
+            :width="node.size === 'city' ? 11 : 8.4"
+            :height="node.size === 'city' ? 11 : 8.4"
+            :rx="node.size === 'city' ? 2.6 : 2"
+            :fill="node.id === 'pokemon-league' ? '#f59e0b' : node.size === 'city' ? '#ef4444' : '#0ea5e9'"
+            stroke="var(--rd-map-road-casing)"
+            stroke-width="1.6"
+          />
+          <rect
+            :x="node.x - (node.size === 'city' ? 2.2 : 1.6)"
+            :y="node.y - (node.size === 'city' ? 2.2 : 1.6)"
+            :width="node.size === 'city' ? 4.4 : 3.2"
+            :height="node.size === 'city' ? 4.4 : 3.2"
+            rx="1"
+            fill="#ffffff"
           />
           <text
             :x="node.labelX"
             :y="node.labelY"
             :text-anchor="node.anchor"
-            fill="#f8fafc"
-            font-size="7.2"
-            font-weight="700"
-            class="sinnoh-label-shadow"
+            fill="var(--rd-map-label)"
+            font-size="8.6"
+            font-weight="800"
+            class="sinnoh-label-halo"
           >
             {{ node.label }}
           </text>
@@ -211,46 +264,57 @@ const CAVE_LANDMARKS = [
           :key="pin.key"
           class="cursor-pointer"
           @click="emit('selectLocation', pin.slug)"
-          @mouseenter="hoveredKey = pin.key"
-          @mouseleave="hoveredKey = null"
+          @mouseenter="onPinEnter(pin)"
+          @mouseleave="onPinLeave"
         >
+          <circle :cx="pin.x" :cy="pin.y" r="16" fill="transparent" />
           <circle
             :cx="pin.x"
             :cy="pin.y"
-            :r="activePin?.key === pin.key ? 12 : 9"
-            :fill="pin.isPostGame ? '#f59e0b' : '#f43f5e'"
+            :r="activePin?.key === pin.key ? 13 : 9.5"
+            :fill="pin.isPostGame ? '#f59e0b' : '#e11d48'"
             class="sinnoh-pin-ring"
           />
           <circle
             :cx="pin.x"
             :cy="pin.y"
-            :r="activePin?.key === pin.key ? 7 : 5.5"
-            :fill="pin.isPostGame ? '#f59e0b' : '#f43f5e'"
+            :r="activePin?.key === pin.key ? 7.5 : 5.8"
+            :fill="pin.isPostGame ? '#f59e0b' : '#e11d48'"
             stroke="#ffffff"
             stroke-width="2"
           />
-          <circle :cx="pin.x" :cy="pin.y" r="2" fill="#ffffff" />
+          <circle :cx="pin.x" :cy="pin.y" r="2.1" fill="#ffffff" />
         </g>
 
         <!-- Active Pin Callout -->
         <g v-if="activePin" class="pointer-events-none">
           <rect
-            :x="Math.min(430, Math.max(10, activePin.x - 58))"
-            :y="activePin.y > 46 ? activePin.y - 29 : activePin.y + 14"
-            width="116"
-            height="16"
-            rx="4"
-            fill="#0f172a"
-            fill-opacity="0.92"
-            stroke="#f43f5e"
-            stroke-width="1"
+            :x="calloutX"
+            :y="calloutAbove ? activePin.y - 33 : activePin.y + 15"
+            :width="calloutWidth"
+            height="19"
+            rx="5"
+            fill="#151922"
+            fill-opacity="0.95"
+            :stroke="activePin.isPostGame ? '#f59e0b' : '#f43f5e'"
+            stroke-width="1.2"
+          />
+          <polygon
+            v-if="calloutAbove"
+            :points="`${activePin.x - 4},${activePin.y - 14} ${activePin.x + 4},${activePin.y - 14} ${activePin.x},${activePin.y - 9.5}`"
+            fill="#151922"
+          />
+          <polygon
+            v-else
+            :points="`${activePin.x - 4},${activePin.y + 15} ${activePin.x + 4},${activePin.y + 15} ${activePin.x},${activePin.y + 10.5}`"
+            fill="#151922"
           />
           <text
-            :x="Math.min(488, Math.max(68, activePin.x))"
-            :y="activePin.y > 46 ? activePin.y - 18.5 : activePin.y + 24.5"
+            :x="calloutX + calloutWidth / 2"
+            :y="calloutAbove ? activePin.y - 20.5 : activePin.y + 27.5"
             text-anchor="middle"
             fill="#ffffff"
-            font-size="7.5"
+            font-size="8.5"
             font-weight="700"
           >
             {{ activePin.label }}
@@ -261,42 +325,39 @@ const CAVE_LANDMARKS = [
       <!-- Empty State Overlay -->
       <div
         v-if="showEmptyState"
-        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-slate-950/55 p-4 text-center backdrop-blur-[1px]"
+        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[var(--rd-surface)]/75 p-4 text-center backdrop-blur-[1px]"
       >
-        <p class="text-xs font-extrabold text-white">
+        <p class="text-xs font-extrabold text-[var(--rd-ink)]">
           {{ t.pokedexModal.mapEmptyTitle }}
         </p>
-        <p class="mt-1 max-w-[260px] text-[10px] font-medium text-slate-300">
+        <p class="mt-1 max-w-[260px] text-[10px] font-medium text-[var(--rd-muted)]">
           {{ t.pokedexModal.mapEmptySubtitle }}
         </p>
       </div>
     </div>
 
     <!-- Dedicated Footer Strip -->
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700/80 bg-slate-950/90 px-3 py-2 text-[11px]">
-      <div v-if="activePin" class="flex items-center gap-2 font-semibold text-white">
-        <span
-          :class="[
-            'inline-block h-2.5 w-2.5 rounded-full',
-            activePin.isPostGame ? 'bg-amber-400' : 'bg-rose-500',
-          ]"
-        />
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--rd-border)] bg-[var(--rd-inset)] px-3.5 py-2 text-[11px]">
+      <div v-if="activePin" class="flex items-center gap-2 font-bold text-[var(--rd-ink)]">
+        <span :class="['inline-block h-2.5 w-2.5 rounded-full shrink-0', activePin.isPostGame ? 'bg-amber-500' : 'bg-rose-600']" />
         <span>{{ activePin.label }}</span>
-        <span class="font-bold text-emerald-400">{{ activePin.maxChance }}%</span>
+        <span class="font-mono-data font-extrabold text-emerald-700 dark:text-emerald-400">{{ activePin.maxChance }}%</span>
       </div>
-      <span v-else class="text-slate-400">Sinnoh (DPPt)</span>
+      <span v-else class="font-mono-data text-[10px] font-bold uppercase tracking-wider text-[var(--rd-muted)]">
+        Sinnoh · DPPt
+      </span>
 
-      <div class="flex items-center gap-3 text-[10px] text-slate-400">
+      <div class="flex items-center gap-3 text-[10px] font-semibold text-[var(--rd-muted)]">
         <span class="inline-flex items-center gap-1">
-          <span class="inline-block h-2 w-2 rounded-[2px] bg-red-500" />
+          <span class="inline-block h-2.5 w-2.5 rounded-[2px] border border-[var(--rd-border)] bg-red-500" />
           City
         </span>
         <span class="inline-flex items-center gap-1">
-          <span class="inline-block h-2 w-2 rounded-[2px] bg-sky-400" />
+          <span class="inline-block h-2.5 w-2.5 rounded-[2px] border border-[var(--rd-border)] bg-sky-500" />
           Town
         </span>
         <span class="inline-flex items-center gap-1">
-          <span class="inline-block h-2 w-2 rounded-full bg-amber-500" />
+          <span class="inline-block h-2 w-2 rotate-45 border border-[var(--rd-border)] bg-amber-500" />
           Landmark
         </span>
       </div>
@@ -305,10 +366,10 @@ const CAVE_LANDMARKS = [
 </template>
 
 <style scoped>
-.sinnoh-label-shadow {
+.sinnoh-label-halo {
   paint-order: stroke;
-  stroke: #0f172a;
-  stroke-width: 2.2px;
+  stroke: var(--rd-map-label-halo);
+  stroke-width: 3px;
   stroke-linejoin: round;
 }
 
@@ -318,17 +379,20 @@ const CAVE_LANDMARKS = [
   animation: sinnoh-pin-pulse 1.8s ease-out infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .sinnoh-pin-ring {
+    animation: none;
+    opacity: 0.35;
+  }
+}
+
 @keyframes sinnoh-pin-pulse {
   0% {
-    transform: scale(0.8);
+    transform: scale(0.75);
     opacity: 0.7;
   }
-  70% {
-    transform: scale(1.65);
-    opacity: 0.15;
-  }
   100% {
-    transform: scale(1.85);
+    transform: scale(1.6);
     opacity: 0;
   }
 }
