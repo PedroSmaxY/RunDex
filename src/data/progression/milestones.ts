@@ -1,5 +1,33 @@
 import type { CampaignStageId, GameMilestone } from '../../types';
 
+const RB_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: "Prof. Oak's Lab" },
+  { stageId: 'before-gym-1', levelCap: 14, bossName: 'Brock', unlockNote: 'Route 1–2, Route 22, Viridian Forest' },
+  { stageId: 'before-gym-2', levelCap: 21, bossName: 'Misty', unlockNote: 'Mt. Moon, Route 3–4, Route 24–25' },
+  { stageId: 'before-gym-3', levelCap: 24, bossName: 'Lt. Surge', unlockNote: 'HM01 Cut, S.S. Anne, Old Rod, Diglett Cave' },
+  { stageId: 'before-gym-4', levelCap: 29, bossName: 'Erika', unlockNote: 'HM05 Flash, Rock Tunnel, Celadon, Pokémon Tower' },
+  { stageId: 'before-gym-5', levelCap: 43, bossName: 'Koga', unlockNote: 'Poké Flute, Safari Zone, HM02 Fly, Good/Super Rod' },
+  { stageId: 'before-gym-6', levelCap: 43, bossName: 'Sabrina', unlockNote: 'HM03 Surf, Silph Co., Saffron City, Fighting Dojo' },
+  { stageId: 'before-gym-7', levelCap: 47, bossName: 'Blaine', unlockNote: 'Seafoam Islands, Cinnabar Fossils, Power Plant' },
+  { stageId: 'before-gym-8', levelCap: 50, bossName: 'Giovanni', unlockNote: 'Viridian City Gym' },
+  { stageId: 'before-league', levelCap: 65, bossName: 'Champion Blue', unlockNote: 'Route 23, Victory Road (Moltres), Indigo Plateau' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Post-Game', unlockNote: 'Cerulean Cave (Mewtwo Lv. 70)' },
+];
+
+const YELLOW_MILESTONES: GameMilestone[] = [
+  { stageId: 'starter', levelCap: 5, bossName: "Prof. Oak's Lab (Pikachu)" },
+  { stageId: 'before-gym-1', levelCap: 12, bossName: 'Brock', unlockNote: 'Route 1–2, Route 22 (Mankey), Viridian Forest' },
+  { stageId: 'before-gym-2', levelCap: 21, bossName: 'Misty', unlockNote: 'Mt. Moon, Bulbasaur & Charmander Gifts' },
+  { stageId: 'before-gym-3', levelCap: 28, bossName: 'Lt. Surge', unlockNote: 'HM01 Cut, S.S. Anne, Old Rod, Diglett Cave' },
+  { stageId: 'before-gym-4', levelCap: 32, bossName: 'Erika', unlockNote: 'Squirtle Gift, Rock Tunnel, Celadon, Pokémon Tower' },
+  { stageId: 'before-gym-5', levelCap: 50, bossName: 'Koga', unlockNote: 'Poké Flute, Safari Zone, HM02 Fly, Good/Super Rod' },
+  { stageId: 'before-gym-6', levelCap: 50, bossName: 'Sabrina', unlockNote: 'HM03 Surf, Silph Co., Saffron City, Fighting Dojo' },
+  { stageId: 'before-gym-7', levelCap: 54, bossName: 'Blaine', unlockNote: 'Seafoam Islands, Cinnabar Fossils, Power Plant' },
+  { stageId: 'before-gym-8', levelCap: 55, bossName: 'Giovanni', unlockNote: 'Viridian City Gym' },
+  { stageId: 'before-league', levelCap: 65, bossName: 'Champion Blue', unlockNote: 'Route 23, Victory Road (Moltres), Indigo Plateau' },
+  { stageId: 'post-game', levelCap: 100, bossName: 'Post-Game', unlockNote: 'Cerulean Cave (Mewtwo Lv. 70)' },
+];
+
 const FRLG_MILESTONES: GameMilestone[] = [
   { stageId: 'starter', levelCap: 5, bossName: "Prof. Oak's Lab" },
   { stageId: 'before-gym-1', levelCap: 14, bossName: 'Brock', unlockNote: 'Route 1–2, Viridian Forest' },
@@ -149,6 +177,9 @@ const GENERIC_MILESTONES: GameMilestone[] = [
 ];
 
 const MILESTONES_BY_VERSION: Record<string, GameMilestone[]> = {
+  red: RB_MILESTONES,
+  blue: RB_MILESTONES,
+  yellow: YELLOW_MILESTONES,
   firered: FRLG_MILESTONES,
   leafgreen: FRLG_MILESTONES,
   ruby: RS_MILESTONES,

@@ -63,7 +63,7 @@ const LOCATION_RULES: Array<{ pattern: RegExp; x: number; y: number; label: stri
   { pattern: /power-plant/i, x: 406, y: 102, label: 'Power Plant' },
   { pattern: /lavender-town|pokemon-tower/i, x: 386, y: 138, label: 'Lavender / Tower' },
   { pattern: /kanto-route-8-/i, x: 340, y: 138, label: 'Route 8' },
-  { pattern: /saffron-city|silph-co|fighting-dojo/i, x: 294, y: 138, label: 'Saffron City' },
+  { pattern: /saffron-city|silph-co|fighting-dojo|kanto-underground-path/i, x: 294, y: 138, label: 'Saffron / Underground Path' },
   { pattern: /kanto-route-7-/i, x: 255, y: 138, label: 'Route 7' },
   { pattern: /celadon-city/i, x: 216, y: 138, label: 'Celadon City' },
   { pattern: /kanto-route-16-/i, x: 182, y: 138, label: 'Route 16' },
@@ -75,11 +75,11 @@ const LOCATION_RULES: Array<{ pattern: RegExp; x: number; y: number; label: stri
   { pattern: /kanto-route-15-/i, x: 300, y: 274, label: 'Route 15' },
   { pattern: /fuchsia-city/i, x: 266, y: 274, label: 'Fuchsia City' },
   { pattern: /safari-zone/i, x: 266, y: 242, label: 'Safari Zone' },
-  { pattern: /kanto-route-19-/i, x: 266, y: 314, label: 'Route 19' },
-  { pattern: /kanto-route-20-/i, x: 196, y: 318, label: 'Route 20' },
+  { pattern: /kanto-(?:sea-)?route-19/i, x: 266, y: 314, label: 'Route 19' },
+  { pattern: /kanto-(?:sea-)?route-20/i, x: 196, y: 318, label: 'Route 20' },
   { pattern: /seafoam-islands/i, x: 220, y: 318, label: 'Seafoam Islands' },
   { pattern: /cinnabar-island|pokemon-mansion/i, x: 122, y: 314, label: 'Cinnabar Island' },
-  { pattern: /kanto-route-21-/i, x: 122, y: 278, label: 'Route 21' },
+  { pattern: /kanto-(?:sea-)?route-21/i, x: 122, y: 278, label: 'Route 21' },
 
   // Sevii Islands (Inset on right side)
   { pattern: /one-island|kindle-road|mt-ember|treasure-beach/i, x: 470, y: 68, label: 'One Island' },

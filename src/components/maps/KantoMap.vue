@@ -12,6 +12,7 @@ import type { EncounterEntry } from '../../types';
 const props = defineProps<{
   encounters: EncounterEntry[];
   activeSlug: string | null;
+  versionId?: string;
   loading?: boolean;
 }>();
 
@@ -21,6 +22,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const hoveredLabel = ref<string | null>(null);
+const isRby = computed(() => ['red', 'blue', 'yellow'].includes(props.versionId ?? ''));
 
 const LANDMARKS = [
   { id: 'mt-moon', label: 'Mt. Moon', x: 206, y: 88, labelX: 206, labelY: 78 },
@@ -109,24 +111,26 @@ const isMapEmpty = computed(() => !props.loading && pins.value.length === 0);
         <rect x="104" y="298" width="36" height="30" rx="6" fill="#48935c" stroke="#8ce09b" stroke-width="2" />
         <ellipse cx="220" cy="318" rx="16" ry="10" fill="#48935c" stroke="#8ce09b" stroke-width="2" />
 
-        <!-- Sevii Islands Inset -->
-        <rect x="438" y="18" width="108" height="314" rx="10" fill="#133859" stroke="#5b9bd5" stroke-width="1.5" stroke-dasharray="5 3" />
-        <text x="492" y="36" text-anchor="middle" fill="#bae6fd" font-size="9" font-weight="800" letter-spacing="0.8">
-          SEVII ISLANDS
-        </text>
-        <g v-for="island in SEVII_ISLANDS" :key="island.id">
-          <circle :cx="island.x" :cy="island.y" :r="island.r" fill="#48935c" stroke="#8ce09b" stroke-width="1.5" />
-          <text
-            :x="island.x"
-            :y="island.y + 3"
-            text-anchor="middle"
-            fill="#e2e8f0"
-            font-size="8"
-            font-weight="700"
-            class="pointer-events-none"
-          >
-            {{ island.num }}
+        <!-- Sevii Islands Inset (FRLG only) -->
+        <g v-if="!isRby">
+          <rect x="438" y="18" width="108" height="314" rx="10" fill="#133859" stroke="#5b9bd5" stroke-width="1.5" stroke-dasharray="5 3" />
+          <text x="492" y="36" text-anchor="middle" fill="#bae6fd" font-size="9" font-weight="800" letter-spacing="0.8">
+            SEVII ISLANDS
           </text>
+          <g v-for="island in SEVII_ISLANDS" :key="island.id">
+            <circle :cx="island.x" :cy="island.y" :r="island.r" fill="#48935c" stroke="#8ce09b" stroke-width="1.5" />
+            <text
+              :x="island.x"
+              :y="island.y + 3"
+              text-anchor="middle"
+              fill="#e2e8f0"
+              font-size="8"
+              font-weight="700"
+              class="pointer-events-none"
+            >
+              {{ island.num }}
+            </text>
+          </g>
         </g>
 
         <!-- Land Routes -->
@@ -281,7 +285,7 @@ const isMapEmpty = computed(() => !props.loading && pins.value.length === 0);
           <span>{{ activePin.label }}</span>
           <span class="text-emerald-400 font-bold">{{ activePin.bestChance }}%</span>
         </template>
-        <span v-else class="text-slate-400">Kanto • Sevii Islands</span>
+        <span v-else class="text-slate-400">{{ isRby ? 'Kanto' : 'Kanto • Sevii Islands' }}</span>
       </div>
 
       <div class="flex items-center gap-3 text-[10px] text-slate-400">

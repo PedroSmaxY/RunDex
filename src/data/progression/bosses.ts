@@ -37,6 +37,12 @@ const FRLG_KEY_BATTLES: KeyBattle[] = [
   { id: 'blue', name: 'Blue', role: 'champion', stageId: 'before-league', types: ['psychic', 'ground', 'flying'], isLeague: true },
 ];
 
+const YELLOW_KEY_BATTLES: KeyBattle[] = FRLG_KEY_BATTLES.map((b) => {
+  if (b.id === 'koga') return { ...b, types: ['poison', 'bug'] };
+  if (b.id === 'blue') return { ...b, types: ['psychic', 'ground', 'grass'] };
+  return b;
+});
+
 const RS_KEY_BATTLES: KeyBattle[] = [
   { id: 'roxanne', name: 'Roxanne', role: 'gym-1', stageId: 'before-gym-1', types: ['rock'] },
   { id: 'brawly', name: 'Brawly', role: 'gym-2', stageId: 'before-gym-2', types: ['fighting'] },
@@ -154,6 +160,9 @@ const B2W2_KEY_BATTLES: KeyBattle[] = [
 ];
 
 const BATTLES_BY_VERSION: Record<string, KeyBattle[]> = {
+  red: FRLG_KEY_BATTLES,
+  blue: FRLG_KEY_BATTLES,
+  yellow: YELLOW_KEY_BATTLES,
   firered: FRLG_KEY_BATTLES,
   leafgreen: FRLG_KEY_BATTLES,
   ruby: RS_KEY_BATTLES,

@@ -260,6 +260,7 @@ function formatCondition(cond: string): string {
               v-if="isKantoVersion"
               :encounters="encounters"
               :active-slug="activeSlug"
+              :version-id="version.id"
               :loading="loading"
               @select-location="selectMapLocation"
             />

@@ -18,6 +18,48 @@ const WATERFALL_REQUIRED_VERSIONS = new Set([
 ]);
 
 const VERSION_HM_HELPERS: Record<string, HmHelperTip[]> = {
+  red: [
+    {
+      pokemonId: 39,
+      pokemonName: 'Jigglypuff',
+      hmMoves: ['Flash', 'Strength'],
+      tipKey: 'rby-jigglypuff',
+    },
+    {
+      pokemonId: 98,
+      pokemonName: 'Krabby',
+      hmMoves: ['Cut', 'Strength', 'Surf'],
+      tipKey: 'rby-krabby',
+    },
+  ],
+  blue: [
+    {
+      pokemonId: 39,
+      pokemonName: 'Jigglypuff',
+      hmMoves: ['Flash', 'Strength'],
+      tipKey: 'rby-jigglypuff',
+    },
+    {
+      pokemonId: 98,
+      pokemonName: 'Krabby',
+      hmMoves: ['Cut', 'Strength', 'Surf'],
+      tipKey: 'rby-krabby',
+    },
+  ],
+  yellow: [
+    {
+      pokemonId: 39,
+      pokemonName: 'Jigglypuff',
+      hmMoves: ['Flash', 'Strength'],
+      tipKey: 'rby-jigglypuff',
+    },
+    {
+      pokemonId: 98,
+      pokemonName: 'Krabby',
+      hmMoves: ['Cut', 'Strength', 'Surf'],
+      tipKey: 'rby-krabby',
+    },
+  ],
   firered: [
     {
       pokemonId: 46,

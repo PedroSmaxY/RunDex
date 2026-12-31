@@ -124,6 +124,8 @@ export const ptBR: TranslationDictionary = {
     hmHelperSubtitle:
       'Para não estragar os golpes do seu time principal, deixe um HM Helper no PC e use só quando precisar passar de um obstáculo:',
     hmHelperTips: {
+      'rby-jigglypuff': 'Encontrado na Rota 3 — resolve Flash e Strength na Gen 1 sem ocupar golpes do time titular.',
+      'rby-krabby': 'Pescado com Good/Super Rod — ótimo reserva para Cut, Strength e Surf no mid/late-game.',
       'frlg-paras': 'Encontrado cedo em Mt. Moon — resolve Cut, Flash e Rock Smash sem ocupar golpes do time titular.',
       'frlg-krabby': 'Pescado com Good Rod — ótimo reserva para Cut, Strength e Rock Smash no mid/late-game.',
       'rse-linoone': 'Zigzagoon na Rota 101/102 — cobre Cut, Strength, Rock Smash e Surf (e ainda junta itens com Pickup!).',
@@ -337,6 +339,19 @@ export const ptBR: TranslationDictionary = {
     loadingBtn: 'Carregando...',
     emptyVersionNote: 'Ainda não há times prontos curados para esta versão.',
     titles: {
+      'rb-venusaur': 'Equilibrado Venusaur (Red / Blue)',
+      'rb-venusaur-early': 'Ritmo Rápido Venusaur (Gen 1)',
+      'rb-charizard': 'Clássico Charizard (Red / Blue)',
+      'rb-charizard-early': 'Ritmo Rápido Charizard (Gen 1)',
+      'rb-blastoise': 'Equilibrado Blastoise (Red / Blue)',
+      'rb-blastoise-early': 'Ritmo Rápido Blastoise (Gen 1)',
+      'red-exclusives': 'Exclusivos Arcanine & Electabuzz (Red)',
+      'blue-exclusives': 'Exclusivos Sandslash & Victreebel (Blue)',
+      'yellow-ash-classic': 'Clássico Pikachu & 3 Iniciais (Yellow)',
+      'yellow-pikachu-early': 'Ritmo Rápido Pikachu (Yellow)',
+      'yellow-pikachu-power': 'Poder Bruto Pikachu & Starmie (Yellow)',
+      'rby-legendary-birds': 'Aves Lendárias de Kanto (Pré-Liga)',
+      'rby-legendary-mewtwo': 'Supremo Mewtwo & Aves (Gen 1)',
       'fr-charizard': 'Clássico Charizard',
       'fr-charizard-early': 'Ritmo Rápido Charizard',
       'fr-charizard-alt': 'Veloz & Ofensivo Charizard (FireRed)',
@@ -462,6 +477,32 @@ export const ptBR: TranslationDictionary = {
       'pt-legendary-giratina': 'Mundo Distorcido Giratina (Platinum)',
     },
     descriptions: {
+      'rb-venusaur':
+        'Nidoking (Earthquake + Blizzard), Jolteon, Lapras, Dodrio e Snorlax (Amnesia + Body Slam) — time clássico de Gen 1 sem trocas.',
+      'rb-venusaur-early':
+        'Nidoking (Mt. Moon), Raichu (Viridian Forest), Fearow, Gyarados (Rota 4) e Hypno (Rota 11) fecham o time super cedo.',
+      'rb-charizard':
+        'Nidoking, Raichu, Lapras (Ice Beam), Dodrio (Fly, já que Charizard não aprende Fly em RB) e Snorlax dominam a Liga.',
+      'rb-charizard-early':
+        'Nidoking, Raichu, Fearow, Vaporeon (Celadon) e Hypno (Psychic dominante na Gen 1) garantem ritmo rápido.',
+      'rb-blastoise':
+        'Nidoking, Jolteon, Dodrio, Exeggutor (Sleep Powder + Psychic) e Snorlax formam um dos times mais fortes de Red/Blue.',
+      'rb-blastoise-early':
+        'Nidoking, Raichu, Fearow, Dugtrio (Earthquake natural) e Hypno resolvem cada ginásio de Kanto sem esforço.',
+      'red-exclusives':
+        'Combina os exclusivos de Red (Arcanine, Primeape e Electabuzz) com Blastoise, Dodrio e Snorlax.',
+      'blue-exclusives':
+        'Destaca os exclusivos de Blue (Sandslash e Victreebel) junto com Charizard, Starmie (BoltBeam + Psychic), Dodrio e Snorlax.',
+      'yellow-ash-classic':
+        'O time lendário de Yellow: Pikachu + os 3 iniciais de presente (Venusaur, Charizard com Fly e Blastoise) + Nidoking e Snorlax.',
+      'yellow-pikachu-early':
+        'Primeape (Rota 22 vence Brock!), Nidoking, Fearow, Blastoise (Vermilion) e Dugtrio garantem uma campanha sem travas.',
+      'yellow-pikachu-power':
+        'Starmie (Surf + Psychic + Ice Beam), Nidoking, Dodrio, Exeggutor e Snorlax ao lado do Pikachu parceiro.',
+      'rby-legendary-birds':
+        'Zapdos, Articuno e Moltres (Victory Road) + Starmie, Snorlax e Nidoking — esquadrão lendário pré-Liga da Gen 1.',
+      'rby-legendary-mewtwo':
+        'O Pokémon mais quebrado da Gen 1 (Mewtwo Amnesia + Psychic) ao lado de Zapdos, Articuno, Starmie, Snorlax e Dragonite.',
       'fr-charizard':
         'Time completo sem trocas com Vaporeon, Nidoking, Raichu, Snorlax e Jynx — cobre todos os ginásios e a Elite 4.',
       'fr-charizard-early':

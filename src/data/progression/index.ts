@@ -39,6 +39,16 @@ import {
 } from './kantoFrlg';
 import { getKantoFrlgSupplementalEncounters } from './kantoFrlgEncounters';
 import {
+  BLUE_EXCLUSIVES_EXCLUDED,
+  getRbyExclusivityOwner,
+  KANTO_RB_STARTERS,
+  KANTO_RBY_PROGRESSION,
+  KANTO_YELLOW_STARTERS,
+  RED_EXCLUSIVES_EXCLUDED,
+  YELLOW_EXCLUSIVES_EXCLUDED,
+} from './kantoRby';
+import { getKantoRbySupplementalEncounters } from './kantoRbyEncounters';
+import {
   DIAMOND_EXCLUSIVES_EXCLUDED,
   getSinnohExclusivityOwner,
   PEARL_EXCLUSIVES_EXCLUDED,
@@ -74,6 +84,42 @@ interface VersionProgressionRule {
 }
 
 const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
+  red: {
+    rules: KANTO_RBY_PROGRESSION,
+    starters: KANTO_RB_STARTERS,
+    starterFamily: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]),
+    excludedExclusives: RED_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-3',
+      'good-rod': 'before-gym-5',
+      'super-rod': 'before-gym-5',
+      surf: 'before-gym-6',
+    },
+  },
+  blue: {
+    rules: KANTO_RBY_PROGRESSION,
+    starters: KANTO_RB_STARTERS,
+    starterFamily: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]),
+    excludedExclusives: BLUE_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-3',
+      'good-rod': 'before-gym-5',
+      'super-rod': 'before-gym-5',
+      surf: 'before-gym-6',
+    },
+  },
+  yellow: {
+    rules: KANTO_RBY_PROGRESSION,
+    starters: KANTO_YELLOW_STARTERS,
+    starterFamily: new Set([25]),
+    excludedExclusives: YELLOW_EXCLUSIVES_EXCLUDED,
+    methodMinStage: {
+      'old-rod': 'before-gym-3',
+      'good-rod': 'before-gym-5',
+      'super-rod': 'before-gym-5',
+      surf: 'before-gym-6',
+    },
+  },
   firered: {
     rules: KANTO_FRLG_PROGRESSION,
     starters: FIRERED_STARTERS,
@@ -398,6 +444,9 @@ const SUPPLEMENTAL_ENCOUNTERS_BY_VERSION: Record<
   string,
   (pokemonId: number) => EncounterEntry[]
 > = {
+  red: (id) => getKantoRbySupplementalEncounters(id, 'red'),
+  blue: (id) => getKantoRbySupplementalEncounters(id, 'blue'),
+  yellow: (id) => getKantoRbySupplementalEncounters(id, 'yellow'),
   firered: (id) => getKantoFrlgSupplementalEncounters(id, 'firered'),
   leafgreen: (id) => getKantoFrlgSupplementalEncounters(id, 'leafgreen'),
   ruby: (id) => getHoennRseSupplementalEncounters(id, 'ruby'),
@@ -425,6 +474,9 @@ export function getSupplementalEncounters(
 }
 
 const EXCLUSIVITY_OWNER_BY_VERSION: Record<string, (pokemonId: number) => string | null> = {
+  red: (id) => getRbyExclusivityOwner('red', id),
+  blue: (id) => getRbyExclusivityOwner('blue', id),
+  yellow: (id) => getRbyExclusivityOwner('yellow', id),
   firered: (id) => (getFRLGExclusivityOwner(id) === 'LeafGreen' ? 'LeafGreen' : null),
   leafgreen: (id) => (getFRLGExclusivityOwner(id) === 'FireRed' ? 'FireRed' : null),
   ruby: (id) => getHoennExclusivityOwner('ruby', id),

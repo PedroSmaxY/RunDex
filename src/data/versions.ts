@@ -137,7 +137,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'kanto',
     maxDexId: 151,
     accentColor: '#dc2626',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
   },
   {
     id: 'blue',
@@ -148,7 +149,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'kanto',
     maxDexId: 151,
     accentColor: '#2563eb',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
   },
   {
     id: 'yellow',
@@ -159,7 +161,8 @@ export const GAME_VERSIONS: GameVersion[] = [
     pokedexSlug: 'kanto',
     maxDexId: 151,
     accentColor: '#facc15',
-    curated: false,
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
   },
 
   // Gen 2

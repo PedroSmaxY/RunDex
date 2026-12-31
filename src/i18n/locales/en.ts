@@ -126,6 +126,8 @@ export const en: TranslationDictionary = {
     hmHelperSubtitle:
       'Keep your main 6 movesets clean by storing an HM Helper in the PC for field obstacles:',
     hmHelperTips: {
+      'rby-jigglypuff': 'Found on Route 3 — covers Flash and Strength in Gen 1 without wasting main team slots.',
+      'rby-krabby': 'Fished with Good/Super Rod — great PC backup for Cut, Strength, and Surf mid/late-game.',
       'frlg-paras': 'Found early in Mt. Moon — covers Cut, Flash, and Rock Smash without wasting main team slots.',
       'frlg-krabby': 'Fished with Good Rod — great PC backup for Cut, Strength, and Rock Smash in mid/late-game.',
       'rse-linoone': 'Zigzagoon on Route 101/102 — covers Cut, Strength, Rock Smash, and Surf (plus Pickup items!).',
@@ -338,6 +340,19 @@ export const en: TranslationDictionary = {
     loadingBtn: 'Loading...',
     emptyVersionNote: 'No curated preset teams for this version yet.',
     titles: {
+      'rb-venusaur': 'Balanced Venusaur (Red / Blue)',
+      'rb-venusaur-early': 'Early-Pace Venusaur (Gen 1)',
+      'rb-charizard': 'Classic Charizard (Red / Blue)',
+      'rb-charizard-early': 'Early-Pace Charizard (Gen 1)',
+      'rb-blastoise': 'Balanced Blastoise (Red / Blue)',
+      'rb-blastoise-early': 'Early-Pace Blastoise (Gen 1)',
+      'red-exclusives': 'Exclusives Arcanine & Electabuzz (Red)',
+      'blue-exclusives': 'Exclusives Sandslash & Victreebel (Blue)',
+      'yellow-ash-classic': 'Classic Pikachu & All 3 Starters (Yellow)',
+      'yellow-pikachu-early': 'Early-Pace Pikachu (Yellow)',
+      'yellow-pikachu-power': 'Raw Power Pikachu & Starmie (Yellow)',
+      'rby-legendary-birds': 'Kanto Legendary Birds (Pre-League)',
+      'rby-legendary-mewtwo': 'Supreme Mewtwo & Birds (Gen 1)',
       'fr-charizard': 'Classic Charizard',
       'fr-charizard-early': 'Early-Pace Charizard',
       'fr-charizard-alt': 'Fast & Offensive Charizard (FireRed)',
@@ -463,6 +478,32 @@ export const en: TranslationDictionary = {
       'pt-legendary-giratina': 'Distortion World Giratina (Platinum)',
     },
     descriptions: {
+      'rb-venusaur':
+        'Nidoking (Earthquake + Blizzard), Jolteon, Lapras, Dodrio, and Snorlax (Amnesia + Body Slam) — classic no-trade Gen 1 squad.',
+      'rb-venusaur-early':
+        'Nidoking (Mt. Moon), Raichu (Viridian Forest), Fearow, Gyarados (Route 4), and Hypno (Route 11) come online super early.',
+      'rb-charizard':
+        'Nidoking, Raichu, Lapras (Ice Beam), Dodrio (Fly, since Charizard lacks Fly in RB), and Snorlax sweep the League.',
+      'rb-charizard-early':
+        'Nidoking, Raichu, Fearow, Vaporeon (Celadon), and Hypno (dominant Gen 1 Psychic) deliver smooth pacing.',
+      'rb-blastoise':
+        'Nidoking, Jolteon, Dodrio, Exeggutor (Sleep Powder + Psychic), and Snorlax form one of Red/Blue strongest squads.',
+      'rb-blastoise-early':
+        'Nidoking, Raichu, Fearow, Dugtrio (natural Earthquake), and Hypno clear every Kanto Gym effortlessly.',
+      'red-exclusives':
+        'Combines Red exclusives (Arcanine, Primeape, and Electabuzz) with Blastoise, Dodrio, and Snorlax.',
+      'blue-exclusives':
+        'Highlights Blue exclusives (Sandslash and Victreebel) alongside Charizard, Starmie (BoltBeam + Psychic), Dodrio, and Snorlax.',
+      'yellow-ash-classic':
+        'The iconic Yellow squad: Partner Pikachu + all 3 starter gifts (Venusaur, Fly Charizard, Blastoise) + Nidoking and Snorlax.',
+      'yellow-pikachu-early':
+        'Primeape (Route 22 beats Brock!), Nidoking, Fearow, Blastoise (Vermilion), and Dugtrio make Yellow a breeze.',
+      'yellow-pikachu-power':
+        'Starmie (Surf + Psychic + Ice Beam), Nidoking, Dodrio, Exeggutor, and Snorlax backing Partner Pikachu.',
+      'rby-legendary-birds':
+        'Zapdos, Articuno, and Moltres (Victory Road) + Starmie, Snorlax, and Nidoking — Gen 1 pre-League legendary squad.',
+      'rby-legendary-mewtwo':
+        'Gen 1 most broken Pokémon (Amnesia + Psychic Mewtwo) alongside Zapdos, Articuno, Starmie, Snorlax, and Dragonite.',
       'fr-charizard':
         'Complete no-trade squad with Vaporeon, Nidoking, Raichu, Snorlax, and Jynx covering every Gym and the Elite 4.',
       'fr-charizard-early':

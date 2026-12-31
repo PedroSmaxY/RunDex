@@ -1,0 +1,231 @@
+import type { PresetTeam } from '../../types';
+
+// Gen 1 (Red, Blue & Yellow) presets:
+// - Pure Gen 1 movepools, zero duplicate single-use TMs per team
+// - Charizard only learns Fly in Yellow (not Red/Blue)
+// - Yellow presets feature partner Pikachu (#25) and all 3 Kanto starter gifts
+export const KANTO_RBY_PRESETS: PresetTeam[] = [
+  // Red & Blue — Venusaur
+  {
+    id: 'rb-venusaur',
+    versionIds: ['red', 'blue'],
+    titleKey: 'rb-venusaur',
+    descriptionKey: 'rb-venusaur',
+    starterId: 3,
+    noTrade: true,
+    members: [
+      { pokemonId: 3, moves: ['razor-leaf', 'sleep-powder', 'leech-seed', 'double-edge'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'blizzard', 'rock-slide'] },
+      { pokemonId: 135, moves: ['thunderbolt', 'thunder-wave', 'double-kick', 'pin-missile'] },
+      { pokemonId: 131, moves: ['surf', 'ice-beam', 'body-slam', 'confuse-ray'] },
+      { pokemonId: 85, moves: ['fly', 'drill-peck', 'tri-attack', 'agility'] },
+      { pokemonId: 143, moves: ['body-slam', 'hyper-beam', 'rest', 'amnesia'] },
+    ],
+  },
+  {
+    id: 'rb-venusaur-early',
+    versionIds: ['red', 'blue'],
+    titleKey: 'rb-venusaur-early',
+    descriptionKey: 'rb-venusaur-early',
+    starterId: 3,
+    style: 'early-pace',
+    noTrade: true,
+    members: [
+      { pokemonId: 3, moves: ['razor-leaf', 'sleep-powder', 'leech-seed', 'double-edge'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'ice-beam', 'rock-slide'] },
+      { pokemonId: 26, moves: ['thunderbolt', 'thunder-wave', 'mega-punch', 'quick-attack'] },
+      { pokemonId: 22, moves: ['fly', 'drill-peck', 'mirror-move', 'hyper-beam'] },
+      { pokemonId: 130, moves: ['surf', 'hydro-pump', 'dragon-rage', 'strength'] },
+      { pokemonId: 97, moves: ['psychic', 'hypnosis', 'headbutt', 'meditate'] },
+    ],
+  },
+
+  // Red & Blue — Charizard
+  {
+    id: 'rb-charizard',
+    versionIds: ['red', 'blue'],
+    titleKey: 'rb-charizard',
+    descriptionKey: 'rb-charizard',
+    starterId: 6,
+    noTrade: true,
+    members: [
+      { pokemonId: 6, moves: ['flamethrower', 'slash', 'dig', 'swords-dance'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'blizzard', 'rock-slide'] },
+      { pokemonId: 26, moves: ['thunderbolt', 'thunder-wave', 'mega-punch', 'quick-attack'] },
+      { pokemonId: 131, moves: ['surf', 'ice-beam', 'body-slam', 'confuse-ray'] },
+      { pokemonId: 85, moves: ['fly', 'drill-peck', 'tri-attack', 'agility'] },
+      { pokemonId: 143, moves: ['body-slam', 'hyper-beam', 'rest', 'amnesia'] },
+    ],
+  },
+  {
+    id: 'rb-charizard-early',
+    versionIds: ['red', 'blue'],
+    titleKey: 'rb-charizard-early',
+    descriptionKey: 'rb-charizard-early',
+    starterId: 6,
+    style: 'early-pace',
+    noTrade: true,
+    members: [
+      { pokemonId: 6, moves: ['flamethrower', 'slash', 'dig', 'swords-dance'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'rock-slide', 'strength'] },
+      { pokemonId: 26, moves: ['thunderbolt', 'thunder-wave', 'mega-punch', 'quick-attack'] },
+      { pokemonId: 22, moves: ['fly', 'drill-peck', 'mirror-move', 'hyper-beam'] },
+      { pokemonId: 134, moves: ['surf', 'ice-beam', 'acid-armor', 'quick-attack'] },
+      { pokemonId: 97, moves: ['psychic', 'hypnosis', 'headbutt', 'meditate'] },
+    ],
+  },
+
+  // Red & Blue — Blastoise
+  {
+    id: 'rb-blastoise',
+    versionIds: ['red', 'blue'],
+    titleKey: 'rb-blastoise',
+    descriptionKey: 'rb-blastoise',
+    starterId: 9,
+    noTrade: true,
+    members: [
+      { pokemonId: 9, moves: ['surf', 'ice-beam', 'bite', 'strength'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'blizzard', 'rock-slide'] },
+      { pokemonId: 135, moves: ['thunderbolt', 'thunder-wave', 'double-kick', 'pin-missile'] },
+      { pokemonId: 85, moves: ['fly', 'drill-peck', 'tri-attack', 'agility'] },
+      { pokemonId: 103, moves: ['psychic', 'sleep-powder', 'mega-drain', 'leech-seed'] },
+      { pokemonId: 143, moves: ['body-slam', 'hyper-beam', 'rest', 'amnesia'] },
+    ],
+  },
+  {
+    id: 'rb-blastoise-early',
+    versionIds: ['red', 'blue'],
+    titleKey: 'rb-blastoise-early',
+    descriptionKey: 'rb-blastoise-early',
+    starterId: 9,
+    style: 'early-pace',
+    noTrade: true,
+    members: [
+      { pokemonId: 9, moves: ['surf', 'ice-beam', 'bite', 'strength'] },
+      { pokemonId: 34, moves: ['thrash', 'blizzard', 'rock-slide', 'body-slam'] },
+      { pokemonId: 26, moves: ['thunderbolt', 'thunder-wave', 'mega-punch', 'quick-attack'] },
+      { pokemonId: 22, moves: ['fly', 'drill-peck', 'mirror-move', 'hyper-beam'] },
+      { pokemonId: 51, moves: ['earthquake', 'slash', 'dig', 'sand-attack'] },
+      { pokemonId: 97, moves: ['psychic', 'hypnosis', 'headbutt', 'meditate'] },
+    ],
+  },
+
+  // Red & Blue Version-Exclusive Showcases
+  {
+    id: 'red-exclusives',
+    versionIds: ['red'],
+    titleKey: 'red-exclusives',
+    descriptionKey: 'red-exclusives',
+    starterId: 9,
+    noTrade: true,
+    members: [
+      { pokemonId: 9, moves: ['surf', 'ice-beam', 'bite', 'strength'] },
+      { pokemonId: 59, moves: ['flamethrower', 'take-down', 'dig', 'agility'] },
+      { pokemonId: 57, moves: ['karate-chop', 'submission', 'rock-slide', 'thrash'] },
+      { pokemonId: 125, moves: ['thunderbolt', 'thunder-punch', 'psychic', 'thunder-wave'] },
+      { pokemonId: 85, moves: ['fly', 'drill-peck', 'tri-attack', 'agility'] },
+      { pokemonId: 143, moves: ['body-slam', 'earthquake', 'hyper-beam', 'rest'] },
+    ],
+  },
+  {
+    id: 'blue-exclusives',
+    versionIds: ['blue'],
+    titleKey: 'blue-exclusives',
+    descriptionKey: 'blue-exclusives',
+    starterId: 6,
+    noTrade: true,
+    members: [
+      { pokemonId: 6, moves: ['flamethrower', 'slash', 'fire-blast', 'dig'] },
+      { pokemonId: 121, moves: ['surf', 'psychic', 'thunderbolt', 'ice-beam'] },
+      { pokemonId: 28, moves: ['earthquake', 'slash', 'rock-slide', 'swords-dance'] },
+      { pokemonId: 71, moves: ['razor-leaf', 'sleep-powder', 'wrap', 'acid'] },
+      { pokemonId: 85, moves: ['fly', 'drill-peck', 'tri-attack', 'agility'] },
+      { pokemonId: 143, moves: ['body-slam', 'hyper-beam', 'rest', 'amnesia'] },
+    ],
+  },
+
+  // Pokémon Yellow (Partner Pikachu + Starter Trio Gifts)
+  {
+    id: 'yellow-ash-classic',
+    versionIds: ['yellow'],
+    titleKey: 'yellow-ash-classic',
+    descriptionKey: 'yellow-ash-classic',
+    starterId: 25,
+    noTrade: true,
+    members: [
+      { pokemonId: 25, moves: ['thunderbolt', 'thunder-wave', 'quick-attack', 'slam'] },
+      { pokemonId: 3, moves: ['razor-leaf', 'sleep-powder', 'leech-seed', 'double-edge'] },
+      { pokemonId: 6, moves: ['flamethrower', 'fly', 'slash', 'swords-dance'] },
+      { pokemonId: 9, moves: ['surf', 'ice-beam', 'bite', 'strength'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'rock-slide', 'blizzard'] },
+      { pokemonId: 143, moves: ['body-slam', 'hyper-beam', 'rest', 'amnesia'] },
+    ],
+  },
+  {
+    id: 'yellow-pikachu-early',
+    versionIds: ['yellow'],
+    titleKey: 'yellow-pikachu-early',
+    descriptionKey: 'yellow-pikachu-early',
+    starterId: 25,
+    style: 'early-pace',
+    noTrade: true,
+    members: [
+      { pokemonId: 25, moves: ['thunderbolt', 'thunder-wave', 'quick-attack', 'slam'] },
+      { pokemonId: 57, moves: ['low-kick', 'karate-chop', 'rock-slide', 'thrash'] },
+      { pokemonId: 34, moves: ['thrash', 'blizzard', 'double-kick', 'strength'] },
+      { pokemonId: 22, moves: ['fly', 'drill-peck', 'mirror-move', 'hyper-beam'] },
+      { pokemonId: 9, moves: ['surf', 'ice-beam', 'bite', 'withdraw'] },
+      { pokemonId: 51, moves: ['earthquake', 'slash', 'dig', 'sand-attack'] },
+    ],
+  },
+  {
+    id: 'yellow-pikachu-power',
+    versionIds: ['yellow'],
+    titleKey: 'yellow-pikachu-power',
+    descriptionKey: 'yellow-pikachu-power',
+    starterId: 25,
+    noTrade: true,
+    members: [
+      { pokemonId: 25, moves: ['thunderbolt', 'thunder-wave', 'quick-attack', 'slam'] },
+      { pokemonId: 121, moves: ['surf', 'psychic', 'ice-beam', 'recover'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'rock-slide', 'blizzard'] },
+      { pokemonId: 85, moves: ['fly', 'drill-peck', 'tri-attack', 'agility'] },
+      { pokemonId: 103, moves: ['sleep-powder', 'mega-drain', 'leech-seed', 'egg-bomb'] },
+      { pokemonId: 143, moves: ['body-slam', 'hyper-beam', 'rest', 'amnesia'] },
+    ],
+  },
+
+  // Legendary / OP Teams
+  {
+    id: 'rby-legendary-birds',
+    versionIds: ['red', 'blue', 'yellow'],
+    titleKey: 'rby-legendary-birds',
+    descriptionKey: 'rby-legendary-birds',
+    noTrade: true,
+    hasLegendary: true,
+    members: [
+      { pokemonId: 145, moves: ['thunderbolt', 'drill-peck', 'fly', 'thunder-wave'] },
+      { pokemonId: 144, moves: ['ice-beam', 'blizzard', 'peck', 'agility'] },
+      { pokemonId: 146, moves: ['fire-spin', 'fire-blast', 'sky-attack', 'agility'] },
+      { pokemonId: 121, moves: ['surf', 'psychic', 'recover', 'thunder'] },
+      { pokemonId: 143, moves: ['body-slam', 'hyper-beam', 'rest', 'amnesia'] },
+      { pokemonId: 34, moves: ['earthquake', 'thrash', 'rock-slide', 'strength'] },
+    ],
+  },
+  {
+    id: 'rby-legendary-mewtwo',
+    versionIds: ['red', 'blue', 'yellow'],
+    titleKey: 'rby-legendary-mewtwo',
+    descriptionKey: 'rby-legendary-mewtwo',
+    noTrade: true,
+    hasLegendary: true,
+    members: [
+      { pokemonId: 150, moves: ['psychic', 'amnesia', 'recover', 'blizzard'] },
+      { pokemonId: 145, moves: ['thunderbolt', 'drill-peck', 'fly', 'thunder-wave'] },
+      { pokemonId: 144, moves: ['ice-beam', 'double-edge', 'agility', 'mist'] },
+      { pokemonId: 121, moves: ['surf', 'recover', 'thunder', 'swift'] },
+      { pokemonId: 143, moves: ['body-slam', 'earthquake', 'hyper-beam', 'rest'] },
+      { pokemonId: 149, moves: ['hyper-beam', 'agility', 'wrap', 'surf'] },
+    ],
+  },
+];

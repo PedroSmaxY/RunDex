@@ -535,3 +535,42 @@ describe('progression — Gold / Silver / Crystal Johto Gen 2 curation', () => {
     expect(getSupplementalEncounters(245, 'gold')[0]?.stageId).toBe('before-gym-4');
   });
 });
+
+describe('progression — Red / Blue / Yellow Kanto Gen 1 curation', () => {
+  it('classifies Cerulean Cave as post-game and maps Gen 1 routes, fossils, and HM/Rod gates', () => {
+    for (const versionId of ['red', 'blue', 'yellow']) {
+      expect(resolveLocationStage(versionId, 'cerulean-cave-b1f', 'only-one').stageId).toBe('post-game');
+      expect(resolveLocationStage(versionId, 'pallet-town-area', 'gift').stageId).toBe('starter');
+      expect(resolveLocationStage(versionId, 'kanto-sea-route-20-area', 'surf').stageId).toBe('before-gym-7');
+      expect(resolveLocationStage(versionId, 'kanto-power-plant-area', 'only-one').stageId).toBe('before-gym-7');
+      expect(resolveLocationStage(versionId, 'kanto-victory-road-2-2f', 'only-one').stageId).toBe('before-league');
+      expect(resolveLocationStage(versionId, 'pallet-town-area', 'old-rod').stageId).toBe('before-gym-3');
+      expect(resolveLocationStage(versionId, 'pallet-town-area', 'surf').stageId).toBe('before-gym-6');
+    }
+  });
+
+  it('maps Red vs Blue vs Yellow exclusives, Yellow starter Pikachu, and starter gifts accurately', () => {
+    expect(isStarterInVersion('red', 1)).toBe(true);
+    expect(isStarterInVersion('blue', 4)).toBe(true);
+    expect(isStarterInVersion('yellow', 25)).toBe(true);
+    expect(isStarterInVersion('yellow', 1)).toBe(false);
+
+    // Growlithe (#58) & Electabuzz (#125) excluded in Blue; Vulpix (#37) & Magmar (#126) excluded in Red
+    expect(isVersionExclusiveExcluded('blue', 58)).toBe(true);
+    expect(isVersionExclusiveExcluded('blue', 125)).toBe(true);
+    expect(isVersionExclusiveExcluded('red', 37)).toBe(true);
+    expect(isVersionExclusiveExcluded('red', 126)).toBe(true);
+
+    // Yellow omits Weedle (#13), Ekans (#23), Raichu (#26), Meowth (#52), Koffing (#109), Jynx (#124), Electabuzz (#125), Magmar (#126)
+    for (const id of [13, 23, 26, 52, 109, 124, 125, 126]) {
+      expect(isVersionExclusiveExcluded('yellow', id), `Expected #${id} excluded in Yellow`).toBe(true);
+    }
+
+    // Yellow starter gifts (Bulbasaur/Charmander before-gym-2, Squirtle before-gym-4) & Lv. 30 Cinnabar fossils
+    expect(getSupplementalEncounters(1, 'yellow')[0]?.stageId).toBe('before-gym-2');
+    expect(getSupplementalEncounters(4, 'yellow')[0]?.stageId).toBe('before-gym-2');
+    expect(getSupplementalEncounters(7, 'yellow')[0]?.stageId).toBe('before-gym-4');
+    expect(getSupplementalEncounters(138, 'red')[0]?.minLevel).toBe(30);
+    expect(getSupplementalEncounters(146, 'red')[0]?.stageId).toBe('before-league');
+  });
+});
