@@ -127,6 +127,7 @@ export function useVersionCatalog(
               if (token === catalogRequestToken) catalog.value = partial;
             },
             ver.generation,
+            ver.id,
           );
           if (token === catalogRequestToken) {
             catalog.value = full;

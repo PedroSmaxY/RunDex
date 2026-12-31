@@ -3,7 +3,7 @@ import { Award, Layers, Loader2, Sparkles, X } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from '../i18n';
 import type { GameVersion, PresetTeam, TeamRank, TeamRatingResult } from '../types';
-import { getOfficialSpriteUrl } from '../utils/format';
+import { getGenerationSpriteScaleClass, getVersionSpriteUrl } from '../utils/format';
 
 const props = defineProps<{
   version: GameVersion;
@@ -101,19 +101,23 @@ const filteredPresets = computed(() => {
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-4 backdrop-blur-sm">
-    <div class="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl">
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 sm:p-4 backdrop-blur-sm"
+    @click.self="emit('close')"
+  >
+    <div class="rd-card flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl">
+      <div class="h-1.5 w-full" :style="{ backgroundColor: version.accentColor }" />
       <!-- Header -->
-      <div class="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4">
+      <div class="flex items-center justify-between gap-3 border-b-2 border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-5 py-4">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] text-[var(--rd-ink)]">
             <Layers class="h-5 w-5" />
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">
+            <h3 class="font-display text-base font-extrabold text-[var(--rd-ink)]">
               {{ t.presets.modalTitle }} — {{ version.name }}
             </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
+            <p class="text-xs text-[var(--rd-muted)]">
               {{ t.presets.modalSubtitle }}
             </p>
           </div>
@@ -121,7 +125,7 @@ const filteredPresets = computed(() => {
         <button
           type="button"
           @click="emit('close')"
-          class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 cursor-pointer"
+          class="rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-1.5 text-[var(--rd-muted)] hover:border-[var(--rd-border)] hover:text-[var(--rd-ink)] cursor-pointer"
           :aria-label="t.pokedexModal.close"
         >
           <X class="h-5 w-5" />
@@ -129,15 +133,15 @@ const filteredPresets = computed(() => {
       </div>
 
       <!-- Filter Bar -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 px-5 py-2.5">
+      <div class="flex flex-wrap items-center gap-2 border-b border-[var(--rd-border-soft)] px-5 py-2.5">
         <button
           type="button"
           @click="activeFilter = 'campaign'"
           :class="[
-            'rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
             activeFilter === 'campaign'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700',
+              ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
+              : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           {{ t.presets.filterCampaign }} ({{ campaignCount }})
@@ -146,10 +150,10 @@ const filteredPresets = computed(() => {
           type="button"
           @click="activeFilter = 'no-trade'"
           :class="[
-            'rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
             activeFilter === 'no-trade'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700',
+              ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
+              : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           {{ t.presets.filterNoTrade }}
@@ -159,10 +163,10 @@ const filteredPresets = computed(() => {
           type="button"
           @click="activeFilter = 'legendary'"
           :class="[
-            'rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
             activeFilter === 'legendary'
-              ? 'bg-purple-600 text-white'
-              : 'bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:bg-purple-500/25',
+              ? 'border-amber-500 bg-amber-400 text-stone-950'
+              : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20',
           ]"
         >
           {{ t.presets.filterLegendary }} ({{ legendaryCount }})
@@ -171,10 +175,10 @@ const filteredPresets = computed(() => {
           type="button"
           @click="activeFilter = 'all'"
           :class="[
-            'rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-3 py-1 text-xs font-bold transition cursor-pointer',
             activeFilter === 'all'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700',
+              ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
+              : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           {{ t.presets.filterAll }} ({{ presets.length }})
@@ -184,19 +188,19 @@ const filteredPresets = computed(() => {
       <!-- Starter Filter Bar (shows variations per starter) -->
       <div
         v-if="starterIds.length > 0 && activeFilter !== 'legendary'"
-        class="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-5 py-2"
+        class="flex flex-wrap items-center gap-2 border-b border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/60 px-5 py-2"
       >
-        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+        <span class="text-[11px] font-bold text-[var(--rd-muted)]">
           {{ t.presets.starterFilterLabel }}
         </span>
         <button
           type="button"
           @click="selectedStarterId = null"
           :class="[
-            'rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer',
+            'rounded-lg border-2 px-2.5 py-1 text-[11px] font-bold transition cursor-pointer',
             selectedStarterId === null
-              ? 'bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-500/40'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-indigo-400',
+              ? 'border-[var(--rd-border)] bg-[var(--rd-surface)] text-[var(--rd-ink)]'
+              : 'border-[var(--rd-border-soft)] bg-transparent text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',
           ]"
         >
           {{ t.presets.allStartersOption }}
@@ -207,16 +211,16 @@ const filteredPresets = computed(() => {
           type="button"
           @click="selectedStarterId = selectedStarterId === sid ? null : sid"
           :class="[
-            'inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 text-[11px] font-bold transition cursor-pointer',
+            'inline-flex items-center gap-1.5 rounded-lg border-2 px-2 py-0.5 font-mono-data text-[11px] font-bold transition cursor-pointer',
             selectedStarterId === sid
-              ? 'bg-indigo-600 text-white shadow-sm'
-              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400',
+              ? 'border-[var(--rd-border)] bg-[var(--rd-ink)] text-[var(--rd-surface)]'
+              : 'border-[var(--rd-border-soft)] bg-[var(--rd-surface)] text-[var(--rd-ink)] hover:border-[var(--rd-border)]',
           ]"
         >
           <img
-            :src="getOfficialSpriteUrl(sid)"
+            :src="getVersionSpriteUrl(sid, version.id)"
             :alt="`#${sid}`"
-            class="h-6 w-6 object-contain"
+            class="h-6 w-6 object-contain pixelated"
           />
           <span>#{{ String(sid).padStart(3, '0') }}</span>
         </button>
@@ -226,7 +230,7 @@ const filteredPresets = computed(() => {
       <div class="flex-1 overflow-y-auto p-5 space-y-3">
         <p
           v-if="filteredPresets.length === 0"
-          class="py-10 text-center text-xs text-slate-500 dark:text-slate-400"
+          class="py-10 text-center text-xs text-[var(--rd-muted)]"
         >
           {{ t.presets.emptyVersionNote }}
         </p>
@@ -234,12 +238,12 @@ const filteredPresets = computed(() => {
         <div
           v-for="preset in filteredPresets"
           :key="preset.id"
-          class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 transition hover:border-indigo-400/60"
+          class="rd-inset rounded-xl p-4 transition hover:border-[var(--rd-border)]"
         >
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">
+                <h4 class="font-display text-sm font-extrabold text-[var(--rd-ink)]">
                   {{ t.presets.titles[preset.titleKey] ?? preset.titleKey }}
                 </h4>
                 <span
@@ -322,15 +326,20 @@ const filteredPresets = computed(() => {
             <div
               v-for="member in preset.members"
               :key="member.pokemonId"
-              class="flex flex-col items-center rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2"
+              class="flex flex-col items-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-2"
             >
-              <img
-                :src="getOfficialSpriteUrl(member.pokemonId)"
-                :alt="`#${member.pokemonId}`"
-                class="h-12 w-12 object-contain drop-shadow-sm"
-                loading="lazy"
-              />
-              <span class="mt-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              <div class="flex h-12 w-12 items-center justify-center overflow-hidden">
+                <img
+                  :src="getVersionSpriteUrl(member.pokemonId, version.id)"
+                  :alt="`#${member.pokemonId}`"
+                  :class="[
+                    'h-full w-full object-contain',
+                    getGenerationSpriteScaleClass(version.generation),
+                  ]"
+                  loading="lazy"
+                />
+              </div>
+              <span class="mt-1 font-mono-data text-[11px] font-semibold text-[var(--rd-muted)]">
                 #{{ String(member.pokemonId).padStart(3, '0') }}
               </span>
             </div>

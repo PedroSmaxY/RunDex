@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from '../i18n';
 import type { TeamSlot } from '../types';
 import { formatSlugTitle } from '../utils/format';
+import { TYPE_COLORS } from '../utils/typeChart';
 import TypeBadge from './TypeBadge.vue';
 
 const props = defineProps<{
@@ -36,193 +37,207 @@ function toggleExpand(id: number) {
 </script>
 
 <template>
-  <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 sm:p-5 shadow-sm">
-    <div class="mb-4">
+  <section class="rd-card rounded-2xl p-4 sm:p-5">
+    <div class="mb-4 pb-2.5 border-b border-[var(--rd-border-soft)]">
       <div class="flex items-center gap-2">
-        <Compass class="h-5 w-5 text-indigo-500" />
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ t.routes.title }}</h2>
+        <Compass class="h-5 w-5 text-[var(--rd-accent)]" />
+        <h2 class="font-display text-base font-extrabold text-[var(--rd-ink)]">{{ t.routes.title }}</h2>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">{{ t.routes.subtitle }}</p>
+      <p class="text-xs text-[var(--rd-muted)]">{{ t.routes.subtitle }}</p>
     </div>
 
     <div
       v-if="sortedTeam.length === 0"
-      class="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 py-10 text-center text-xs text-slate-500 dark:text-slate-400"
+      class="rounded-xl border-2 border-dashed border-[var(--rd-border-soft)] bg-[var(--rd-inset)]/50 py-10 text-center text-xs text-[var(--rd-muted)]"
     >
       {{ t.routes.emptyState }}
     </div>
 
     <div v-else class="space-y-5">
-      <!-- Visual Journey Timeline -->
-      <div class="rounded-xl bg-slate-50 dark:bg-slate-950/50 p-3 sm:p-4">
-        <p class="mb-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <!-- Visual Journey Timeline (generous top padding so step numbers never clip) -->
+      <div class="rd-inset rounded-xl p-4">
+        <p class="mb-3 font-mono-data text-[11px] font-bold uppercase tracking-wide text-[var(--rd-muted)]">
           {{ t.routes.timelineTitle }}
         </p>
-        <div class="relative flex flex-wrap items-center gap-3 sm:flex-nowrap sm:justify-between sm:gap-2 overflow-x-auto pb-1">
-          <div class="pointer-events-none hidden sm:block absolute left-6 right-6 top-6 h-0.5 bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 opacity-40" />
+        <div class="relative flex flex-wrap items-start gap-4 sm:flex-nowrap sm:justify-between sm:gap-2 overflow-x-auto pt-2 pb-1 px-2">
+          <div
+            class="pointer-events-none hidden sm:block absolute left-8 right-8 top-9 h-0.5 opacity-35"
+            style="background-color: var(--rd-accent)"
+          />
           <div
             v-for="(slot, idx) in sortedTeam"
             :key="slot.pokemon.id"
             @click="emit('inspectPokemon', slot.pokemon)"
-            class="group relative z-10 flex min-w-[92px] flex-1 flex-col items-center text-center cursor-pointer"
+            class="group relative z-10 flex min-w-[96px] flex-1 flex-col items-center text-center cursor-pointer"
           >
-            <div class="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-indigo-500/60 bg-white dark:bg-slate-900 shadow-sm transition group-hover:scale-105 group-hover:border-indigo-400">
-              <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-9 w-9 object-contain" />
-              <span class="absolute -left-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[9px] font-bold text-white">
-                {{ idx + 1 }}
-              </span>
+            <span class="mb-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-[var(--rd-border)] bg-[var(--rd-surface)] px-1.5 font-mono-data text-[11px] font-extrabold text-[var(--rd-ink)]">
+              {{ idx + 1 }}
+            </span>
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[var(--rd-border)] bg-[var(--rd-surface)] shadow-xs transition group-hover:scale-105">
+              <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-10 w-10 object-contain pixelated" />
             </div>
-            <p class="mt-1.5 max-w-[100px] truncate text-xs font-bold text-slate-900 dark:text-white">
+            <p class="mt-1.5 max-w-[104px] truncate text-xs font-bold text-[var(--rd-ink)]">
               {{ slot.pokemon.displayName }}
             </p>
             <span
               v-if="slot.obtainedFromName"
-              class="mt-0.5 text-[9px] font-semibold text-amber-600 dark:text-amber-400"
+              class="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300"
             >
               {{ t.routes.obtainViaLabel.replace('{name}', slot.obtainedFromName) }}
             </span>
-            <span class="mt-0.5 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
+            <span class="mt-1 rounded-md border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--rd-muted)]">
               {{ t.stages[slot.earliestStage] }}
             </span>
           </div>
         </div>
       </div>
 
-      <!-- Route Cards -->
-      <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+      <!-- Route Cards (Almanac type-colored top bar + structured encounter details) -->
+      <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         <div
           v-for="slot in sortedTeam"
           :key="slot.pokemon.id"
-          class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-3.5"
+          class="overflow-hidden rounded-xl border-2 border-[var(--rd-border)] bg-[var(--rd-surface)] shadow-xs"
         >
+          <!-- Type-colored compact header -->
           <div
-            class="flex items-start gap-3 cursor-pointer"
+            class="flex items-center justify-between gap-2 border-b-2 border-[var(--rd-border)] px-3 py-1.5 cursor-pointer"
+            :style="{
+              backgroundColor: TYPE_COLORS[slot.pokemon.types[0]].bg,
+              color: TYPE_COLORS[slot.pokemon.types[0]].text,
+            }"
             @click="emit('inspectPokemon', slot.pokemon)"
           >
-            <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-14 w-14 shrink-0 object-contain drop-shadow-sm transition-transform hover:scale-105" />
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center justify-between gap-1">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">
-                  {{ slot.pokemon.displayName }}
-                </h3>
-                <span class="rounded-full bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
-                  {{ t.stages[slot.earliestStage] }}
-                </span>
+            <h3 class="font-display text-sm font-extrabold truncate">
+              {{ slot.pokemon.displayName }}
+            </h3>
+            <span class="rounded-md bg-black/20 px-2 py-0.5 text-[11px] font-bold shrink-0">
+              {{ t.stages[slot.earliestStage] }}
+            </span>
+          </div>
+
+          <div class="p-3.5 bg-[var(--rd-inset)]/45 space-y-3">
+            <div
+              class="flex items-center gap-3 cursor-pointer"
+              @click="emit('inspectPokemon', slot.pokemon)"
+            >
+              <div class="flex h-13 w-13 shrink-0 items-center justify-center rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)]">
+                <img :src="slot.pokemon.sprite" :alt="slot.pokemon.displayName" class="h-12 w-12 object-contain pixelated transition-transform hover:scale-105" />
               </div>
-              <div class="mt-1 flex flex-wrap items-center gap-1">
+              <div class="min-w-0 flex-1 flex flex-wrap items-center gap-1.5">
                 <TypeBadge v-for="type in slot.pokemon.types" :key="type" :type="type" size="xs" />
                 <span
                   v-if="slot.obtainedFromName"
-                  class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"
+                  class="rounded-md bg-amber-500/15 border border-amber-500/35 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300"
                 >
                   {{ t.routes.obtainViaLabel.replace('{name}', slot.obtainedFromName) }}
                 </span>
               </div>
             </div>
-          </div>
 
-          <div class="mt-3">
-            <div v-if="loadingIds.has(slot.pokemon.id)" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <Loader2 class="h-3.5 w-3.5 animate-spin" />
-              {{ t.routes.loadingEncounter }}
-            </div>
-
-            <div
-              v-else-if="!slot.encounters[0]"
-              class="rounded-lg bg-slate-100/80 dark:bg-slate-900 p-2.5 text-[11px] text-slate-500 dark:text-slate-400"
-            >
-              <p class="font-semibold text-slate-700 dark:text-slate-300">{{ t.routes.noEncounterData }}</p>
-              <p class="mt-0.5">{{ t.routes.noEncounterHint }}</p>
-            </div>
-
-            <div v-else class="space-y-2">
-              <div class="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 text-xs">
-                <div class="flex items-start justify-between gap-2">
-                  <span class="inline-flex items-center gap-1 font-bold text-slate-900 dark:text-white">
-                    <MapPin class="h-3.5 w-3.5 text-rose-500 shrink-0" />
-                    {{ slot.encounters[0].locationName }}
-                  </span>
-                  <span
-                    v-if="slot.encounters[0].isPostGame"
-                    class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:text-amber-300"
-                  >
-                    {{ t.routes.postGameTag }}
-                  </span>
-                  <span
-                    v-if="slot.encounters[0].isGiftOrSpecial"
-                    class="rounded bg-purple-500/20 px-1.5 py-0.5 text-[9px] font-bold text-purple-700 dark:text-purple-300"
-                  >
-                    {{ t.routes.giftTag }}
-                  </span>
-                </div>
-                <div class="mt-1.5 grid grid-cols-3 gap-1.5 text-[10px] text-slate-600 dark:text-slate-400">
-                  <div>
-                    <span class="block font-semibold text-slate-400">{{ t.routes.methodLabel }}</span>
-                    <span>{{ t.methods[slot.encounters[0].method] ?? formatSlugTitle(slot.encounters[0].method) }}</span>
-                  </div>
-                  <div>
-                    <span class="block font-semibold text-slate-400">{{ t.routes.chanceLabel }}</span>
-                    <span class="font-bold text-emerald-600 dark:text-emerald-400">
-                      {{ slot.encounters[0].chance }}%
-                    </span>
-                  </div>
-                  <div>
-                    <span class="block font-semibold text-slate-400">{{ t.routes.levelRangeLabel }}</span>
-                    <span>
-                      Lv. {{ slot.encounters[0].minLevel }}
-                      <template v-if="slot.encounters[0].maxLevel > slot.encounters[0].minLevel">
-                        –{{ slot.encounters[0].maxLevel }}
-                      </template>
-                    </span>
-                  </div>
-                </div>
-                <p
-                  v-if="slot.encounters[0].note"
-                  class="mt-1.5 text-[10px] font-medium text-slate-600 dark:text-slate-300"
-                >
-                  {{ slot.encounters[0].note }}
-                </p>
-                <div
-                  v-if="slot.encounters[0].conditions.length > 0"
-                  class="mt-1.5 flex flex-wrap items-center gap-1"
-                >
-                  <span
-                    v-for="cond in slot.encounters[0].conditions"
-                    :key="cond"
-                    class="inline-flex items-center rounded bg-sky-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-sky-700 dark:text-sky-300"
-                  >
-                    {{ t.conditions[cond] ?? formatSlugTitle(cond) }}
-                  </span>
-                </div>
+            <div>
+              <div v-if="loadingIds.has(slot.pokemon.id)" class="flex items-center gap-2 text-xs text-[var(--rd-muted)]">
+                <Loader2 class="h-3.5 w-3.5 animate-spin" />
+                {{ t.routes.loadingEncounter }}
               </div>
 
-              <div v-if="slot.encounters.slice(1, 8).length > 0">
-                <button
-                  type="button"
-                  @click="toggleExpand(slot.pokemon.id)"
-                  class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                >
-                  <ChevronUp v-if="expandedIds.has(slot.pokemon.id)" class="h-3.5 w-3.5" />
-                  <ChevronDown v-else class="h-3.5 w-3.5" />
-                  {{
-                    expandedIds.has(slot.pokemon.id)
-                      ? t.routes.hideLocations
-                      : t.routes.moreLocations.replace('{count}', String(slot.encounters.slice(1, 8).length))
-                  }}
-                </button>
+              <div
+                v-else-if="!slot.encounters[0]"
+                class="rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-2.5 text-xs text-[var(--rd-muted)]"
+              >
+                <p class="font-bold text-[var(--rd-ink)]">{{ t.routes.noEncounterData }}</p>
+                <p class="mt-0.5">{{ t.routes.noEncounterHint }}</p>
+              </div>
 
-                <div v-if="expandedIds.has(slot.pokemon.id)" class="mt-2 space-y-1.5">
-                  <div
-                    v-for="enc in slot.encounters.slice(1, 8)"
-                    :key="`${enc.locationAreaSlug}-${enc.method}`"
-                    class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-100/80 dark:bg-slate-900/70 px-2.5 py-1.5 text-[11px]"
-                  >
-                    <span class="font-medium text-slate-800 dark:text-slate-200">{{ enc.locationName }}</span>
-                    <span class="text-slate-500 dark:text-slate-400">
-                      {{ t.methods[enc.method] ?? formatSlugTitle(enc.method) }} •
-                      <strong class="text-emerald-600 dark:text-emerald-400">{{ enc.chance }}%</strong>
-                      • Lv. {{ enc.minLevel }}
+              <div v-else class="space-y-2">
+                <div class="rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] p-3 text-xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 font-bold text-[var(--rd-ink)]">
+                      <MapPin class="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                      {{ slot.encounters[0].locationName }}
                     </span>
+                    <span
+                      v-if="slot.encounters[0].isPostGame"
+                      class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-300"
+                    >
+                      {{ t.routes.postGameTag }}
+                    </span>
+                    <span
+                      v-if="slot.encounters[0].isGiftOrSpecial"
+                      class="rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300"
+                    >
+                      {{ t.routes.giftTag }}
+                    </span>
+                  </div>
+                  <div class="mt-2 grid grid-cols-3 gap-2 border-t border-[var(--rd-border-soft)] pt-2 text-[11px]">
+                    <div>
+                      <span class="block font-semibold text-[var(--rd-muted)]">{{ t.routes.methodLabel }}</span>
+                      <span class="font-bold text-[var(--rd-ink)]">{{ t.methods[slot.encounters[0].method] ?? formatSlugTitle(slot.encounters[0].method) }}</span>
+                    </div>
+                    <div>
+                      <span class="block font-semibold text-[var(--rd-muted)]">{{ t.routes.chanceLabel }}</span>
+                      <span class="font-mono-data font-extrabold text-emerald-600 dark:text-emerald-400">
+                        {{ slot.encounters[0].chance }}%
+                      </span>
+                    </div>
+                    <div>
+                      <span class="block font-semibold text-[var(--rd-muted)]">{{ t.routes.levelRangeLabel }}</span>
+                      <span class="font-mono-data font-bold text-[var(--rd-ink)]">
+                        Lv. {{ slot.encounters[0].minLevel }}
+                        <template v-if="slot.encounters[0].maxLevel > slot.encounters[0].minLevel">
+                          –{{ slot.encounters[0].maxLevel }}
+                        </template>
+                      </span>
+                    </div>
+                  </div>
+                  <p
+                    v-if="slot.encounters[0].note"
+                    class="mt-2 text-[11px] font-medium text-[var(--rd-muted)]"
+                  >
+                    {{ slot.encounters[0].note }}
+                  </p>
+                  <div
+                    v-if="slot.encounters[0].conditions.length > 0"
+                    class="mt-1.5 flex flex-wrap items-center gap-1"
+                  >
+                    <span
+                      v-for="cond in slot.encounters[0].conditions"
+                      :key="cond"
+                      class="inline-flex items-center rounded bg-sky-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300"
+                    >
+                      {{ t.conditions[cond] ?? formatSlugTitle(cond) }}
+                    </span>
+                  </div>
+                </div>
+
+                <div v-if="slot.encounters.slice(1, 8).length > 0">
+                  <button
+                    type="button"
+                    @click="toggleExpand(slot.pokemon.id)"
+                    class="inline-flex items-center gap-1 text-xs font-bold text-[var(--rd-ink)] hover:underline cursor-pointer"
+                  >
+                    <ChevronUp v-if="expandedIds.has(slot.pokemon.id)" class="h-3.5 w-3.5" />
+                    <ChevronDown v-else class="h-3.5 w-3.5" />
+                    {{
+                      expandedIds.has(slot.pokemon.id)
+                        ? t.routes.hideLocations
+                        : t.routes.moreLocations.replace('{count}', String(slot.encounters.slice(1, 8).length))
+                    }}
+                  </button>
+
+                  <div v-if="expandedIds.has(slot.pokemon.id)" class="mt-2 space-y-1.5">
+                    <div
+                      v-for="enc in slot.encounters.slice(1, 8)"
+                      :key="`${enc.locationAreaSlug}-${enc.method}`"
+                      class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-surface)] px-2.5 py-1.5 text-[11px]"
+                    >
+                      <span class="font-bold text-[var(--rd-ink)]">{{ enc.locationName }}</span>
+                      <span class="font-mono-data text-[var(--rd-muted)]">
+                        {{ t.methods[enc.method] ?? formatSlugTitle(enc.method) }} ·
+                        <strong class="text-emerald-600 dark:text-emerald-400">{{ enc.chance }}%</strong>
+                        · Lv. {{ enc.minLevel }}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>

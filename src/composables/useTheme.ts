@@ -1,15 +1,25 @@
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { DEFAULT_VERSION_ID } from '../data/versions';
 import { loadSavedState, saveState } from '../utils/storage';
 
 export function useTheme() {
   const theme = useState<'dark' | 'light'>('pokeroute-theme', () => 'dark');
 
+  function applyDomTheme(value: 'dark' | 'light') {
+    if (!import.meta.client) return;
+    document.documentElement.classList.toggle('dark', value === 'dark');
+  }
+
   onMounted(() => {
     const saved = loadSavedState();
     if (saved?.theme === 'light' || saved?.theme === 'dark') {
       theme.value = saved.theme;
     }
+    applyDomTheme(theme.value);
+  });
+
+  watch(theme, (val) => {
+    applyDomTheme(val);
   });
 
   useHead({
@@ -21,6 +31,7 @@ export function useTheme() {
   function toggleTheme() {
     const next = theme.value === 'dark' ? 'light' : 'dark';
     theme.value = next;
+    applyDomTheme(next);
 
     // Persist immediately so toggling theme on the Home Hub survives reloads
     const existing = loadSavedState();

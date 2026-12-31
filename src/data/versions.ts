@@ -1,133 +1,7 @@
 import type { GameVersion } from '../types';
 
 export const GAME_VERSIONS: GameVersion[] = [
-  // Gen 3 (Curated first)
-  {
-    id: 'firered',
-    name: 'FireRed',
-    generation: 3,
-    generationLabel: 'Gen 3 · Kanto',
-    versionGroup: 'firered-leafgreen',
-    pokedexSlug: 'kanto',
-    maxDexId: 151,
-    accentColor: '#ef4444',
-    curated: true,
-    hasTimeOrWeatherEncounters: false,
-  },
-  {
-    id: 'leafgreen',
-    name: 'LeafGreen',
-    generation: 3,
-    generationLabel: 'Gen 3 · Kanto',
-    versionGroup: 'firered-leafgreen',
-    pokedexSlug: 'kanto',
-    maxDexId: 151,
-    accentColor: '#22c55e',
-    curated: true,
-    hasTimeOrWeatherEncounters: false,
-  },
-  {
-    id: 'emerald',
-    name: 'Emerald',
-    generation: 3,
-    generationLabel: 'Gen 3 · Hoenn',
-    versionGroup: 'emerald',
-    pokedexSlug: 'hoenn',
-    maxDexId: 386,
-    accentColor: '#10b981',
-    curated: true,
-    hasTimeOrWeatherEncounters: false,
-  },
-  {
-    id: 'ruby',
-    name: 'Ruby',
-    generation: 3,
-    generationLabel: 'Gen 3 · Hoenn',
-    versionGroup: 'ruby-sapphire',
-    pokedexSlug: 'hoenn',
-    maxDexId: 386,
-    accentColor: '#dc2626',
-    curated: true,
-    hasTimeOrWeatherEncounters: false,
-  },
-  {
-    id: 'sapphire',
-    name: 'Sapphire',
-    generation: 3,
-    generationLabel: 'Gen 3 · Hoenn',
-    versionGroup: 'ruby-sapphire',
-    pokedexSlug: 'hoenn',
-    maxDexId: 386,
-    accentColor: '#2563eb',
-    curated: true,
-    hasTimeOrWeatherEncounters: false,
-  },
-
-  // Gen 4 — Sinnoh
-  {
-    id: 'platinum',
-    name: 'Platinum',
-    generation: 4,
-    generationLabel: 'Gen 4 · Sinnoh',
-    versionGroup: 'platinum',
-    pokedexSlug: 'extended-sinnoh',
-    maxDexId: 493,
-    accentColor: '#64748b',
-    curated: true,
-    hasTimeOrWeatherEncounters: true,
-  },
-  {
-    id: 'diamond',
-    name: 'Diamond',
-    generation: 4,
-    generationLabel: 'Gen 4 · Sinnoh',
-    versionGroup: 'diamond-pearl',
-    pokedexSlug: 'original-sinnoh',
-    maxDexId: 493,
-    accentColor: '#38bdf8',
-    curated: true,
-    hasTimeOrWeatherEncounters: true,
-  },
-  {
-    id: 'pearl',
-    name: 'Pearl',
-    generation: 4,
-    generationLabel: 'Gen 4 · Sinnoh',
-    versionGroup: 'diamond-pearl',
-    pokedexSlug: 'original-sinnoh',
-    maxDexId: 493,
-    accentColor: '#e879f9',
-    curated: true,
-    hasTimeOrWeatherEncounters: true,
-  },
-
-  // Gen 4 — Johto
-  {
-    id: 'heartgold',
-    name: 'HeartGold',
-    generation: 4,
-    generationLabel: 'Gen 4 · Johto',
-    versionGroup: 'heartgold-soulsilver',
-    pokedexSlug: 'updated-johto',
-    maxDexId: 493,
-    accentColor: '#eab308',
-    curated: true,
-    hasTimeOrWeatherEncounters: true,
-  },
-  {
-    id: 'soulsilver',
-    name: 'SoulSilver',
-    generation: 4,
-    generationLabel: 'Gen 4 · Johto',
-    versionGroup: 'heartgold-soulsilver',
-    pokedexSlug: 'updated-johto',
-    maxDexId: 493,
-    accentColor: '#94a3b8',
-    curated: true,
-    hasTimeOrWeatherEncounters: true,
-  },
-
-  // Gen 1
+  // Gen 1 — Kanto
   {
     id: 'red',
     name: 'Red',
@@ -165,7 +39,7 @@ export const GAME_VERSIONS: GameVersion[] = [
     hasTimeOrWeatherEncounters: false,
   },
 
-  // Gen 2
+  // Gen 2 — Johto
   {
     id: 'gold',
     name: 'Gold',
@@ -203,7 +77,135 @@ export const GAME_VERSIONS: GameVersion[] = [
     hasTimeOrWeatherEncounters: true,
   },
 
-  // Gen 5
+  // Gen 3 — Hoenn
+  {
+    id: 'ruby',
+    name: 'Ruby',
+    generation: 3,
+    generationLabel: 'Gen 3 · Hoenn',
+    versionGroup: 'ruby-sapphire',
+    pokedexSlug: 'hoenn',
+    maxDexId: 386,
+    accentColor: '#dc2626',
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
+  },
+  {
+    id: 'sapphire',
+    name: 'Sapphire',
+    generation: 3,
+    generationLabel: 'Gen 3 · Hoenn',
+    versionGroup: 'ruby-sapphire',
+    pokedexSlug: 'hoenn',
+    maxDexId: 386,
+    accentColor: '#2563eb',
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
+  },
+  {
+    id: 'emerald',
+    name: 'Emerald',
+    generation: 3,
+    generationLabel: 'Gen 3 · Hoenn',
+    versionGroup: 'emerald',
+    pokedexSlug: 'hoenn',
+    maxDexId: 386,
+    accentColor: '#10b981',
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
+  },
+
+  // Gen 3 — Kanto
+  {
+    id: 'firered',
+    name: 'FireRed',
+    generation: 3,
+    generationLabel: 'Gen 3 · Kanto',
+    versionGroup: 'firered-leafgreen',
+    pokedexSlug: 'kanto',
+    maxDexId: 151,
+    accentColor: '#ef4444',
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
+  },
+  {
+    id: 'leafgreen',
+    name: 'LeafGreen',
+    generation: 3,
+    generationLabel: 'Gen 3 · Kanto',
+    versionGroup: 'firered-leafgreen',
+    pokedexSlug: 'kanto',
+    maxDexId: 151,
+    accentColor: '#22c55e',
+    curated: true,
+    hasTimeOrWeatherEncounters: false,
+  },
+
+  // Gen 4 — Sinnoh
+  {
+    id: 'diamond',
+    name: 'Diamond',
+    generation: 4,
+    generationLabel: 'Gen 4 · Sinnoh',
+    versionGroup: 'diamond-pearl',
+    pokedexSlug: 'original-sinnoh',
+    maxDexId: 493,
+    accentColor: '#38bdf8',
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
+  },
+  {
+    id: 'pearl',
+    name: 'Pearl',
+    generation: 4,
+    generationLabel: 'Gen 4 · Sinnoh',
+    versionGroup: 'diamond-pearl',
+    pokedexSlug: 'original-sinnoh',
+    maxDexId: 493,
+    accentColor: '#e879f9',
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
+  },
+  {
+    id: 'platinum',
+    name: 'Platinum',
+    generation: 4,
+    generationLabel: 'Gen 4 · Sinnoh',
+    versionGroup: 'platinum',
+    pokedexSlug: 'extended-sinnoh',
+    maxDexId: 493,
+    accentColor: '#64748b',
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
+  },
+
+  // Gen 4 — Johto
+  {
+    id: 'heartgold',
+    name: 'HeartGold',
+    generation: 4,
+    generationLabel: 'Gen 4 · Johto',
+    versionGroup: 'heartgold-soulsilver',
+    pokedexSlug: 'updated-johto',
+    maxDexId: 493,
+    accentColor: '#eab308',
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
+  },
+  {
+    id: 'soulsilver',
+    name: 'SoulSilver',
+    generation: 4,
+    generationLabel: 'Gen 4 · Johto',
+    versionGroup: 'heartgold-soulsilver',
+    pokedexSlug: 'updated-johto',
+    maxDexId: 493,
+    accentColor: '#94a3b8',
+    curated: true,
+    hasTimeOrWeatherEncounters: true,
+  },
+
+  // Gen 5 — Unova
   {
     id: 'black',
     name: 'Black',
@@ -417,6 +419,36 @@ export const GAME_VERSIONS: GameVersion[] = [
 ];
 
 export const DEFAULT_VERSION_ID = 'firered';
+
+export const VERSION_SHORT_CODE: Record<string, string> = {
+  red: 'RD',
+  blue: 'BL',
+  yellow: 'YL',
+  gold: 'GD',
+  silver: 'SV',
+  crystal: 'CR',
+  ruby: 'RB',
+  sapphire: 'SP',
+  emerald: 'EM',
+  firered: 'FR',
+  leafgreen: 'LG',
+  diamond: 'DM',
+  pearl: 'PR',
+  platinum: 'PT',
+  heartgold: 'HG',
+  soulsilver: 'SS',
+  black: 'BK',
+  white: 'WH',
+  'black-2': 'B2',
+  'white-2': 'W2',
+};
+
+export function getVersionShortCode(id: string, name: string): string {
+  if (VERSION_SHORT_CODE[id]) return VERSION_SHORT_CODE[id];
+  const parts = name.split(' ');
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return name.slice(0, 2).toUpperCase();
+}
 
 export function getVersionById(id: string): GameVersion {
   return GAME_VERSIONS.find((v) => v.id === id) ?? GAME_VERSIONS[0];

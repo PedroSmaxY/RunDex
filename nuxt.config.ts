@@ -49,20 +49,34 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'PokéRoute Planner',
-      htmlAttrs: {
-        class: 'dark',
-      },
+      title: 'RunDex',
       bodyAttrs: {
-        class: 'bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 antialiased',
+        class: 'rd-canvas text-[var(--rd-ink)] antialiased',
       },
-      meta: [{ name: 'theme-color', content: '#0b0f19' }],
+      meta: [
+        { name: 'theme-color', content: '#0B101B' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: 'RunDex' },
+        { property: 'og:image', content: `${siteBaseUrl}/og-image.png` },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        {
+          property: 'og:image:alt',
+          content: 'RunDex | Pokémon Campaign Team Planner',
+        },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: `${siteBaseUrl}/og-image.png` },
+      ],
       link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@600;700;800&display=swap',
         },
       ],
     },

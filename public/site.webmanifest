@@ -1,0 +1,22 @@
+{
+  "name": "RunDex",
+  "short_name": "RunDex",
+  "description": "Pokémon campaign team planner from Gen 1 to Gen 5 with type coverage, HMs, and route progression.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B101B",
+  "theme_color": "#0B101B",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

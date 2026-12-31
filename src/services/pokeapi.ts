@@ -15,7 +15,7 @@ import type {
   PokemonSummary,
   PokemonTypeName,
 } from '../types';
-import { extractIdFromUrl, formatPokemonName, formatSlugTitle, getOfficialSpriteUrl } from '../utils/format';
+import { extractIdFromUrl, formatPokemonName, formatSlugTitle, getOfficialSpriteUrl, getVersionSpriteUrl } from '../utils/format';
 import { getEffectiveDamageClass, getTypeMultiplier, STAGE_ORDER } from '../utils/typeChart';
 import { getCached, setCached } from './cache';
 
@@ -201,6 +201,7 @@ function resolveAbilitiesForGeneration(
 export async function fetchPokemonSummary(
   idOrName: number | string,
   generation?: number,
+  versionId?: string,
 ): Promise<PokemonSummary> {
   const raw = await fetchJsonCached<RawPokemonResponse>(`${BASE_URL}/pokemon/${idOrName}`);
   const statMap = new Map(raw.stats.map((s) => [s.stat.name, s.base_stat]));
@@ -216,10 +217,11 @@ export async function fetchPokemonSummary(
     id: raw.id,
     name: raw.name,
     displayName: formatPokemonName(raw.name),
-    sprite:
-      raw.sprites.other?.['official-artwork']?.front_default ??
-      raw.sprites.front_default ??
-      getOfficialSpriteUrl(raw.id),
+    sprite: versionId
+      ? getVersionSpriteUrl(raw.id, versionId)
+      : raw.sprites.other?.['official-artwork']?.front_default ??
+        raw.sprites.front_default ??
+        getOfficialSpriteUrl(raw.id),
     types: resolveTypesForGeneration(raw, generation),
     abilities: resolveAbilitiesForGeneration(raw, generation),
     stats,
@@ -233,13 +235,14 @@ export async function fetchPokemonSummariesBatch(
   concurrency = 12,
   onProgress?: (loaded: PokemonSummary[]) => void,
   generation?: number,
+  versionId?: string,
 ): Promise<PokemonSummary[]> {
   const orderById = new Map(ids.map((id, idx) => [id, idx]));
   const results: PokemonSummary[] = [];
   for (let i = 0; i < ids.length; i += concurrency) {
     const slice = ids.slice(i, i + concurrency);
     const settled = await Promise.allSettled(
-      slice.map((id) => fetchPokemonSummary(id, generation)),
+      slice.map((id) => fetchPokemonSummary(id, generation, versionId)),
     );
     for (const item of settled) {
       if (item.status === 'fulfilled') results.push(item.value);
@@ -397,7 +400,7 @@ export async function fetchPokemonDetailForVersion(
     fetchPokemonEncountersForVersion(pokemonId, version),
   ]);
 
-  const summary = await fetchPokemonSummary(pokemonId, version.generation);
+  const summary = await fetchPokemonSummary(pokemonId, version.generation, version.id);
   const earliest = getEarliestStage(pokemonId, encounters, version.id);
 
   // Extract moves learned in this version_group (level-up & machine prioritized)

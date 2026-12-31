@@ -1,13 +1,106 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   RunDex Design Tokens — Studio Ivory (Light) + PokéGear Slate (Dark)
+   ========================================================================== */
+:root {
+  --rd-bg: #F6F5F1;
+  --rd-dot: rgba(30, 36, 48, 0.065);
+  --rd-surface: #FFFFFF;
+  --rd-inset: #ECEAE3;
+  --rd-border: #1E2430;
+  --rd-border-soft: #D8D5CC;
+  --rd-ink: #151922;
+  --rd-muted: #525B6B;
+  --rd-accent: #DC2626;
+  --rd-shadow: 0 2px 0 rgba(30, 36, 48, 0.16), 0 6px 14px -6px rgba(30, 36, 48, 0.12);
+  --rd-shadow-sm: 0 2px 0 rgba(30, 36, 48, 0.14), 0 3px 8px -4px rgba(30, 36, 48, 0.10);
+}
+
+.dark {
+  --rd-bg: #0B101B;
+  --rd-dot: rgba(148, 163, 184, 0.075);
+  --rd-surface: #131B2C;
+  --rd-inset: #0E1524;
+  --rd-border: #2A3A57;
+  --rd-border-soft: #1F2C45;
+  --rd-ink: #F1F5F9;
+  --rd-muted: #94A3B8;
+  --rd-accent: #F87171;
+  --rd-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 8px 18px -6px rgba(0, 0, 0, 0.45);
+  --rd-shadow-sm: 0 2px 0 rgba(0, 0, 0, 0.45), 0 4px 10px -4px rgba(0, 0, 0, 0.35);
+}
+
 @layer base {
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--rd-bg);
+    color: var(--rd-ink);
+    caret-color: var(--rd-accent);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Outfit', system-ui, sans-serif;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--rd-accent) 26%, transparent);
+    color: var(--rd-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--rd-accent);
+    outline-offset: 2px;
   }
 }
 
-/* Custom sleek scrollbars */
+/* Tactile Canvas & Surfaces */
+.rd-canvas {
+  background-color: var(--rd-bg);
+  background-image: radial-gradient(var(--rd-dot) 1px, transparent 1px);
+  background-size: 14px 14px;
+  color: var(--rd-ink);
+}
+
+.rd-card {
+  background-color: var(--rd-surface);
+  border: 2px solid var(--rd-border);
+  box-shadow: var(--rd-shadow);
+}
+
+.rd-card-soft {
+  background-color: var(--rd-surface);
+  border: 1.5px solid var(--rd-border-soft);
+  box-shadow: var(--rd-shadow-sm);
+}
+
+.rd-inset {
+  background-color: var(--rd-inset);
+  border: 1.5px solid var(--rd-border-soft);
+}
+
+.rd-btn-tactile {
+  border: 2px solid var(--rd-border);
+  box-shadow: var(--rd-shadow-sm);
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms ease, background-color 150ms ease;
+}
+
+.rd-btn-tactile:active {
+  transform: translateY(1.5px);
+  box-shadow: none;
+}
+
+.font-display {
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.font-mono-data {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom themed scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -18,10 +111,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: color-mix(in srgb, var(--rd-muted) 35%, transparent);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.55);
+  background: color-mix(in srgb, var(--rd-muted) 55%, transparent);
 }

@@ -249,6 +249,7 @@ export function usePlannerState(versionId: Ref<string>) {
       ...savedVersions.value,
       [versionId.value]: {
         team: activeTeam,
+        mode: mode.value,
         currentStage: currentStage.value,
       },
     };
@@ -277,7 +278,11 @@ export function usePlannerState(versionId: Ref<string>) {
 
     const settled = await Promise.allSettled(
       refs.slice(0, 6).map(async (refItem): Promise<TeamSlot> => {
-        const summary = await fetchPokemonSummary(refItem.pokemonId, targetVersion.generation);
+        const summary = await fetchPokemonSummary(
+          refItem.pokemonId,
+          targetVersion.generation,
+          targetVersion.id,
+        );
         const resolved = await fetchCampaignEncountersWithPreEvolutions(
           refItem.pokemonId,
           targetVersion,
@@ -578,7 +583,7 @@ export function usePlannerState(versionId: Ref<string>) {
       const settled = await Promise.allSettled(
         preset.members.slice(0, 6).map(async (member): Promise<TeamSlot> => {
           const [summary, resolved] = await Promise.all([
-            fetchPokemonSummary(member.pokemonId, ver.generation),
+            fetchPokemonSummary(member.pokemonId, ver.generation, ver.id),
             fetchCampaignEncountersWithPreEvolutions(member.pokemonId, ver),
           ]);
           let selectedMoves: PokemonMoveOption[] = [];
@@ -624,7 +629,11 @@ export function usePlannerState(versionId: Ref<string>) {
       inspectingPokemon.value = fromCatalog;
       return;
     }
-    inspectingPokemon.value = await fetchPokemonSummary(pokemonId, selectedVersion.value.generation);
+    inspectingPokemon.value = await fetchPokemonSummary(
+      pokemonId,
+      selectedVersion.value.generation,
+      selectedVersion.value.id,
+    );
   }
 
   function handleExport() {
