@@ -3,13 +3,13 @@ import {
   ArrowRight,
   Check,
   Compass,
+  FolderInput,
   Layers,
   Moon,
   Search,
   Share2,
   Sun,
   Trash2,
-  Upload,
   X,
 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
@@ -323,8 +323,8 @@ onMounted(() => {
             class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--rd-border-soft)] bg-[var(--rd-inset)] px-2.5 py-1.5 text-xs font-bold text-[var(--rd-ink)] transition hover:border-[var(--rd-border)] cursor-pointer"
             :title="t.app.importJson"
           >
-            <Upload class="h-3.5 w-3.5" />
-            <span class="hidden sm:inline">{{ t.app.importJson }}</span>
+            <FolderInput class="h-3.5 w-3.5 shrink-0" />
+            <span>{{ t.app.importJson }}</span>
           </button>
 
           <span class="h-5 w-px bg-[var(--rd-border-soft)]" aria-hidden="true" />
@@ -389,14 +389,14 @@ onMounted(() => {
               </p>
             </div>
 
-            <div class="flex flex-wrap gap-1.5">
+            <div class="flex flex-wrap gap-1 sm:gap-1.5">
               <button
                 v-for="verId in quickStartVersionIds"
                 :key="verId"
                 type="button"
                 @click="quickStartVersionId = verId"
                 :class="[
-                  'rounded-lg border-2 px-2.5 py-1 text-xs font-bold transition cursor-pointer',
+                  'rounded-lg border-2 px-2 py-1 text-[11px] sm:px-2.5 sm:text-xs font-bold transition cursor-pointer whitespace-nowrap',
                   quickStartVersionId === verId
                     ? 'border-[var(--rd-border)] shadow-xs'
                     : 'border-[var(--rd-border-soft)] bg-[var(--rd-inset)] text-[var(--rd-muted)] hover:text-[var(--rd-ink)]',

@@ -114,7 +114,7 @@ function selectMobileTab(tab: MobilePlannerTab) {
   if (import.meta.client) {
     const mainEl = document.getElementById('planner-main');
     if (mainEl) {
-      const top = mainEl.getBoundingClientRect().top + window.scrollY - 64;
+      const top = mainEl.getBoundingClientRect().top + window.scrollY - 78;
       if (window.scrollY > top) {
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       }
@@ -150,7 +150,7 @@ function selectMobileTab(tab: MobilePlannerTab) {
     <!-- Mobile Sticky Top Segmented Tabs (avoids iOS Safari bottom bar conflicts) -->
     <nav
       aria-label="Mobile section navigation"
-      class="sticky top-0 z-20 border-b-2 border-[var(--rd-border)] bg-[var(--rd-surface)]/95 backdrop-blur-md lg:hidden"
+      class="sticky top-0 z-20 border-b-2 border-[var(--rd-border)] bg-[var(--rd-surface)] shadow-xs lg:hidden"
     >
       <div class="mx-auto grid max-w-2xl grid-cols-4 gap-1 px-2.5 py-2">
         <button

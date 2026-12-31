@@ -14,7 +14,7 @@ const localePath = useLocalePath();
 </script>
 
 <template>
-  <footer class="mt-8 border-t-2 border-[var(--rd-border)] bg-[var(--rd-surface)] pb-[env(safe-area-inset-bottom)]">
+  <footer class="mt-8 border-t-2 border-[var(--rd-border)] bg-[var(--rd-surface)] pb-[max(3.25rem,calc(env(safe-area-inset-bottom)+1.5rem))] sm:pb-[env(safe-area-inset-bottom)]">
     <div
       :class="[
         'mx-auto flex flex-col gap-5 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between',
