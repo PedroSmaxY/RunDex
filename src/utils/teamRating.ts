@@ -39,7 +39,7 @@ export function calculateTeamRating(
   const resistedTypesCount = defRows.filter((r) => r.totalResistOrImmune > 0).length;
   const resistRatio = resistedTypesCount / Math.max(activeTypes.length, 1);
 
-  let defense = 1.9 + resistRatio * 0.6 - alertCount * 0.55 - warningCount * 0.25;
+  let defense = 1.45 + resistRatio * 1.05 - alertCount * 0.55 - warningCount * 0.25;
   defense = clamp(defense, 0, 2.5);
 
   // 2. Offense (0 - 2.5)
@@ -82,7 +82,11 @@ export function calculateTeamRating(
   // 4. Balance & Power (0 - 2.5)
   const avgBst =
     team.reduce((sum, s) => sum + s.pokemon.baseStatTotal, 0) / team.length;
-  const bstScore = clamp(((avgBst - 290) / 230) * 1.1, 0, 1.1);
+  const bstScore = clamp(((avgBst - 330) / 200) * 1.1, 0, 1.1);
+
+  // Penalize unevolved / low-BST members (< 380) so partial/early forms don't inflate endgame rating
+  const weakMemberCount = team.filter((s) => s.pokemon.baseStatTotal < 380).length;
+  const weakMemberPenalty = Math.min(0.75, weakMemberCount * 0.25);
 
   const combos = new Set(team.map((s) => [...s.pokemon.types].sort().join('/')));
   const duplicateCombos = team.length - combos.size;
@@ -96,9 +100,20 @@ export function calculateTeamRating(
   const hasSpecial = team.some((s) => s.pokemon.stats.specialAttack >= 85);
   const splitScore = (hasPhysical ? 0.2 : 0) + (hasSpecial ? 0.2 : 0);
 
-  const balance = clamp(bstScore + diversityScore + speedScore + splitScore, 0, 2.5);
+  const balance = clamp(
+    bstScore + diversityScore + speedScore + splitScore - weakMemberPenalty,
+    0,
+    2.5,
+  );
 
-  const rawTotal = clamp(defense + offense + bosses + balance, 0, 10);
+  // Partial teams (< 6 slots) scale down and cannot reach Rank S (9.0+)
+  const completenessScale = team.length < 6 ? 0.7 + (team.length / 6) * 0.3 : 1;
+  const incompleteCap = team.length < 6 ? 3.4 + team.length : 10;
+  const rawTotal = clamp(
+    Math.min((defense + offense + bosses + balance) * completenessScale, incompleteCap),
+    0,
+    10,
+  );
   const score = round1(rawTotal);
 
   return {

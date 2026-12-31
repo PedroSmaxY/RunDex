@@ -16,9 +16,10 @@ interface SupplementalEncounterDef {
 }
 
 const SINNOH_DPPT_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
-  // Starters (Lake Verity — Prof. Rowan's Briefcase)
+  // Starters — Diamond & Pearl (Lake Verity), Platinum (Route 201)
   {
     pokemonId: 387,
+    versions: ['diamond', 'pearl'],
     locationAreaSlug: 'lake-verity-area',
     locationName: 'Lake Verity (Briefcase)',
     method: 'gift',
@@ -29,6 +30,7 @@ const SINNOH_DPPT_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
   },
   {
     pokemonId: 390,
+    versions: ['diamond', 'pearl'],
     locationAreaSlug: 'lake-verity-area',
     locationName: 'Lake Verity (Briefcase)',
     method: 'gift',
@@ -39,8 +41,42 @@ const SINNOH_DPPT_SUPPLEMENTAL_ENCOUNTERS: SupplementalEncounterDef[] = [
   },
   {
     pokemonId: 393,
+    versions: ['diamond', 'pearl'],
     locationAreaSlug: 'lake-verity-area',
     locationName: 'Lake Verity (Briefcase)',
+    method: 'gift',
+    minLevel: 5,
+    maxLevel: 5,
+    stageId: 'starter',
+    note: "Starter Pokémon chosen from Prof. Rowan's briefcase",
+  },
+  {
+    pokemonId: 387,
+    versions: ['platinum'],
+    locationAreaSlug: 'sinnoh-route-201-area',
+    locationName: 'Route 201 (Briefcase)',
+    method: 'gift',
+    minLevel: 5,
+    maxLevel: 5,
+    stageId: 'starter',
+    note: "Starter Pokémon chosen from Prof. Rowan's briefcase",
+  },
+  {
+    pokemonId: 390,
+    versions: ['platinum'],
+    locationAreaSlug: 'sinnoh-route-201-area',
+    locationName: 'Route 201 (Briefcase)',
+    method: 'gift',
+    minLevel: 5,
+    maxLevel: 5,
+    stageId: 'starter',
+    note: "Starter Pokémon chosen from Prof. Rowan's briefcase",
+  },
+  {
+    pokemonId: 393,
+    versions: ['platinum'],
+    locationAreaSlug: 'sinnoh-route-201-area',
+    locationName: 'Route 201 (Briefcase)',
     method: 'gift',
     minLevel: 5,
     maxLevel: 5,

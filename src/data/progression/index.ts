@@ -241,6 +241,9 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-2',
       headbutt: 'before-gym-3',
+      'headbutt-normal': 'before-gym-3',
+      'headbutt-low': 'before-gym-3',
+      'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
@@ -256,6 +259,9 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-2',
       headbutt: 'before-gym-3',
+      'headbutt-normal': 'before-gym-3',
+      'headbutt-low': 'before-gym-3',
+      'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
@@ -271,6 +277,9 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-2',
       headbutt: 'before-gym-3',
+      'headbutt-normal': 'before-gym-3',
+      'headbutt-low': 'before-gym-3',
+      'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
@@ -286,6 +295,9 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-2',
       headbutt: 'before-gym-3',
+      'headbutt-normal': 'before-gym-3',
+      'headbutt-low': 'before-gym-3',
+      'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',
@@ -301,6 +313,9 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     methodMinStage: {
       'old-rod': 'before-gym-2',
       headbutt: 'before-gym-3',
+      'headbutt-normal': 'before-gym-3',
+      'headbutt-low': 'before-gym-3',
+      'headbutt-high': 'before-gym-3',
       'rock-smash': 'before-gym-4',
       'good-rod': 'before-gym-5',
       surf: 'before-gym-5',

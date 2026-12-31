@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aggregateMethodEncounters } from '../src/services/pokeapi';
+import { formatMoveName, localizeEncounterNote } from '../src/utils/format';
 
 describe('aggregateMethodEncounters', () => {
   it('strips Gen 4 default flags and optional Dual-Slot duplicates for normal encounters (Pearl Starly)', () => {
@@ -86,5 +87,27 @@ describe('aggregateMethodEncounters', () => {
       { chance: 20, min_level: 22, max_level: 24, condition_values: [{ name: 'season-winter' }] },
     ]);
     expect(allSeasons).toEqual({ chance: 20, minLevel: 22, maxLevel: 24, conditions: [] });
+  });
+});
+
+describe('formatMoveName & localizeEncounterNote', () => {
+  it('preserves official hyphenated move names', () => {
+    expect(formatMoveName('x-scissor')).toBe('X-Scissor');
+    expect(formatMoveName('u-turn')).toBe('U-turn');
+    expect(formatMoveName('will-o-wisp')).toBe('Will-O-Wisp');
+    expect(formatMoveName('double-edge')).toBe('Double-Edge');
+    expect(formatMoveName('thunderbolt')).toBe('Thunderbolt');
+  });
+
+  it('localizes common English encounter notes in pt-BR while keeping EN verbatim', () => {
+    expect(localizeEncounterNote('Starter Pokémon received from Bianca', 'pt-BR')).toBe(
+      'Pokémon inicial recebido de Bianca',
+    );
+    expect(localizeEncounterNote('Starter Pokémon received from Bianca', 'en')).toBe(
+      'Starter Pokémon received from Bianca',
+    );
+    expect(localizeEncounterNote('Trade a Cottonee in Black 2', 'pt-BR')).toBe(
+      'Troque um Cottonee em Black 2',
+    );
   });
 });

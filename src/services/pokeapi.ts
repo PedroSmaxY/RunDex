@@ -4,6 +4,7 @@ import {
   isVersionExclusiveExcluded,
   resolveLocationStage,
 } from '../data/progression';
+import { getMilestonesForVersion } from '../data/progression/milestones';
 import type {
   CampaignStageId,
   EncounterEntry,
@@ -15,7 +16,7 @@ import type {
   PokemonSummary,
   PokemonTypeName,
 } from '../types';
-import { extractIdFromUrl, formatPokemonName, formatSlugTitle, getOfficialSpriteUrl, getVersionSpriteUrl } from '../utils/format';
+import { extractIdFromUrl, formatMoveName, formatPokemonName, formatSlugTitle, getOfficialSpriteUrl, getVersionSpriteUrl } from '../utils/format';
 import { getEffectiveDamageClass, getTypeMultiplier, STAGE_ORDER } from '../utils/typeChart';
 import { getCached, setCached } from './cache';
 
@@ -538,7 +539,7 @@ export async function fetchPokemonDetailForVersion(
 
     moveMap.set(m.move.name, {
       slug: m.move.name,
-      name: formatSlugTitle(m.move.name),
+      name: formatMoveName(m.move.name),
       learnMethod,
       levelLearnedAt: best.level_learned_at,
     });
@@ -865,6 +866,19 @@ export async function fetchCampaignEncountersWithPreEvolutions(
   });
 
   if (mergedEncounters.length > 0 || earliestObtainedName) {
+    // When this evolved form is obtained via a pre-evolution, gate its header stage by its
+    // evolution level vs. the version's Gym Level Caps (e.g. Magikarp Lv. 20 -> Gyarados before Gym 2 in Platinum)
+    if (earliestObtainedName && version.curated && evo.minLevel > 1 && earliestStageId !== 'post-game') {
+      const milestones = getMilestonesForVersion(version.id);
+      const firstCapStage = milestones.find(
+        (m) => m.levelCap >= evo.minLevel && STAGE_ORDER[m.stageId] >= earliestStageOrder,
+      );
+      if (firstCapStage) {
+        earliestStageId = firstCapStage.stageId;
+        earliestStageOrder = STAGE_ORDER[firstCapStage.stageId];
+      }
+    }
+
     return {
       encounters: mergedEncounters,
       stageId: earliestStageId,

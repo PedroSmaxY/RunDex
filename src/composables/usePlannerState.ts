@@ -34,7 +34,7 @@ import type {
   TeamRatingResult,
   TeamSlot,
 } from '../types';
-import { formatSlugTitle } from '../utils/format';
+import { formatMoveName } from '../utils/format';
 import { shareOrCopyUrl } from '../utils/share';
 import {
   decodeStateFromHash,
@@ -448,7 +448,7 @@ export function usePlannerState(versionId: Ref<string>) {
         const fetched = await fetchMoveDetailsBatch(
           Array.from(missingSlugs).map((slug) => ({
             slug,
-            name: formatSlugTitle(slug),
+            name: formatMoveName(slug),
             learnMethod: 'machine' as const,
             levelLearnedAt: 0,
           })),
@@ -592,7 +592,7 @@ export function usePlannerState(versionId: Ref<string>) {
             selectedMoves = await fetchMoveDetailsBatch(
               member.moves.map((slug) => ({
                 slug,
-                name: formatSlugTitle(slug),
+                name: formatMoveName(slug),
                 learnMethod: 'machine' as const,
                 levelLearnedAt: 0,
               })),

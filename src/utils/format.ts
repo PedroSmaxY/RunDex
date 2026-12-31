@@ -13,6 +13,76 @@ export function formatSlugTitle(slug: string): string {
     .join(' ');
 }
 
+const SPECIAL_MOVE_NAMES: Record<string, string> = {
+  'x-scissor': 'X-Scissor',
+  'u-turn': 'U-turn',
+  'v-create': 'V-create',
+  'will-o-wisp': 'Will-O-Wisp',
+  'double-edge': 'Double-Edge',
+  'self-destruct': 'Self-Destruct',
+  'mud-slap': 'Mud-Slap',
+  'lock-on': 'Lock-On',
+  'soft-boiled': 'Soft-Boiled',
+  'wake-up-slap': 'Wake-Up Slap',
+  'freeze-dry': 'Freeze-Dry',
+  'power-up-punch': 'Power-Up Punch',
+  'baby-doll-eyes': 'Baby-Doll Eyes',
+  'topsy-turvy': 'Topsy-Turvy',
+  'trick-or-treat': 'Trick-or-Treat',
+  'forests-curse': "Forest's Curse",
+  'kings-shield': "King's Shield",
+  'lands-wrath': "Land's Wrath",
+  'natures-madness': "Nature's Madness",
+  'multi-attack': 'Multi-Attack',
+  'hi-jump-kick': 'High Jump Kick',
+  'roar-of-time': 'Roar of Time',
+  'faint-attack': 'Feint Attack',
+};
+
+export function formatMoveName(slug: string): string {
+  return SPECIAL_MOVE_NAMES[slug] ?? formatSlugTitle(slug);
+}
+
+/**
+ * Localizes English supplemental encounter notes for PT-BR users while keeping
+ * English notes verbatim in the EN locale.
+ */
+export function localizeEncounterNote(note: string | undefined, locale: string): string | undefined {
+  if (!note || locale !== 'pt-BR') return note;
+
+  return note
+    .replace(/^Starter Pokémon received from (.+)$/i, 'Pokémon inicial recebido de $1')
+    .replace(/^Starter Pokémon chosen from (.+)$/i, 'Pokémon inicial escolhido em $1')
+    .replace(/^Starter Pokémon received at (.+)$/i, 'Pokémon inicial recebido em $1')
+    .replace(/^Starter Pokémon from (.+)$/i, 'Pokémon inicial de $1')
+    .replace(/^Starter Pokémon \((.+)\)$/i, 'Pokémon inicial ($1)')
+    .replace(/^Gift Pokémon from (.+)$/i, 'Pokémon de presente de $1')
+    .replace(/^Gift egg from (.+)$/i, 'Ovo de presente de $1')
+    .replace(/^Egg gift from (.+)$/i, 'Ovo de presente de $1')
+    .replace(/^Trade an? (.+?) in (.+)$/i, 'Troque um $1 em $2')
+    .replace(/^Trade an? (.+?) for (.+)$/i, 'Troque um $1 por $2')
+    .replace(/^Trade an? (.+)$/i, 'Troque um $1')
+    .replace(/^Revive the (.+?) at (.+)$/i, 'Reviva o $1 em $2')
+    .replace(/^Revive (.+?) at (.+)$/i, 'Reviva $1 em $2')
+    .replace(/^Appears on Mondays\b/i, 'Aparece às segundas-feiras')
+    .replace(/^Appears on Tuesdays\b/i, 'Aparece às terças-feiras')
+    .replace(/^Appears on Wednesdays\b/i, 'Aparece às quartas-feiras')
+    .replace(/^Appears on Thursdays\b/i, 'Aparece às quintas-feiras')
+    .replace(/^Appears on Fridays\b/i, 'Aparece às sextas-feiras')
+    .replace(/^Appears on Saturdays\b/i, 'Aparece aos sábados')
+    .replace(/^Appears on Sundays\b/i, 'Aparece aos domingos')
+    .replace(/\bexclusive\b/gi, 'exclusivo')
+    .replace(/\bHidden Ability\b/g, 'Habilidade Oculta')
+    .replace(/\bGame Corner prize\b/gi, 'Prêmio do Cassino (Game Corner)')
+    .replace(/\bPost-game\b/gi, 'Pós-game')
+    .replace(/\brequires Surf\b/gi, 'requer Surf')
+    .replace(/\brequires Strength\b/gi, 'requer Strength')
+    .replace(/\brequires Waterfall\b/gi, 'requer Waterfall')
+    .replace(/\brequires Cut\b/gi, 'requer Cut')
+    .replace(/\bGo-Goggles required\b/gi, 'requer Go-Goggles')
+    .replace(/\bGuaranteed Hidden Ability\b/gi, 'Habilidade Oculta garantida');
+}
+
 export function formatPokemonName(name: string): string {
   const special: Record<string, string> = {
     'nidoran-f': 'Nidoran♀',

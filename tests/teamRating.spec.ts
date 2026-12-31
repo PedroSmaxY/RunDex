@@ -71,6 +71,22 @@ describe('teamRating — campaign 0–10 score & S/A/B/C rank', () => {
     expect(badRating.rank).toBe('C');
   });
 
+  it('prevents incomplete teams (< 6) or teams with unevolved members from reaching Rank S', () => {
+    const battles = getKeyBattlesForVersion('black-2');
+    const partialWithUnevolved: TeamSlot[] = [
+      makeSlot(501, 'Oshawott', ['water'], { hp: 55, attack: 55, defense: 45, specialAttack: 63, specialDefense: 45, speed: 45 }),
+      makeSlot(448, 'Lucario', ['fighting', 'steel'], { hp: 70, attack: 110, defense: 70, specialAttack: 115, specialDefense: 70, speed: 90 }),
+      makeSlot(181, 'Ampharos', ['electric'], { hp: 90, attack: 75, defense: 85, specialAttack: 115, specialDefense: 90, speed: 55 }),
+      makeSlot(553, 'Krookodile', ['ground', 'dark'], { hp: 95, attack: 117, defense: 80, specialAttack: 65, specialDefense: 70, speed: 92 }),
+      makeSlot(561, 'Sigilyph', ['psychic', 'flying'], { hp: 72, attack: 58, defense: 80, specialAttack: 103, specialDefense: 80, speed: 97 }),
+    ];
+
+    const rating = calculateTeamRating(partialWithUnevolved, 5, battles)!;
+    expect(rating.isPartial).toBe(true);
+    expect(rating.rank).not.toBe('S');
+    expect(rating.score).toBeLessThanOrEqual(8.4);
+  });
+
   it('maps score thresholds to S / A / B / C ranks', () => {
     expect(getRankFromScore(9.2)).toBe('S');
     expect(getRankFromScore(8.1)).toBe('A');

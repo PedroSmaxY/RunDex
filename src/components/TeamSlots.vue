@@ -353,7 +353,12 @@ const pillarRows = computed(() => {
                 </div>
 
                 <div class="truncate text-[11px] font-medium text-[var(--rd-muted)]">
-                  {{ t.stages[slot.earliestStage] }}
+                  <template v-if="slot.obtainedFromName">
+                    {{ slot.obtainedFromName }} · {{ t.stages[slot.earliestStage] }}
+                  </template>
+                  <template v-else>
+                    {{ t.stages[slot.earliestStage] }}
+                  </template>
                 </div>
 
                 <div

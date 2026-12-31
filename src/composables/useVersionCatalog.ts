@@ -9,6 +9,7 @@ import {
   fetchVersionPokedexIds,
   getEarliestStage,
 } from '../services/pokeapi';
+import { loadStaticVersionCatalog } from '../services/staticCatalog';
 import type { CampaignStageId, GameVersion, PlannerMode, PokemonSummary } from '../types';
 import { STAGE_ORDER } from '../utils/typeChart';
 
@@ -118,6 +119,17 @@ export function useVersionCatalog(
         stageByPokemonId.value = {};
         hydrationProgress.value = null;
         try {
+          // Fast path: prebuilt static catalog & Journey stage map (< 50ms, 0 PokéAPI calls)
+          const staticBundle = await loadStaticVersionCatalog(ver);
+          if (token !== catalogRequestToken) return;
+          if (staticBundle) {
+            catalog.value = staticBundle.catalog;
+            stageByPokemonId.value = staticBundle.stageByPokemonId;
+            hydrationProgress.value = null;
+            return;
+          }
+
+          // Fallback path for uncurated or future versions: live PokéAPI fetch
           const ids = await fetchVersionPokedexIds(ver);
           if (token !== catalogRequestToken) return;
           const full = await fetchPokemonSummariesBatch(
