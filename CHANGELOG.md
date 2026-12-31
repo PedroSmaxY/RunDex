@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Made empty `TeamSlots.vue` cards compact and tap-to-open the Catalog on mobile, upgraded mobile touch targets to 44px Apple HIG ergonomics, and converted `PokemonDetailModal`, `MovePickerModal`, and `PresetTeamsModal` into `92svh` Bottom Sheets with `overscroll-contain`, body scroll lock, and `env(safe-area-inset-bottom)` padding.
   - Replaced the horizontally scrolling defensive table in `CoverageMatrix.vue` with zero-scroll stacked type cards on `< sm`, and turned the mobile `RouteGuide.vue` timeline into a vertical connected step list so stage badges stay cleanly aligned.
   - Unified the Home and Planner footers into a shared `AppFooter.vue` component with anchored brand lockup and editorial GitHub & PokéAPI links.
+  - Added native **Web Share API** (`navigator.share` via `src/utils/share.ts`) for iPhone/iOS and Android share sheets on both the Planner and Home saved teams, with automatic clipboard fallback on desktop and silent cancel handling.
   - Added `viewport-fit=cover` in `nuxt.config.ts` and synced `<meta name="theme-color">` with the active Studio Ivory / PokéGear Slate theme in `useTheme.ts`.
 
 ### Fixed

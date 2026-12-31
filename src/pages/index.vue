@@ -31,6 +31,7 @@ import {
   getPixelSpriteUrl,
   getVersionSpriteUrl,
 } from '../utils/format';
+import { shareOrCopyUrl } from '../utils/share';
 import {
   decodeStateFromHash,
   encodeStateToHash,
@@ -198,8 +199,9 @@ function starterQuickUrl(versionId: string, starterId: number): string {
   return buildTeamUrl(versionId, [{ pokemonId: starterId, moveSlugs: [] }]);
 }
 
-function copySavedShareLink(verId: string, team: SavedVersionData['team']) {
+async function copySavedShareLink(verId: string, team: SavedVersionData['team']) {
   if (!import.meta.client) return;
+  const ver = getVersionById(verId);
   const hash = encodeStateToHash({
     versionId: verId,
     team,
@@ -207,11 +209,17 @@ function copySavedShareLink(verId: string, team: SavedVersionData['team']) {
     locale: locale.value,
   });
   const url = `${window.location.origin}${localePath(`/game/${verId}`)}${hash}`;
-  void navigator.clipboard?.writeText(url);
-  copiedVersionId.value = verId;
-  setTimeout(() => {
-    if (copiedVersionId.value === verId) copiedVersionId.value = null;
-  }, 2000);
+  const outcome = await shareOrCopyUrl({
+    title: `Pokémon ${ver.name} | RunDex`,
+    text: `Pokémon ${ver.name} (${team.length}/6)`,
+    url,
+  });
+  if (outcome === 'copied') {
+    copiedVersionId.value = verId;
+    setTimeout(() => {
+      if (copiedVersionId.value === verId) copiedVersionId.value = null;
+    }, 2000);
+  }
 }
 
 function deleteSavedTeam(verId: string) {

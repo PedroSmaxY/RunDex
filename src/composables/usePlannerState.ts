@@ -35,6 +35,7 @@ import type {
   TeamSlot,
 } from '../types';
 import { formatSlugTitle } from '../utils/format';
+import { shareOrCopyUrl } from '../utils/share';
 import {
   decodeStateFromHash,
   downloadTeamJson,
@@ -689,14 +690,17 @@ export function usePlannerState(versionId: Ref<string>) {
     });
     const url = `${window.location.origin}${window.location.pathname}${hash}`;
     window.history.replaceState(null, '', hash);
-    try {
-      await navigator.clipboard.writeText(url);
+    const memberNames = team.value.map((s) => s.pokemon.displayName).join(', ');
+    const outcome = await shareOrCopyUrl({
+      title: `Pokémon ${selectedVersion.value.name} | RunDex`,
+      text: memberNames ? `Pokémon ${selectedVersion.value.name}: ${memberNames}` : undefined,
+      url,
+    });
+    if (outcome === 'copied') {
       copiedLink.value = true;
       setTimeout(() => {
         copiedLink.value = false;
       }, 2500);
-    } catch {
-      // Ignore clipboard permission errors
     }
   }
 
