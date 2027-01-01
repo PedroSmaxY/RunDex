@@ -14,9 +14,30 @@ function isMobileOrTouchDevice(): boolean {
   return coarsePointer || mobileUa;
 }
 
+function fallbackCopyText(text: string): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Uses the native Web Share Sheet on iOS and Android when available,
- * and falls back to copying the URL to the clipboard on desktop or unsupported browsers.
+ * and falls back to copying the URL to the clipboard (with execCommand fallback)
+ * on desktop or unsupported browsers.
  */
 export async function shareOrCopyUrl(payload: SharePayload): Promise<ShareOutcome> {
   if (typeof navigator === 'undefined') return 'failed';
@@ -43,7 +64,11 @@ export async function shareOrCopyUrl(payload: SharePayload): Promise<ShareOutcom
       return 'copied';
     }
   } catch {
-    // Ignore clipboard permission errors
+    // Fall through to textarea execCommand fallback
+  }
+
+  if (fallbackCopyText(payload.url)) {
+    return 'copied';
   }
 
   return 'failed';

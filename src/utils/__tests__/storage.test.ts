@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getVersionsGroupedByGeneration } from '../../data/versions';
 import type { SavedStateV1 } from '../../types';
-import { normalizeSavedVersions } from '../storage';
+import { decodeStateFromHash, encodeStateToHash, normalizeSavedVersions } from '../storage';
 
 describe('curated version grouping & per-version storage', () => {
   it('filters out uncurated games when curatedOnly is true and separates Sinnoh from Johto', () => {
@@ -58,5 +58,34 @@ describe('curated version grouping & per-version storage', () => {
     expect(normalized.emerald.team[0].pokemonId).toBe(260);
     expect(normalized.firered.currentStage).toBe('before-league');
     expect(normalized.emerald.currentStage).toBe('before-gym-3');
+  });
+
+  it('encodes URL-safe share hashes without =/+/ and decodes padded, unpadded, or URL-encoded hashes', () => {
+    const state: SavedStateV1 = {
+      versionId: 'black-2',
+      team: [
+        { pokemonId: 500, moveSlugs: ['flare-blitz', 'brick-break'] },
+        { pokemonId: 55, moveSlugs: ['surf', 'ice-beam'] },
+      ],
+      theme: 'dark',
+      locale: 'pt-BR',
+    };
+
+    const hash = encodeStateToHash(state);
+    expect(hash.startsWith('#team=')).toBe(true);
+    const payload = hash.slice('#team='.length);
+    expect(payload).not.toMatch(/[+/=]/);
+
+    // Roundtrip URL-safe hash
+    expect(decodeStateFromHash(hash)).toEqual({
+      versionId: 'black-2',
+      team: state.team,
+    });
+
+    // Resilient to URL-encoded %3D and trailing punctuation from chat linkifiers
+    expect(decodeStateFromHash(`${hash}%3D.`)).toEqual({
+      versionId: 'black-2',
+      team: state.team,
+    });
   });
 });

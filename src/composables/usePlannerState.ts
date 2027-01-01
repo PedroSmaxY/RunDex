@@ -1,4 +1,4 @@
-import { computed, onMounted, ref, watch, type Ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 import { getPresetsForVersion } from '../data/presets';
 import {
   EVENT_ONLY_MYTHICAL_IDS,
@@ -290,9 +290,13 @@ export function usePlannerState(versionId: Ref<string>) {
         );
         let selectedMoves: PokemonMoveOption[] = [];
         if (refItem.moveSlugs?.length > 0) {
-          const detail = await fetchPokemonDetailForVersion(refItem.pokemonId, targetVersion);
-          const matching = detail.moves.filter((m) => refItem.moveSlugs.includes(m.slug));
-          selectedMoves = await fetchMoveDetailsBatch(matching, 8, targetVersion.generation);
+          try {
+            const detail = await fetchPokemonDetailForVersion(refItem.pokemonId, targetVersion);
+            const matching = detail.moves.filter((m) => refItem.moveSlugs.includes(m.slug));
+            selectedMoves = await fetchMoveDetailsBatch(matching, 8, targetVersion.generation);
+          } catch {
+            // Keep the Pokémon in the shared team even if move details fail to fetch
+          }
         }
         return {
           pokemon: summary,
@@ -382,7 +386,15 @@ export function usePlannerState(versionId: Ref<string>) {
   }
 
   if (import.meta.client) {
+    const handleHashChange = () => {
+      const hashState = decodeStateFromHash(window.location.hash);
+      if (hashState && hashState.versionId === versionId.value && hashState.team.length > 0) {
+        void loadVersionFromStorage(versionId.value, hashState.team);
+      }
+    };
+
     onMounted(async () => {
+      window.addEventListener('hashchange', handleHashChange);
       const localState = loadSavedState();
       const hashState = decodeStateFromHash(window.location.hash);
 
@@ -393,6 +405,10 @@ export function usePlannerState(versionId: Ref<string>) {
       const hashTeam =
         hashState && hashState.versionId === versionId.value ? hashState.team : undefined;
       await loadVersionFromStorage(versionId.value, hashTeam);
+    });
+
+    onBeforeUnmount(() => {
+      window.removeEventListener('hashchange', handleHashChange);
     });
 
     watch(versionId, async (nextId, prevId) => {

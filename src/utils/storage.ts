@@ -59,14 +59,40 @@ export function saveState(state: SavedStateV1): void {
 
 export function encodeStateToHash(state: SavedStateV1): string {
   const json = JSON.stringify({ v: state.versionId, t: state.team });
-  const encoded = btoa(unescape(encodeURIComponent(json)));
+  // URL-safe Base64 without padding (=) so chat apps (WhatsApp, Discord, Telegram) never corrupt the link
+  const encoded = btoa(unescape(encodeURIComponent(json)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
   return `#team=${encoded}`;
 }
 
 export function decodeStateFromHash(hash: string): Pick<SavedStateV1, 'versionId' | 'team'> | null {
-  if (!hash.startsWith('#team=')) return null;
+  if (!hash) return null;
+  const cleaned = hash.trim();
+  const prefix = cleaned.startsWith('#team=')
+    ? '#team='
+    : cleaned.startsWith('team=')
+      ? 'team='
+      : null;
+  if (!prefix) return null;
+
   try {
-    const b64 = hash.slice('#team='.length);
+    let raw = cleaned.slice(prefix.length);
+    if (raw.includes('%')) {
+      try {
+        raw = decodeURIComponent(raw);
+      } catch {
+        // Keep raw value if already decoded
+      }
+    }
+    // Strip trailing non-base64 punctuation occasionally appended by chat linkifiers
+    raw = raw.replace(/[^A-Za-z0-9+/_=-]+$/g, '');
+    // Normalize URL-safe Base64 back to standard Base64 and restore missing padding
+    let b64 = raw.replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '+');
+    const padLen = (4 - (b64.length % 4)) % 4;
+    if (padLen > 0) b64 += '='.repeat(padLen);
+
     const json = decodeURIComponent(escape(atob(b64)));
     const parsed = JSON.parse(json) as {
       v?: string;
@@ -75,7 +101,13 @@ export function decodeStateFromHash(hash: string): Pick<SavedStateV1, 'versionId
     if (!parsed.v || !Array.isArray(parsed.t)) return null;
     return {
       versionId: parsed.v,
-      team: parsed.t.slice(0, 6).filter((item) => typeof item.pokemonId === 'number'),
+      team: parsed.t
+        .slice(0, 6)
+        .filter((item) => item && typeof item.pokemonId === 'number')
+        .map((item) => ({
+          pokemonId: item.pokemonId,
+          moveSlugs: Array.isArray(item.moveSlugs) ? item.moveSlugs : [],
+        })),
     };
   } catch {
     return null;
