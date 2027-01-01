@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Prebuilt Static Pokédex & Journey Stage Bundles (`public/data/`):** Added `scripts/generate-static-catalog.mjs` and `src/services/staticCatalog.ts` to serve all 649 Gen 1–5 Pokémon summaries (including historical `past_types` and `past_abilities`) and precomputed Journey Mode stage maps for all 20 curated versions from two lightweight static JSON bundles, cutting first-load catalog and Journey hydration from 300–600 PokéAPI requests down to instant load (< 50ms) with seamless PokéAPI fallback.
 
 ### Changed
+- **Default Theme (Studio Ivory):** Switched the initial default theme in `src/composables/useTheme.ts` from `dark` (PokéGear Slate) to `light` (Studio Ivory), preserving user overrides in `localStorage`.
 - **Team Rating Calibration (`src/utils/teamRating.ts`):** Tightened Defense base score and BST power curve, added a low-BST / unevolved member penalty (`BST < 380`), and capped incomplete teams (`< 6` slots) so partial or unevolved rosters can no longer reach Rank S.
 - **Mobile & iOS Safari Planner UX Overhaul:**
   - Replaced the fixed bottom navigation bar with a **Sticky Top Segmented Tab Bar** (`Team`, `Catalog`, `Coverage`, `Routes`) on `< lg` viewports, eliminating iOS Safari double-tap conflicts, dynamic toolbar overlap, and virtual keyboard collisions while keeping desktop (`lg:`) unchanged.

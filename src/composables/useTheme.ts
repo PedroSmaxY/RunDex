@@ -3,7 +3,7 @@ import { DEFAULT_VERSION_ID } from '../data/versions';
 import { loadSavedState, saveState } from '../utils/storage';
 
 export function useTheme() {
-  const theme = useState<'dark' | 'light'>('pokeroute-theme', () => 'dark');
+  const theme = useState<'dark' | 'light'>('pokeroute-theme', () => 'light');
 
   function applyDomTheme(value: 'dark' | 'light') {
     if (!import.meta.client) return;
