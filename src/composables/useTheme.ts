@@ -9,10 +9,12 @@ export function useTheme() {
     if (!import.meta.client) return;
     document.documentElement.classList.toggle('dark', value === 'dark');
     const themeColor = value === 'dark' ? '#131B2C' : '#FFFFFF';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', themeColor);
-    }
+    // Remove and re-insert the single theme-color meta tag so iOS Safari repaints the status bar immediately
+    document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = themeColor;
+    document.head.appendChild(meta);
   }
 
   onMounted(() => {
@@ -31,12 +33,6 @@ export function useTheme() {
     htmlAttrs: {
       class: computed(() => (theme.value === 'dark' ? 'dark' : '')),
     },
-    meta: [
-      {
-        name: 'theme-color',
-        content: computed(() => (theme.value === 'dark' ? '#131B2C' : '#FFFFFF')),
-      },
-    ],
   });
 
   function toggleTheme() {
