@@ -14,6 +14,13 @@ export const SINNOH_DP_PROGRESSION: Array<{
     stage: 'post-game',
   },
 
+  // Specific sub-areas gated by Rock Smash / Bike (checked before generic oreburgh-gate)
+  {
+    pattern: /oreburgh-gate-b1f/i,
+    stage: 'before-gym-2',
+    note: 'Requires Rock Smash (B1F)',
+  },
+
   // Before Gym 1 (Roark - Rock)
   {
     pattern:
@@ -81,6 +88,13 @@ export const SINNOH_PLATINUM_PROGRESSION: Array<{
     pattern:
       /sinnoh-route-224-|sinnoh-route-225-|sinnoh-route-226-|sinnoh-route-227-|sinnoh-route-228-|sinnoh-route-229-|sinnoh-route-230-|stark-mountain|survival-area|resort-area|fight-area|battle-park|battle-frontier|fullmoon-island|newmoon-island|flower-paradise|snowpoint-temple|pal-park|sendoff-spring|turnback-cave|spring-path|seabreak-path/i,
     stage: 'post-game',
+  },
+
+  // Specific sub-areas gated by Rock Smash / Bike (checked before generic oreburgh-gate)
+  {
+    pattern: /oreburgh-gate-b1f/i,
+    stage: 'before-gym-2',
+    note: 'Requires Rock Smash (B1F)',
   },
 
   // Before Gym 1 (Roark - Rock)

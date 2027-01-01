@@ -161,10 +161,13 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'rock-smash': 'before-gym-4',
       surf: 'before-gym-6',
       'good-rod': 'before-gym-6',
+      'devon-scope': 'before-gym-6',
+      'feebas-tile-fishing': 'before-gym-6',
       'super-rod': 'before-gym-7',
       dive: 'before-gym-8',
       seaweed: 'before-gym-8',
       waterfall: 'before-league',
+      'wailmer-pail': 'post-game',
     },
   },
   sapphire: {
@@ -177,10 +180,13 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'rock-smash': 'before-gym-4',
       surf: 'before-gym-6',
       'good-rod': 'before-gym-6',
+      'devon-scope': 'before-gym-6',
+      'feebas-tile-fishing': 'before-gym-6',
       'super-rod': 'before-gym-7',
       dive: 'before-gym-8',
       seaweed: 'before-gym-8',
       waterfall: 'before-league',
+      'wailmer-pail': 'post-game',
     },
   },
   emerald: {
@@ -193,10 +199,13 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'rock-smash': 'before-gym-4',
       surf: 'before-gym-6',
       'good-rod': 'before-gym-6',
+      'devon-scope': 'before-gym-6',
+      'feebas-tile-fishing': 'before-gym-6',
       'super-rod': 'before-gym-7',
       dive: 'before-gym-8',
       seaweed: 'before-gym-8',
       waterfall: 'before-league',
+      'wailmer-pail': 'post-game',
     },
   },
   diamond: {
@@ -210,6 +219,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'honey-tree': 'before-gym-2',
       'good-rod': 'before-gym-3',
       surf: 'before-gym-6',
+      'feebas-tile-fishing': 'before-gym-7',
       'super-rod': 'post-game',
     },
   },
@@ -224,6 +234,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'honey-tree': 'before-gym-2',
       'good-rod': 'before-gym-3',
       surf: 'before-gym-6',
+      'feebas-tile-fishing': 'before-gym-7',
       'super-rod': 'post-game',
     },
   },
@@ -238,6 +249,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
       'honey-tree': 'before-gym-2',
       'good-rod': 'before-gym-4',
       surf: 'before-gym-6',
+      'feebas-tile-fishing': 'before-gym-7',
       'super-rod': 'post-game',
     },
   },
@@ -366,6 +378,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     starterFamily: new Set([495, 496, 497, 498, 499, 500, 501, 502, 503]),
     excludedExclusives: BLACK2_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
+      'hidden-grotto': 'before-gym-5',
       surf: 'before-gym-6',
       'surf-spots': 'before-gym-6',
       'super-rod': 'post-game',
@@ -378,6 +391,7 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
     starterFamily: new Set([495, 496, 497, 498, 499, 500, 501, 502, 503]),
     excludedExclusives: WHITE2_EXCLUSIVES_EXCLUDED,
     methodMinStage: {
+      'hidden-grotto': 'before-gym-5',
       surf: 'before-gym-6',
       'surf-spots': 'before-gym-6',
       'super-rod': 'post-game',
@@ -386,7 +400,8 @@ const PROGRESSION_BY_VERSION: Record<string, VersionProgressionRule> = {
   },
 };
 
-const POST_GAME_ALWAYS_CONDITION_PATTERN = /^(radar-on|slot2-|radio-hoenn|radio-sinnoh)/;
+const POST_GAME_ALWAYS_CONDITION_PATTERN =
+  /^(radar-on|slot2-|radio-hoenn|radio-sinnoh|defeated-ghetsis|story-progress-hall-of-fame|story-progress-national-dex|story-progress-beat-red|story-progress-beat-elite-four-round-two)/;
 const GEN2_VERSIONS = new Set(['gold', 'silver', 'crystal']);
 
 export function resolveLocationStage(

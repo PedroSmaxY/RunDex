@@ -439,7 +439,8 @@ export async function fetchPokemonEncountersForVersion(
           method === 'only-one' ||
           method === 'static' ||
           method === 'pokeflute' ||
-          method === 'trade',
+          method === 'trade' ||
+          method === 'npc-trade',
         conditions: agg.conditions,
       });
     }

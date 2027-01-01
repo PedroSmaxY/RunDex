@@ -277,9 +277,10 @@ async function main() {
       return { stageId: 'unmapped', stageOrder: STAGE_ORDER.unmapped };
     }
 
-    // If curated fossil exists, ignore early revival-lab raw entries by taking curated fossil directly
+    // If curated fossil or curated trade exists, let curated entries supersede raw PokéAPI gift/npc-trade
     const hasCuratedFossil = supp.some((s) => s.method === 'fossil');
-    const effectiveEntries = hasCuratedFossil
+    const hasCuratedTrade = supp.some((s) => s.method === 'trade');
+    const effectiveEntries = hasCuratedFossil || hasCuratedTrade
       ? supp.map((s) => ({ stageId: s.stageId, stageOrder: s.stageOrder, isPostGame: s.isPostGame }))
       : entries;
 
