@@ -726,7 +726,42 @@ interface RawEvolutionChainResponse {
   chain: RawEvolutionChainNode;
 }
 
-export async function fetchEvolutionProfile(pokemonId: number): Promise<EvolutionProfile | null> {
+function getEvoLocationPatternForVersion(versionId?: string): RegExp | undefined {
+  if (!versionId) return undefined;
+  if (/^(black|white)(-2)?$/i.test(versionId)) {
+    return /chargestone-cave|pinwheel-forest|twist-mountain/i;
+  }
+  if (/^(diamond|pearl|platinum|brilliant-diamond|shining-pearl)$/i.test(versionId)) {
+    return /mt-coronet|eterna-forest|sinnoh-route-217/i;
+  }
+  if (/^(x|y)$/i.test(versionId)) {
+    return /kalos-route-13|kalos-route-20|frost-cavern/i;
+  }
+  if (/^(omega-ruby|alpha-sapphire)$/i.test(versionId)) {
+    return /new-mauville|petalburg-woods|shoal-cave/i;
+  }
+  return undefined;
+}
+
+function pickEvolutionDetail(
+  details: RawEvolutionChainNode['evolution_details'] | undefined,
+  versionId?: string,
+): RawEvolutionChainNode['evolution_details'][number] | undefined {
+  if (!details || details.length === 0) return undefined;
+  if (details.length > 1 && versionId) {
+    const pattern = getEvoLocationPatternForVersion(versionId);
+    if (pattern) {
+      const regionMatch = details.find((d) => d.location?.name && pattern.test(d.location.name));
+      if (regionMatch) return regionMatch;
+    }
+  }
+  return details[0];
+}
+
+export async function fetchEvolutionProfile(
+  pokemonId: number,
+  versionId?: string,
+): Promise<EvolutionProfile | null> {
   try {
     const species = await fetchJsonCached<RawSpeciesResponse>(
       `${BASE_URL}/pokemon-species/${pokemonId}`,
@@ -736,7 +771,7 @@ export async function fetchEvolutionProfile(pokemonId: number): Promise<Evolutio
     const members: EvolutionProfile['members'] = [];
     const walk = (node: RawEvolutionChainNode, inheritedMinLevel: number, parentId?: number) => {
       const id = extractIdFromUrl(node.species.url);
-      const detail = node.evolution_details?.[0];
+      const detail = pickEvolutionDetail(node.evolution_details, versionId);
       const detailLevel = detail?.min_level;
       const minLevel =
         detailLevel !== null && detailLevel !== undefined
@@ -765,7 +800,7 @@ export async function fetchEvolutionProfile(pokemonId: number): Promise<Evolutio
         });
       }
       for (const child of node.evolves_to ?? []) {
-        const childDetail = child.evolution_details?.[0];
+        const childDetail = pickEvolutionDetail(child.evolution_details, versionId);
         const fallbackLevel = childDetail?.item?.name === 'moon-stone' ? 16 : 25;
         const nextInherited =
           childDetail?.min_level ?? Math.max(minLevel, fallbackLevel);
@@ -797,7 +832,7 @@ export async function fetchCampaignEncountersWithPreEvolutions(
 }> {
   const [direct, evo] = await Promise.all([
     fetchPokemonEncountersForVersion(pokemonId, version),
-    fetchEvolutionProfile(pokemonId),
+    fetchEvolutionProfile(pokemonId, version.id),
   ]);
   const directEarliest = getEarliestStage(pokemonId, direct, version.id);
 
@@ -841,16 +876,19 @@ export async function fetchCampaignEncountersWithPreEvolutions(
   let earliestObtainedName: string | undefined =
     direct.length > 0 ? undefined : undefined;
 
+  // preMembers is ordered immediate-parent -> base-form, so the last element is the base form
+  const baseAncestorId = preMembers[preMembers.length - 1]?.id;
+
   for (const member of preMembers) {
     const preEnc = await fetchPokemonEncountersForVersion(member.id, version);
     const isStarter = isStarterInVersion(version.id, member.id);
     if (preEnc.length === 0 && !isStarter) continue;
 
     const preEarliest = getEarliestStage(member.id, preEnc, version.id);
-    if (
-      preEarliest.stageOrder < earliestStageOrder ||
-      (direct.length === 0 && !earliestObtainedName)
-    ) {
+    const strictlyEarlier = preEarliest.stageOrder < earliestStageOrder;
+    const tiedWithPreEvo =
+      preEarliest.stageOrder === earliestStageOrder && Boolean(earliestObtainedName);
+    if (strictlyEarlier || tiedWithPreEvo || (direct.length === 0 && !earliestObtainedName)) {
       earliestStageId = preEarliest.stageId;
       earliestStageOrder = preEarliest.stageOrder;
       earliestObtainedName = member.name;
@@ -867,6 +905,9 @@ export async function fetchCampaignEncountersWithPreEvolutions(
 
   mergedEncounters.sort((a, b) => {
     if (a.stageOrder !== b.stageOrder) return a.stageOrder - b.stageOrder;
+    const aIsBase = a.obtainedPokemonId === baseAncestorId ? 0 : 1;
+    const bIsBase = b.obtainedPokemonId === baseAncestorId ? 0 : 1;
+    if (aIsBase !== bIsBase) return aIsBase - bIsBase;
     return b.chance - a.chance;
   });
 

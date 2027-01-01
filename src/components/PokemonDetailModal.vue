@@ -132,7 +132,7 @@ async function loadPokemonData(pokemonId: number) {
   try {
     const [resolved, evo] = await Promise.all([
       fetchCampaignEncountersWithPreEvolutions(pokemonId, props.version),
-      fetchEvolutionProfile(pokemonId),
+      fetchEvolutionProfile(pokemonId, props.version.id),
     ]);
     encounters.value = resolved.encounters;
     earliestStage.value = resolved.stageId;

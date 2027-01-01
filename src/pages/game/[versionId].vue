@@ -281,7 +281,7 @@ function selectMobileTab(tab: MobilePlannerTab) {
           </div>
 
           <div
-            v-if="showSuggestions"
+            v-if="showSuggestions && team.length < 6"
             :class="activeMobileTab === 'team' ? 'block' : 'hidden lg:block'"
           >
             <SuggestionsPanel
