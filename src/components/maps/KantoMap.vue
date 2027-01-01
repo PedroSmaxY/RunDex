@@ -376,13 +376,13 @@ const calloutAbove = computed(() => (activePin.value ? activePin.value.y > 48 : 
 
       <div class="flex items-center gap-3 text-[10px] font-semibold text-[var(--rd-muted)]">
         <span class="inline-flex items-center gap-1">
-          <span class="h-2.5 w-2.5 rounded-[2px] border border-[var(--rd-border)] bg-red-500" /> City
+          <span class="h-2.5 w-2.5 rounded-[2px] border border-[var(--rd-border)] bg-red-500" /> {{ t.routes.mapLegendCity }}
         </span>
         <span class="inline-flex items-center gap-1">
-          <span class="h-2.5 w-2.5 rounded-[2px] border border-[var(--rd-border)] bg-sky-500" /> Town
+          <span class="h-2.5 w-2.5 rounded-[2px] border border-[var(--rd-border)] bg-sky-500" /> {{ t.routes.mapLegendTown }}
         </span>
         <span class="inline-flex items-center gap-1">
-          <span class="h-2 w-2 rotate-45 border border-[var(--rd-border)] bg-amber-500" /> Cave
+          <span class="h-2 w-2 rotate-45 border border-[var(--rd-border)] bg-amber-500" /> {{ t.routes.mapLegendCave }}
         </span>
       </div>
     </div>

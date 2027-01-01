@@ -498,7 +498,9 @@ function toggleExpand(id: number) {
                     {{
                       expandedIds.has(slot.pokemon.id)
                         ? t.routes.hideLocations
-                        : t.routes.moreLocations.replace('{count}', String(slot.encounters.slice(1, 8).length))
+                        : slot.encounters.slice(1, 8).length === 1
+                          ? t.routes.moreLocationSingular
+                          : t.routes.moreLocations.replace('{count}', String(slot.encounters.slice(1, 8).length))
                     }}
                   </button>
 

@@ -11,6 +11,7 @@ const props = defineProps<{
   presets: PresetTeam[];
   presetRatings: Record<string, TeamRatingResult>;
   initialStarterId?: number | null;
+  hasExistingTeam?: boolean;
   loadingPresetId: string | null;
 }>();
 
@@ -22,6 +23,16 @@ const emit = defineEmits<{
 const { t } = useI18n();
 useBodyScrollLock();
 const activeFilter = ref<'campaign' | 'no-trade' | 'legendary' | 'all'>('campaign');
+const confirmingPresetId = ref<string | null>(null);
+
+function handleApplyClick(preset: PresetTeam) {
+  if (props.hasExistingTeam && confirmingPresetId.value !== preset.id) {
+    confirmingPresetId.value = preset.id;
+    return;
+  }
+  confirmingPresetId.value = null;
+  emit('apply', preset);
+}
 
 const starterIds = computed(() => {
   const ids = new Set<number>();
@@ -316,12 +327,23 @@ const filteredPresets = computed(() => {
               <button
                 type="button"
                 :disabled="loadingPresetId !== null"
-                @click="emit('apply', preset)"
-                class="rd-btn-tactile inline-flex flex-1 sm:flex-initial min-h-[38px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--rd-accent)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--rd-accent-fg)] transition hover:opacity-95 disabled:opacity-50 cursor-pointer shrink-0"
+                @click="handleApplyClick(preset)"
+                :class="[
+                  'rd-btn-tactile inline-flex flex-1 sm:flex-initial min-h-[38px] sm:min-h-0 items-center justify-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-extrabold transition hover:opacity-95 disabled:opacity-50 cursor-pointer shrink-0',
+                  confirmingPresetId === preset.id
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'bg-[var(--rd-accent)] text-[var(--rd-accent-fg)]',
+                ]"
               >
                 <Loader2 v-if="loadingPresetId === preset.id" class="h-3.5 w-3.5 animate-spin" />
                 <Sparkles v-else class="h-3.5 w-3.5" />
-                {{ loadingPresetId === preset.id ? t.presets.loadingBtn : t.presets.applyBtn }}
+                {{
+                  loadingPresetId === preset.id
+                    ? t.presets.loadingBtn
+                    : confirmingPresetId === preset.id
+                      ? t.presets.confirmReplaceBtn
+                      : t.presets.applyBtn
+                }}
               </button>
             </div>
           </div>

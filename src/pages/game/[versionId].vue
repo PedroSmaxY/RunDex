@@ -352,6 +352,7 @@ function selectMobileTab(tab: MobilePlannerTab) {
       :presets="versionPresets"
       :preset-ratings="presetRatings"
       :initial-starter-id="activeTeamStarterId"
+      :has-existing-team="team.length > 0"
       :loading-preset-id="loadingPresetId"
       @apply="handleApplyPreset"
       @close="showPresetsModal = false"

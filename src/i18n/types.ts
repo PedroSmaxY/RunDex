@@ -193,12 +193,17 @@ export interface TranslationDictionary {
     giftTag: string;
     exclusiveTag: string;
     moreLocations: string;
+    moreLocationSingular: string;
     hideLocations: string;
     obtainViaLabel: string;
     viewTimeline: string;
     viewMap: string;
     mapTeamHint: string;
     mapSelectedLocation: string;
+    mapLegendCity: string;
+    mapLegendTown: string;
+    mapLegendLandmark: string;
+    mapLegendCave: string;
   };
   stages: Record<CampaignStageId, string>;
   bossRoles: Record<string, string>;
@@ -246,6 +251,7 @@ export interface TranslationDictionary {
     earlyPaceBadge: string;
     hmReadyBadge: string;
     applyBtn: string;
+    confirmReplaceBtn: string;
     loadingBtn: string;
     emptyVersionNote: string;
     titles: Record<string, string>;
