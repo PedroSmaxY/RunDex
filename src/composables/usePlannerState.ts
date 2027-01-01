@@ -50,7 +50,7 @@ import { STAGE_ORDER } from '../utils/typeChart';
 import { useTheme } from './useTheme';
 import { useVersionCatalog } from './useVersionCatalog';
 
-export function usePlannerState(versionId: Ref<string>) {
+export function usePlannerState(versionId: Ref<string>, routeHash?: Ref<string>) {
   const { locale } = useI18n();
   const { theme } = useTheme();
 
@@ -386,30 +386,57 @@ export function usePlannerState(versionId: Ref<string>) {
   }
 
   if (import.meta.client) {
+    let appliedHash = '';
+    // Capture initial URL hash synchronously before Nuxt's prerender hydration temporarily strips & restores it
+    const initialBrowserHash = window.location.hash;
+
+    const consumeMatchingHashTeam = (
+      targetVerId: string,
+      explicitHash?: string,
+    ): SavedTeamMember[] | undefined => {
+      const candidates = [explicitHash, routeHash?.value, window.location.hash, initialBrowserHash];
+      for (const rawHash of candidates) {
+        if (!rawHash || rawHash === appliedHash) continue;
+        const hashState = decodeStateFromHash(rawHash);
+        if (hashState && hashState.versionId === targetVerId && hashState.team.length > 0) {
+          appliedHash = rawHash;
+          return hashState.team;
+        }
+      }
+      return undefined;
+    };
+
     const handleHashChange = () => {
-      const hashState = decodeStateFromHash(window.location.hash);
-      if (hashState && hashState.versionId === versionId.value && hashState.team.length > 0) {
-        void loadVersionFromStorage(versionId.value, hashState.team);
+      const hashTeam = consumeMatchingHashTeam(versionId.value, window.location.hash);
+      if (hashTeam) {
+        void loadVersionFromStorage(versionId.value, hashTeam);
       }
     };
 
     onMounted(async () => {
       window.addEventListener('hashchange', handleHashChange);
       const localState = loadSavedState();
-      const hashState = decodeStateFromHash(window.location.hash);
 
       savedVersions.value = normalizeSavedVersions(localState);
       if (localState?.mode) mode.value = localState.mode;
       if (typeof localState?.considerHms === 'boolean') considerHms.value = localState.considerHms;
 
-      const hashTeam =
-        hashState && hashState.versionId === versionId.value ? hashState.team : undefined;
+      const hashTeam = consumeMatchingHashTeam(versionId.value);
       await loadVersionFromStorage(versionId.value, hashTeam);
     });
 
     onBeforeUnmount(() => {
       window.removeEventListener('hashchange', handleHashChange);
     });
+
+    if (routeHash) {
+      watch(routeHash, (nextHash) => {
+        const hashTeam = consumeMatchingHashTeam(versionId.value, nextHash);
+        if (hashTeam) {
+          void loadVersionFromStorage(versionId.value, hashTeam);
+        }
+      });
+    }
 
     watch(versionId, async (nextId, prevId) => {
       if (!prevId || nextId === prevId) return;
@@ -420,7 +447,8 @@ export function usePlannerState(versionId: Ref<string>) {
           currentStage: currentStage.value,
         },
       };
-      await loadVersionFromStorage(nextId);
+      const hashTeam = consumeMatchingHashTeam(nextId);
+      await loadVersionFromStorage(nextId, hashTeam);
     });
 
     watch(

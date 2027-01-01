@@ -20,7 +20,11 @@ const { theme, toggleTheme } = useTheme();
 const localePath = useLocalePath();
 
 const versionId = computed(() => {
-  const param = String(route.params.versionId || DEFAULT_VERSION_ID);
+  let param = String(route.params.versionId || '');
+  if (!param && import.meta.client) {
+    const match = window.location.pathname.match(/\/game\/([^/?#]+)/);
+    if (match?.[1]) param = match[1];
+  }
   const exists = GAME_VERSIONS.some((v) => v.id === param);
   return exists ? param : DEFAULT_VERSION_ID;
 });
@@ -46,6 +50,8 @@ useSeoMeta({
   ogDescription: seoDescription,
   twitterDescription: seoDescription,
 });
+
+const routeHash = computed(() => route.hash);
 
 const {
   selectedVersion,
@@ -93,7 +99,7 @@ const {
   handleExport,
   handleImport,
   handleShare,
-} = usePlannerState(versionId);
+} = usePlannerState(versionId, routeHash);
 
 function onChangeVersion(nextVersionId: string) {
   if (nextVersionId === versionId.value) return;
