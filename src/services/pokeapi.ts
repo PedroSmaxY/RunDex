@@ -4,7 +4,6 @@ import {
   isVersionExclusiveExcluded,
   resolveLocationStage,
 } from '../data/progression';
-import { getMilestonesForVersion } from '../data/progression/milestones';
 import type {
   CampaignStageId,
   EncounterEntry,
@@ -871,19 +870,6 @@ export async function fetchCampaignEncountersWithPreEvolutions(
   });
 
   if (mergedEncounters.length > 0 || earliestObtainedName) {
-    // When this evolved form is obtained via a pre-evolution, gate its header stage by its
-    // evolution level vs. the version's Gym Level Caps (e.g. Magikarp Lv. 20 -> Gyarados before Gym 2 in Platinum)
-    if (earliestObtainedName && version.curated && evo.minLevel > 1 && earliestStageId !== 'post-game') {
-      const milestones = getMilestonesForVersion(version.id);
-      const firstCapStage = milestones.find(
-        (m) => m.levelCap >= evo.minLevel && STAGE_ORDER[m.stageId] >= earliestStageOrder,
-      );
-      if (firstCapStage) {
-        earliestStageId = firstCapStage.stageId;
-        earliestStageOrder = STAGE_ORDER[firstCapStage.stageId];
-      }
-    }
-
     return {
       encounters: mergedEncounters,
       stageId: earliestStageId,
